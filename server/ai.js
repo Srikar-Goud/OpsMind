@@ -1,136 +1,60 @@
+const string = { type: 'string' };
+const object = properties => ({
+  type: 'object', additionalProperties: false, properties, required: Object.keys(properties)
+});
+const array = items => ({ type: 'array', items });
+const choice = values => ({ type: 'string', enum: values });
+const kinds = ['cause', 'step', 'action'];
+const levels = ['low', 'medium', 'high'];
 const schema = {
-  name: 'incident_investigation',
-  strict: true,
-  schema: {
-    type: 'object',
-    additionalProperties: false,
-    required: [
-      'summary',
-      'probableCauses',
-      'investigationSteps',
-      'recommendedAction',
-      'relatedIncidents',
-      'memoryInfluence'
-    ],
-    properties: {
-      summary: {
-        type: 'string'
-      },
-
-      probableCauses: {
-        type: 'array',
-        items: {
-          type: 'object',
-          additionalProperties: false,
-          required: ['cause', 'reason', 'confidence'],
-          properties: {
-            cause: {
-              type: 'string'
-            },
-            reason: {
-              type: 'string'
-            },
-            confidence: {
-              type: 'string',
-              enum: ['low', 'medium', 'high']
-            }
-          }
-        }
-      },
-
-      investigationSteps: {
-        type: 'array',
-        items: {
-          type: 'string'
-        }
-      },
-
-      recommendedAction: {
-        type: 'string'
-      },
-
-      relatedIncidents: {
-        type: 'array',
-        items: {
-          type: 'object',
-          additionalProperties: false,
-          required: ['incidentId', 'reason'],
-          properties: {
-            incidentId: {
-              type: 'string'
-            },
-            reason: {
-              type: 'string'
-            }
-          }
-        }
-      },
-
-      memoryInfluence: {
-        type: 'string'
-      }
-    }
-  }
+  name: 'incident_investigation', strict: true,
+  schema: object({
+    summary: string,
+    suggestions: array(object({
+      kind: choice(kinds), title: string, reasoning: string,
+      confidence: choice(levels), confidenceBasis: string, verification: string,
+      evidence: array(object({ evidenceId: string, relevance: string }))
+    }))
+  })
 };
 
-function fallback(incident, memories, reflection) {
-  const first = memories[0]?.incident;
+const filled = value => typeof value === 'string' && value.trim().length > 0;
 
-  const dbLike =
-    /connection|pool|database|timeout/i.test(
-      `${incident.description} ${incident.logs}`
-    );
+function validate(answer, records) {
+  if (!filled(answer?.summary) || !Array.isArray(answer.suggestions) ||
+      !kinds.every(kind => answer.suggestions.some(item => item?.kind === kind))) {
+    throw new Error('Incomplete investigation');
+  }
+  const suggestions = answer.suggestions.map((item, index) => {
+    if (!kinds.includes(item.kind) || !levels.includes(item.confidence) ||
+        ![item.title, item.reasoning, item.confidenceBasis, item.verification].every(filled) ||
+        !Array.isArray(item.evidence)) throw new Error('Invalid suggestion');
+    const citations = new Map();
+    for (const ref of item.evidence) {
+      const record = records.find(row => row.evidenceId === ref.evidenceId);
+      if (!record || !filled(ref.relevance)) throw new Error('Invalid evidence reference');
+      citations.set(record.evidenceId, { ...record, relevance: ref.relevance });
+    }
+    return { ...item, id: 'rec-' + (index + 1), evidence: [...citations.values()] };
+  });
+  return { summary: answer.summary, suggestions };
+}
 
-  const cause =
-    first?.rootCause ||
-    (dbLike
-      ? 'Database connection pool saturation'
-      : 'A deployment or dependency regression');
-
-  const memoryText = first
-    ? `Previous experience ${first.id} recorded: ${first.rootCause}.`
-    : 'The reported symptoms need telemetry confirmation.';
-
+function fallback(incident, records) {
+  const first = records.find(record => record.rootCause);
+  const verification = 'Compare current logs and dependency metrics with the last healthy release.';
+  const relevance = 'Recall returned this previous cause for the current incident query. Check for the same failure signal.';
+  const base = { confidence: 'low', confidenceBasis: 'Current telemetry still requires verification.', verification, evidence: [] };
   return {
-    summary: first
-      ? `${incident.id} shares symptoms with ${first.id}. Validate the current signals before applying the earlier fix.`
-      : `No relevant historical experience was found. Start with the deployment and the failing dependency.`,
-
-    probableCauses: [
-      {
-        cause,
-        reason:
-          reflection?.text ||
-          memoryText,
-        confidence: first ? 'medium' : 'low'
-      }
-    ],
-
-    investigationSteps: [
-      'Compare the deployment configuration with the last healthy release.',
-      'Inspect the error log and dependency health at the incident timestamp.',
-      dbLike
-        ? 'Check active, idle, and waiting database connections against pool limits.'
-        : 'Confirm the failing upstream dependency and request error rate.'
-    ],
-
-    recommendedAction: first
-      ? `Use ${first.id} as a hypothesis: ${first.resolution}. Apply it only after current evidence confirms the same cause.`
-      : 'Collect targeted telemetry, then record the verified root cause and resolution so this experience can be reused.',
-
-    relatedIncidents: first
-      ? memories.map(item => ({
-          incidentId: item.incident.id,
-          reason:
-            'Relevant historical experience returned by Hindsight memory search.'
-        }))
-      : [],
-
-    memoryInfluence: first
-      ? `The recommendation is shaped by ${memories
-          .map(item => item.incident.id)
-          .join(', ')} and Hindsight reflection. Historical experience is evidence to investigate, not an automatic remediation.`
-      : 'No previous incident influenced this investigation.'
+    summary: 'Investigate the reported symptoms for ' + incident.id + ' and verify the cause before remediation.',
+    suggestions: [
+      { ...base, kind: 'cause', title: first?.rootCause || 'Cause undetermined',
+        reasoning: first ? relevance : 'No verified historical cause is available.',
+        evidence: first ? [{ evidenceId: first.evidenceId, relevance }] : [] },
+      { ...base, kind: 'step', title: verification, reasoning: 'Establish when the failure began.' },
+      { ...base, kind: 'action', title: 'Review the telemetry before selecting a remediation.',
+        reasoning: 'An engineer must confirm the failure mechanism.' }
+    ]
   };
 }
 
@@ -161,9 +85,7 @@ async function providerCall(
       ? process.env.GROQ_MODEL || 'openai/gpt-oss-20b'
       : process.env.OPENROUTER_MODEL || 'openrouter/free';
 
-  const memoryEvidence = memories
-    .map(item => item.text)
-    .join('\n\n');
+  const memoryEvidence = JSON.stringify(memories);
 
   const reflectionText =
     reflection?.text ||
@@ -193,6 +115,8 @@ Compare the current incident against previous experiences.
 Do not blindly copy a previous resolution.
 
 Explain how historical memory influenced the investigation.
+
+Return suggestions in analysis-first order: cause, step, action. Cite only supplied evidenceId values and explain each citation. Use empty evidence for independent checks. Give a confidence basis and a verification step. Reflection is background only.
 
 Only mention incident IDs that actually appear in the supplied evidence.
 
@@ -267,40 +191,16 @@ export async function investigate(
   reflection
 ) {
   try {
-    const investigation =
-      (await providerCall(
-        incident,
-        memories,
-        reflection
-      )) ||
-      fallback(
-        incident,
-        memories,
-        reflection
-      );
-
+    const answer = await providerCall(incident, memories, reflection);
     return {
-      investigation,
-
-      aiMode:
-        process.env.AI_PROVIDER &&
-        (process.env.OPENROUTER_API_KEY ||
-          process.env.GROQ_API_KEY)
-          ? process.env.AI_PROVIDER
-          : 'local-demo'
+      investigation: validate(answer || fallback(incident, memories), memories),
+      aiMode: answer ? process.env.AI_PROVIDER || 'openrouter' : 'local-demo'
     };
   } catch (error) {
     return {
-      investigation: fallback(
-        incident,
-        memories,
-        reflection
-      ),
-
+      investigation: validate(fallback(incident, memories), memories),
       aiMode: 'fallback',
-
-      warning:
-        `AI provider unavailable: ${error.message}`
+      warning: 'Provider response unavailable or invalid.'
     };
   }
 }
