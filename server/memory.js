@@ -103,7 +103,7 @@ export async function recallMemory(incidents, query, currentId) {
 
     const memories = (result.results || [])
       .slice(0, 3)
-      .map((item, index) => {
+      .map(item => {
         const text =
           item.text ||
           item.content ||
@@ -115,29 +115,19 @@ export async function recallMemory(incidents, query, currentId) {
           item.source?.metadata ||
           {};
 
-        const id =
-          metadata.incidentId ||
-          metadata.incident_id ||
-          text.match(/INC-\d+/)?.[0] ||
-          `Memory ${index + 1}`;
-
-        const incident =
-          incidents.find(candidate => candidate.id === id) || {
-            id,
-            description: text,
-            rootCause: 'See Hindsight memory evidence',
-            resolution: 'See Hindsight memory evidence'
-          };
+        const declared = metadata.incidentId || metadata.incident_id;
+        const candidate = String(declared || text.match(/INC-\d+/)?.[0] || '').trim().toUpperCase();
+        const local = incidents.find(record => record.id === candidate);
+        const id = declared || local ? candidate : null;
+        if (currentId && id === currentId) return null;
 
         return {
-          incident,
+          incident: local || { id, description: text, service: metadata.service, severity: metadata.severity },
           text,
-          source: item,
-          metadata,
           score: null,
           matched: []
         };
-      });
+      }).filter(Boolean);
 
     return {
       mode: 'hindsight',

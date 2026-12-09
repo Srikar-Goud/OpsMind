@@ -1,10 +1,11 @@
+import { randomUUID } from 'node:crypto';
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 
 import {
   listIncidents,
-  saveIncidents
+  updateIncidents
 } from './store.js';
 
 import {
@@ -116,9 +117,12 @@ app.post(
         new Date().toISOString()
     };
 
-    incidents.unshift(incident);
-
-    await saveIncidents(incidents);
+    const created = await updateIncidents(items => {
+      if (find(items, id)) return false;
+      items.unshift(incident);
+      return true;
+    });
+    if (!created) return res.status(409).json({ error: 'Incident ID already exists.' });
 
     res.status(201).json(incident);
   }
@@ -162,7 +166,7 @@ app.post(
 Current production incident:
 
 ${JSON.stringify(
-  incident,
+  { service: incident.service, description: incident.description, logs: incident.logs, deployment: incident.deployment },
   null,
   2
 )}
@@ -188,37 +192,43 @@ The current incident must still be verified.
         reflectionQuery
       );
 
-    // STEP 3: LLM reasoning
-    const ai =
-      await investigate(
-        incident,
-        memory.memories,
-        reflection
-      );
-
-    incident.memoryUsed =
-      memory.memories.length > 0;
-
-    incident.investigationResult =
-      ai.investigation;
-
-    await saveIncidents(
-      incidents
-    );
-
-    res.json({
-      incident,
-
-      memory: {
-        ...memory,
-        count:
-          memory.memories.length
-      },
-
-      reflection,
-
-      ...ai
+    const records = memory.memories.map((item, index) => ({
+      evidenceId: 'ev-' + (index + 1),
+      incidentId: item.incident.id,
+      linked: Boolean(find(incidents, item.incident.id)),
+      source: memory.mode,
+      service: item.incident.service || null,
+      severity: item.incident.severity || null,
+      deployment: item.incident.deployment || null,
+      excerpt: item.text.slice(0, 3000),
+      rootCause: item.incident.rootCause || null,
+      historicalResolution: item.incident.resolution || null,
+      matched: item.matched,
+      score: item.score
+    }));
+    const current = { id: incident.id, service: incident.service, severity: incident.severity,
+      deployment: incident.deployment, description: incident.description, logs: incident.logs };
+    const ai = await investigate(current, records, reflection);
+    const reflectionRefs = Array.isArray(reflection.basedOn) ? reflection.basedOn : [];
+    const reflectionEvidenceIds = records.filter(record => record.incidentId && reflectionRefs.some(ref => {
+      const id = typeof ref === 'string' ? ref : ref?.metadata?.incidentId || ref?.incidentId;
+      return id === record.incidentId;
+    })).map(record => record.evidenceId);
+    const investigation = {
+      ...ai.investigation, schemaVersion: 2, incidentId: incident.id, runId: randomUUID(),
+      investigatedAt: new Date().toISOString(), aiMode: ai.aiMode, warning: ai.warning,
+      recall: { mode: memory.mode, warning: memory.warning, records },
+      reflection: { mode: reflection.mode, text: reflection.text, warning: reflection.warning,
+        sourceCount: reflectionRefs.length, evidenceIds: reflectionEvidenceIds }
+    };
+    const saved = await updateIncidents(items => {
+      const target = find(items, incident.id);
+      target.investigationResult = investigation;
+      target.memoryUsed = investigation.suggestions.some(item => item.evidence.length);
+      return target;
     });
+    res.json({ incident: saved, investigation, aiMode: ai.aiMode, warning: ai.warning });
+
   }
 );
 
@@ -256,28 +266,18 @@ app.post(
       });
     }
 
-    Object.assign(
-      incident,
-      req.body,
-      {
-        status: 'resolved',
-        resolvedAt:
-          new Date().toISOString()
+    const saved = await updateIncidents(items => {
+      const target = find(items, incident.id);
+      for (const key of [...fields, 'failedAttempts', 'investigation']) {
+        if (typeof req.body[key] === 'string') target[key] = req.body[key];
       }
-    );
-
-    // STEP 4: Hindsight Retain
-    const retained =
-      await retainExperience(
-        incident
-      );
-
-    await saveIncidents(
-      incidents
-    );
-
+      target.status = 'resolved';
+      target.resolvedAt = new Date().toISOString();
+      return target;
+    });
+    const retained = await retainExperience(saved);
     res.json({
-      incident,
+      incident: saved,
       retained
     });
   }

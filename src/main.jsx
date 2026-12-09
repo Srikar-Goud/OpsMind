@@ -524,8 +524,9 @@ function App() {
         {page ===
           'incidents' && (
           <IncidentPage
+            choose={choose}
             incident={selected}
-            result={result}
+            result={result?.incident?.id === selected?.id ? result : null}
             busy={busy}
             investigate={
               investigate
@@ -687,6 +688,7 @@ function Dashboard({
 }
 
 function IncidentPage({
+  choose,
   incident,
   result,
   busy,
@@ -801,7 +803,9 @@ function IncidentPage({
           </div>
         </article>
 
-        {analysis ? (
+        {analysis?.schemaVersion === 2 ? (
+          <EvidenceInvestigation analysis={analysis} choose={choose} />
+        ) : analysis ? (
           <Investigation
             analysis={analysis}
             memory={memory}
@@ -1054,6 +1058,55 @@ function IncidentPage({
   );
 }
 
+function EvidenceInvestigation({ analysis, choose }) {
+  const { recall, suggestions, reflection } = analysis;
+  const cited = new Set(suggestions.flatMap(item => item.evidence.map(row => row.evidenceId)));
+  const titles = { cause: 'Probable causes', step: 'Investigation steps', action: 'Recommended actions' };
+  return (
+    <section className="panel investigation">
+      <h2>Incident investigation</h2>
+      <p>{analysis.summary}</p>
+      <small>Reasoning mode · {analysis.aiMode}</small>
+      {analysis.warning && <p className="warning">{analysis.warning}</p>}
+      {Object.entries(titles).map(([kind, title]) => (
+        <section key={kind}>
+          <h3>{title}</h3>
+          {suggestions.filter(item => item.kind === kind).map(item => (
+            <article className="reflection-card" key={item.id}>
+              <strong>{item.title}</strong>
+              <p>{item.reasoning}</p>
+              <p>Hypothesis confidence · {item.confidence} — {item.confidenceBasis}</p>
+              <p><b>Verify</b> {item.verification}</p>
+              {item.evidence.length ? <details>
+                <summary>Evidence ({item.evidence.length})</summary>
+                {item.evidence.map(row => <div key={row.evidenceId}>
+                  {row.linked ? <button className="text-button" onClick={() => choose(row.incidentId)}>{row.incidentId}</button>
+                    : <strong>{row.incidentId || 'Unidentified source'}</strong>}
+                  <small> · {[row.source, row.service, row.severity, row.deployment].filter(Boolean).join(' · ')}</small>
+                  <blockquote>{row.excerpt}</blockquote>
+                  {row.historicalResolution && <p><b>Historical resolution</b> {row.historicalResolution}</p>}
+                  <p><b>Why it applies here</b> {row.relevance}</p>
+                </div>)}
+              </details> : <small>No historical citation for this suggestion.</small>}
+            </article>
+          ))}
+        </section>
+      ))}
+      <details>
+        <summary>Retrieved history ({recall.records.length} retrieved, {cited.size} cited)</summary>
+        <p>{recall.mode} {recall.warning}</p>
+        {recall.records.map(row => <p key={row.evidenceId}><b>{row.incidentId || 'Unidentified source'}</b> {row.excerpt}</p>)}
+      </details>
+      {reflection.mode === 'hindsight' && reflection.text && <details>
+        <summary>Historical reflection</summary><p>{reflection.text}</p>
+        <small>{reflection.sourceCount} reported sources</small>
+        {recall.records.filter(row => reflection.evidenceIds?.includes(row.evidenceId)).map(row =>
+          <p key={row.evidenceId}>{row.incidentId} · {row.excerpt}</p>)}
+      </details>}
+    </section>
+  );
+}
+
 function Investigation({
   analysis,
   memory,
@@ -1209,7 +1262,7 @@ function Investigation({
                       ? ''
                       : 's'
                   } found`
-                : 'Memory evidence will appear here'}
+                : 'Evidence was not saved for this investigation'}
             </h2>
 
             <p>
