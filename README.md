@@ -1,51 +1,42 @@
-# OpsMind
+# OpsMind 2.0
 
-OpsMind is a single-user local incident investigation prototype. It has no authentication, tenant boundary, shared database or hosted deployment. Keep it on a trusted computer. Anyone with local access to its API can read and change all records. Never enter credentials, personal data or production logs.
+OpsMind helps responders investigate an incident, compare it with resolved history and record the human decision. It cannot run remediation commands. This branch is a staging build. Use synthetic data only.
 
-## Local setup
+[Staging](https://opsmind-v2-staging-cb51.onrender.com/) · [Public simulation](https://opsmind-v2-staging-cb51.onrender.com/demo) · [Release review](RELEASE_REVIEW.md)
 
-Use Node 24 and npm. No credentials are needed.
+## Run it
+
+Use Node 24 with npm. No secret is needed locally. From a fresh checkout run the following.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open http://localhost:5173. Vite proxies /api to 127.0.0.1:8787. Leave PORT at 8787 during development. To test the compiled frontend and API together, stop the development server and run the following commands.
+Open http://localhost:5173. Vite proxies /api to the local API on port 8787. For the same-origin build stop dev first, then run the following.
 
 ```sh
 npm run build
 npm start
 ```
 
-Open http://127.0.0.1:8787. Express serves the dashboard, /incidents, /incidents/:id, /memory and /learnings. The process binds to loopback. Do not expose it through a public proxy.
+Open http://127.0.0.1:8787. A single local process owns the embedded PostgreSQL directory under server/data/pg. Never commit that directory. Production requires a managed PostgreSQL connection. See [.env.example](.env.example) for variable names.
 
-## Try the local demo
+## Explore
 
-1. Choose **Run the learning demo** for a prefilled payments incident. Supply a fresh ID when repeating the demo. **New incident** opens a blank form.
-2. Create it, select **Investigate incident**, and expand **Evidence** or **Retrieved history**. The demo matches terms against resolved incidents and uses rule-based suggestions. A match is a hypothesis. No infrastructure changes are executed.
-3. Select a cited ID to inspect its resolution. Use browser Back to return. Only the latest investigation for each incident is saved.
-4. Enter the verified cause, resolution, outcome and lesson. Choose **Resolve & learn**. Review **Memory** for a timeline and **Learnings** for exact root-cause groups. Resolutions cannot be overwritten via the API.
+1. Scroll through the payment simulation. Use the eight controls to revisit a scene. Choose **Interactive demo** and open INC-042.
+2. Scrub the replay, expand Evidence, inspect the linked resolution and use Back. Investigate again to compare runs. Marking a suggestion verified records a human judgement only.
+3. Register to create an empty workspace. Create an incident, acknowledge it and start investigation. **Investigate incident** creates a saved report without changing incident status.
+4. Record mitigation, monitor, resolve and record what worked. Open a related incident with the same service to see local retrieval. Use **Memory** to inspect grouped outcomes.
+5. Use **Settings** for invitation codes, role changes, workspace switching and retrieval choices. Use the profile icon to change name, revoke other sessions, adjust motion or sign out. Ctrl/Cmd+K opens search.
+6. Add a service, then another that depends on it. Associate a runbook using the same exact service name as an incident. Track steps from the detail screen. Configured health is manual.
 
-Demo mode seeds 15 sample incidents in server/data/demo.json and disables all cloud adapters. Sandbox mode uses a separate, initially empty server/data/sandbox.json. Earlier versions mixed records in server/data/incidents.json. That file is left untouched. Review it offline before manually re-entering appropriate records. Do not copy mixed data into a connected sandbox.
+## Engineering guide
 
-## Optional provider sandbox
-
-Copy .env.example to .env and set OPSMIND_MODE=sandbox. Restart the server. Use only synthetic incidents and a dedicated test bank. External providers may receive descriptions, logs, resolutions, memory excerpts and reflections. There is no comprehensive redaction. Keep credentials in the server environment and never use a VITE_ prefix.
-
-- Choose AI_PROVIDER=groq with GROQ_API_KEY or AI_PROVIDER=openrouter with OPENROUTER_API_KEY. Each model must support strict structured responses. Missing keys use local rules. Invalid provider output triggers a labelled fallback.
-- For Hindsight, pre-create a dedicated bank and set HINDSIGHT_API_KEY and HINDSIGHT_BANK_ID. Investigations request recall and reflection. Only facts with declared metadata linking to an existing resolved incident other than the current one can appear as citations. The app stores fact IDs and excerpts. Reflection text is unverified background.
-- Resolving in a configured sandbox submits the resolution to the bank after local persistence. **Sync Hindsight** submits all resolved sandbox incidents for asynchronous processing. Acknowledgement does not guarantee indexing. The local timeline does not prove cloud retention.
-- Use Node's --use-env-proxy option if an approved network proxy is required. A successful /api/health response indicates configuration only.
-
-## Verification
-
-```sh
-npm run lint
-npm run build
-npx playwright install chromium
-npm test
-npm audit
-```
-
-Alternatively set CHROMIUM_PATH to a system Chromium executable. Set CAPTURES to a local directory to save Playwright screenshots. Tests use disposable local stores and a loopback SDK fixture on ports 18876–18878. See [release review](RELEASE_REVIEW.md) for coverage and limitations.
+- [Architecture and data flow](ARCHITECTURE.md)
+- [Security model and permission matrix](SECURITY.md)
+- [API contract](API.md)
+- [Local and staging deployment](DEPLOYMENT.md)
+- [Reproduce the checks](TESTING.md)
+- [Learning guide and interview exercises](LEARNING_GUIDE.md)
+- [Implementation checkpoints](IMPLEMENTATION.md)

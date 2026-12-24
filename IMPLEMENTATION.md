@@ -6,3 +6,4 @@
 3. Dashboard, CSV, incident lifecycle, scoped local evidence, immutable runs and decisions built. API integration passed including concurrent duplicates, invalid transitions, unauthenticated and foreign endpoint denial.
 4. Replay, dependency map, runbook history, activity and authenticated idempotent webhook implemented. Build, lint and endpoint tests including rotation and duplicate delivery passed.
 5. Isolated bounded in-memory simulation, explicit provider allowlist, dry-run importer and access hardening implemented. Access and expiry tests passed. Browser workflows passed across three widths before final accessibility checks. npm audit clean.
+6. Free same-origin Render service and private PostgreSQL deployed. Synthetic account, session, nested route, real Groq response, persistence, isolation and logout verified. All four suites and 24 axe scans passed. Production held for remaining controls in RELEASE_REVIEW.md.
