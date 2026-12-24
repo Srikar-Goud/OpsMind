@@ -1,73 +1,215 @@
-import {test} from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {spawn} from 'node:child_process';
-import {once} from 'node:events';
-import {mkdtemp,rm} from 'node:fs/promises';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdtemp, rm } from 'node:fs/promises';
 import path from 'node:path';
-const base='http://127.0.0.1:18912/api';
-export async function request(route,body,cookie='',code=200,extra={}){
- const response=await fetch(base+route,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','X-Ops':'1',cookie,...extra},body:body?JSON.stringify(body):undefined});
- const out=await response.json();
- assert.equal(response.status,code,route+' '+JSON.stringify(out).slice(0,120));
- return {...out,cookie:response.headers.get('set-cookie')?.split(';')[0]};
+const base = 'http://127.0.0.1:18912/api';
+export async function request(
+  route,
+  body,
+  cookie = '',
+  code = 200,
+  extra = {},
+) {
+  const response = await fetch(base + route, {
+    method: body ? 'POST' : 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Ops': '1',
+      cookie,
+      ...extra,
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const out = await response.json();
+  assert.equal(
+    response.status,
+    code,
+    route + ' ' + JSON.stringify(out).slice(0, 120),
+  );
+  return { ...out, cookie: response.headers.get('set-cookie')?.split(';')[0] };
 }
-test('sessions, membership, one-time invitations, persistence',async t=>{
- const dir=await mkdtemp(path.resolve('test-results-'));
- let child;
- async function start(){
- child=spawn(process.execPath,['server/index.js'],{env:{PORT:'18912',PGDATA_LOCAL:dir,DOTENV_CONFIG_PATH:'/dev/null'},stdio:['ignore','pipe','inherit']});
- await once(child.stdout,'data',{signal:AbortSignal.timeout(20000)});
- }
- t.after(async()=>{child.kill();await once(child,'exit');await rm(dir,{force:true,recursive:true})});
- await start();
- const creds={email:'alpha@example.org',name:'Alpha',password:'test credential only',workspace:'Alpha'};
- await request('/me',null,'',401);
- await request('/register',creds,'',403,{Origin:'https://wrong.example'});
- const a=(await request('/register',creds)).cookie;
- const b=(await request('/register',{...creds,email:'beta@example.org'})).cookie;
- const wid=(await request('/me',null,a)).spaces[0].id;
- const w='/w/'+wid;
- const i={id:'INC-1',service:'checkout',severity:'P1',description:'Payment latency'};
- for (const [path,body] of Object.entries({state:null,incident:i,change:i,investigate:i,decision:i,settings:i,invite:i,service:i,runbook:i,complete:i,rotate:i})){
- await request(w+'/'+path,body,b,403);await request(w+'/'+path,body,'',401);
- }
- const results=await Promise.all([1,2].map(()=>fetch(base+w+'/incident',{method:'POST',headers:{cookie:a,'X-Ops':'1','Content-Type':'application/json'},body:JSON.stringify(i)})));
- assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
- const state=async()=>request(w+'/state',null,a);
- assert.equal((await state()).incident.length,1);
- await request(w+'/incident',i,a,409);
- await request(w+'/change',{id:i.id,status:'resolved',revision:1},a,409);
- let revision=1;
- for(const status of ['acknowledged','investigating','mitigated','monitoring','resolved']){
- await request(w+'/change',{id:i.id,status,revision:revision++,rootCause:'Pool saturation',resolution:'Scale',lesson:'Observe',outcome:'Recovered'},a);
- }
- const second={...i,id:'INC-2'};
- await request(w+'/incident',second,a);
- for(let n=0;n<2;n++)await request(w+'/investigate',{id:second.id},a);
- const runs=(await state()).run;
- assert.equal(runs.length,2);assert.equal(runs[0].suggestions[0].evidence[0].incidentId,i.id);
- const service=await request(w+'/service',{name:'checkout',health:'Unknown',dependencies:[]},a);
- await request(w+'/service',{name:'web',health:'Healthy',dependencies:[service.id]},a);
- const book={name:'Check',service:'checkout',steps:['Compare metrics']};
- const saved=await request(w+'/runbook',book,a);
- await request(w+'/runbook',{...book,id:saved.id,revision:1},a);
- await request(w+'/complete',{bookId:saved.id,revision:2,incidentId:i.id,step:0},a);
- assert.equal((await state()).version.length,1);
- const credential=(await request(w+'/rotate',{},a)).token;
- const headers={Authorization:'Bearer '+credential,'Idempotency-Key':'event-one'};
- await request('/hook',i,'',401);
- await request('/hook',{...i,id:'INC-3'},'',200,headers);
- await request('/hook',{...i,id:'INC-4'},'',409,headers);
- await request(w+'/rotate',{},a);
- await request('/hook',i,'',401,headers);
- await request(w+'/invite',{role:'admin'},b,403);
- const {token}=await request(w+'/invite',{role:'viewer'},a);
- await request('/join',{token},b);
- await request('/join',{token},b,400);
- await request(w+'/settings',{name:'Changed',ai:false,memory:false},b,403);
- child.kill();await once(child,'exit');await start();
- assert.equal((await request('/me',null,b)).spaces.length,2);
- await request('/logout',{},a);await request('/me',null,a,401);
- await request('/login',{...creds,password:'wrong password'},'',400);
- await request('/login',creds);
+test('sessions, membership, one-time invitations, persistence', async (t) => {
+  const dir = await mkdtemp(path.resolve('test-results-'));
+  let child;
+  async function start() {
+    child = spawn(process.execPath, ['server/index.js'], {
+      env: {
+        PORT: '18912',
+        PGDATA_LOCAL: dir,
+        DOTENV_CONFIG_PATH: '/dev/null',
+      },
+      stdio: ['ignore', 'pipe', 'inherit'],
+    });
+    await once(child.stdout, 'data', { signal: AbortSignal.timeout(20000) });
+  }
+  t.after(async () => {
+    child.kill();
+    await once(child, 'exit');
+    await rm(dir, { force: true, recursive: true });
+  });
+  await start();
+  const creds = {
+    email: 'alpha@example.org',
+    name: 'Alpha',
+    password: 'test credential only',
+    workspace: 'Alpha',
+  };
+  await request('/me', null, '', 401);
+  await request('/register', creds, '', 403, {
+    Origin: 'https://wrong.example',
+  });
+  const a = (await request('/register', creds)).cookie;
+  const b = (
+    await request('/register', { ...creds, email: 'beta@example.org' })
+  ).cookie;
+  const wid = (await request('/me', null, a)).spaces[0].id;
+  const w = '/w/' + wid;
+  const i = {
+    id: 'INC-1',
+    service: 'checkout',
+    severity: 'P1',
+    description: 'Payment latency',
+  };
+  for (const [path, body] of Object.entries({
+    state: null,
+    incident: i,
+    change: i,
+    investigate: i,
+    decision: i,
+    settings: i,
+    invite: i,
+    service: i,
+    runbook: i,
+    complete: i,
+    rotate: i,
+  })) {
+    await request(w + '/' + path, body, b, 403);
+    await request(w + '/' + path, body, '', 401);
+  }
+  const results = await Promise.all(
+    [1, 2].map(() =>
+      fetch(base + w + '/incident', {
+        method: 'POST',
+        headers: {
+          cookie: a,
+          'X-Ops': '1',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(i),
+      }),
+    ),
+  );
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 409]);
+  const state = async () => request(w + '/state', null, a);
+  assert.equal((await state()).incident.length, 1);
+  await request(w + '/incident', i, a, 409);
+  await request(
+    w + '/change',
+    { id: i.id, status: 'resolved', revision: 1 },
+    a,
+    409,
+  );
+  let revision = 1;
+  for (const status of [
+    'acknowledged',
+    'investigating',
+    'mitigated',
+    'monitoring',
+    'resolved',
+  ]) {
+    await request(
+      w + '/change',
+      {
+        id: i.id,
+        status,
+        revision: revision++,
+        rootCause: 'Pool saturation',
+        resolution: 'Scale',
+        lesson: 'Observe',
+        outcome: 'Recovered',
+      },
+      a,
+    );
+  }
+  const second = { ...i, id: 'INC-2' };
+  await request(w + '/incident', second, a);
+  for (let n = 0; n < 2; n++)
+    await request(w + '/investigate', { id: second.id }, a);
+  const runs = (await state()).run;
+  assert.equal(runs.length, 2);
+  assert.equal(runs[0].suggestions[0].evidence[0].incidentId, i.id);
+  const service = await request(
+    w + '/service',
+    { name: 'checkout', health: 'Unknown', dependencies: [] },
+    a,
+  );
+  await request(
+    w + '/service',
+    { name: 'web', health: 'Healthy', dependencies: [service.id] },
+    a,
+  );
+  const book = {
+    name: 'Check',
+    service: 'checkout',
+    steps: ['Compare metrics'],
+  };
+  const saved = await request(w + '/runbook', book, a);
+  await request(w + '/runbook', { ...book, id: saved.id, revision: 1 }, a);
+  await request(
+    w + '/complete',
+    { bookId: saved.id, revision: 2, incidentId: i.id, step: 0 },
+    a,
+  );
+  assert.equal((await state()).version.length, 1);
+  const credential = (await request(w + '/rotate', {}, a)).token;
+  const headers = {
+    Authorization: 'Bearer ' + credential,
+    'Idempotency-Key': 'event-one',
+  };
+  await request('/hook', i, '', 401);
+  await request('/hook', { ...i, id: 'INC-3' }, '', 200, headers);
+  await request('/hook', { ...i, id: 'INC-4' }, '', 409, headers);
+  await request(w + '/rotate', {}, a);
+  await request('/hook', i, '', 401, headers);
+  await request(w + '/invite', { role: 'admin' }, b, 403);
+  const { token } = await request(w + '/invite', { role: 'viewer' }, a);
+  await request('/join', { token }, b);
+  await request('/join', { token }, b, 400);
+  await request(
+    w + '/settings',
+    { name: 'Changed', ai: false, memory: false },
+    b,
+    403,
+  );
+  child.kill();
+  await once(child, 'exit');
+  await start();
+  assert.equal((await request('/me', null, b)).spaces.length, 2);
+  await request('/logout', {}, a);
+  await request('/me', null, a, 401);
+  await request('/login', { ...creds, password: 'wrong password' }, '', 400);
+  const signed = (await request('/login', creds)).cookie;
+  await request('/account', { name: 'Alpha', revoke: true }, signed, 403, {
+    'X-Ops': '0',
+  });
+  await request(w + '/incident', second, b, 403);
+  const sample = await request('/demo/state');
+  assert.equal(sample.provider, false);
+  assert.ok(!sample.incident.some((i) => i.id === 'INC-1'));
+  assert.ok(
+    !(await request(w + '/state', null, signed)).incident.some(
+      (i) => i.id === 'INC-042',
+    ),
+  );
+  await request('/demo/rotate', {}, sample.cookie, 403);
+  child.kill();
+  await once(child, 'exit');
+  const { PGlite } = await import('@electric-sql/pglite');
+  const db = new PGlite(dir);
+  await db.query('update sessions set expires=0');
+  await db.close();
+  await start();
+  await request('/me', null, signed, 401);
 });

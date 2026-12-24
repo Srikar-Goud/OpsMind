@@ -1,16 +1,70 @@
-import {Link} from 'react-router-dom';
-import {useRef,useEffect} from 'react';
-import {X} from 'lucide-react';
-export async function api(path,body){
- const r=await fetch('/api'+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','X-Ops':'1'},body:body?JSON.stringify(body):undefined});
- const v=await r.json();
- if(!r.ok)throw Object.assign(Error(v.error),{status:r.status});return v;
+import { Link } from 'react-router-dom';
+import { useRef, useEffect } from 'react';
+import { X } from 'lucide-react';
+export async function api(path, body) {
+  const r = await fetch('/api' + path, {
+    method: body ? 'POST' : 'GET',
+    headers: { 'Content-Type': 'application/json', 'X-Ops': '1' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const v = await r.json();
+  if (!r.ok) throw Object.assign(Error(v.error), { status: r.status });
+  return v;
 }
-export function Brand(){return <Link className="brand" to="/"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" strokeWidth="4" strokeLinecap="round"><path d="M3 19 10 7l7 12 7-12 9 15" stroke="#a196ff"/><path d="M3 19l6 10 8-10 6 10 10-7" stroke="#51daf2"/></svg>OpsMind</Link>}
-export function Modal({title,close,children}){
- const el=useRef();useEffect(()=>{const d=el.current;d.showModal();return()=>d.close()},[]);
- return <dialog ref={el} aria-label={title} onCancel={close}><div className="row"><h2>{title}</h2><button aria-label="Close" onClick={close}><X/></button></div>{children}</dialog>
+export function Brand() {
+  return (
+    <Link className="brand" to="/">
+      <svg
+        width="36"
+        height="36"
+        viewBox="0 0 36 36"
+        fill="none"
+        strokeWidth="4"
+        strokeLinecap="round"
+      >
+        <path d="M3 19 10 7l7 12 7-12 9 15" stroke="#a196ff" />
+        <path d="M3 19l6 10 8-10 6 10 10-7" stroke="#51daf2" />
+      </svg>
+      OpsMind
+    </Link>
+  );
 }
-export function Field({label,name,options,area,...props}){
- return <label>{label}{options?<select name={name} {...props}>{options.map(v=><option key={v} value={v}>{v||'Unassigned'}</option>)}</select>:area?<textarea name={name} rows="3" {...props}/>:<input name={name} {...props}/>}</label>
+export function Modal({ title, close, children }) {
+  const el = useRef();
+  useEffect(() => {
+    const d = el.current;
+    d.showModal();
+    return () => d.close();
+  }, []);
+  return (
+    <dialog ref={el} aria-label={title} onCancel={close}>
+      <div className="row">
+        <h2>{title}</h2>
+        <button aria-label="Close" onClick={close}>
+          <X />
+        </button>
+      </div>
+      {children}
+    </dialog>
+  );
+}
+export function Field({ label, name, options, area, ...props }) {
+  return (
+    <label>
+      {label}
+      {options ? (
+        <select name={name} {...props}>
+          {options.map((v) => (
+            <option key={v} value={v}>
+              {v || 'Unassigned'}
+            </option>
+          ))}
+        </select>
+      ) : area ? (
+        <textarea name={name} rows="3" {...props} />
+      ) : (
+        <input name={name} {...props} />
+      )}
+    </label>
+  );
 }

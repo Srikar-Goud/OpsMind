@@ -1,66 +1,586 @@
-import {useEffect,useState,useRef} from 'react';
-import {Link} from 'react-router-dom';
-import {Field} from './common';
-import {Editor,List,date} from './Pages';
-export function Replay({ctx}){
- const events=ctx.data.event.filter(e=>e.incidentId===ctx.id).reverse();
- const [step,set]=useState(0),[playing,play]=useState(false),[speed,rate]=useState(1);
- useEffect(()=>{if(!playing)return;if(step>=events.length-1){play(false);return}
- const timer=setTimeout(()=>set(s=>s+1),1500/speed);return()=>clearTimeout(timer)},[step,playing,speed,events.length]);
- if(!events.length)return <p>No timeline events recorded.</p>;
- const event=events[step]||events.at(-1);
- return <section className="box"><h3>Incident replay</h3><p>Event {step+1} of {events.length} · fixed intervals</p>
- <div key={event.id} className="enter"><strong>{event.action}</strong><p>{date(event.created)} · {ctx.data.members.find(m=>m.id===event.actor)?.name||event.actor} · {event.status}</p></div>
- <input type="range" aria-label="Timeline" min="0" max={events.length-1} value={step} onChange={e=>set(+e.target.value)}/>
- <div className="row"><button disabled={events.length===1} onClick={()=>{if(step===events.length-1)set(0);play(!playing)}}>{playing?'Pause':'Play'}</button><select aria-label="Playback speed" onChange={e=>rate(+e.target.value)}>{[1,2,4].map(v=><option key={v} value={v}>{v}×</option>)}</select></div>
- <details><summary>Timeline · {events.length}</summary>{events.map((e,i)=><p key={e.id}><button className={step===i?'active':''} onClick={()=>set(i)}>{i+1} · {e.action}</button> {date(e.created)}</p>)}</details></section>
+import { useEffect, useState, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import { Field } from './common';
+import { Editor, List, date } from './Pages';
+export function Replay({ ctx }) {
+  const events = ctx.data.event
+    .filter((e) => e.incidentId === ctx.id)
+    .reverse();
+  const [step, set] = useState(0),
+    [playing, play] = useState(false),
+    [speed, rate] = useState(1);
+  useEffect(() => {
+    if (!playing) return;
+    if (step >= events.length - 1) {
+      play(false);
+      return;
+    }
+    const timer = setTimeout(() => set((s) => s + 1), 1500 / speed);
+    return () => clearTimeout(timer);
+  }, [step, playing, speed, events.length]);
+  if (!events.length) return <p>No timeline events recorded.</p>;
+  const event = events[step] || events.at(-1);
+  return (
+    <section className="box">
+      <h3>Incident replay</h3>
+      <p>
+        Event {step + 1} of {events.length} · fixed intervals
+      </p>
+      <div key={event.id} className="enter">
+        <strong>{event.action}</strong>
+        <p>
+          {date(event.created)} ·{' '}
+          {ctx.data.members.find((m) => m.id === event.actor)?.name ||
+            event.actor}{' '}
+          · {event.status}
+        </p>
+      </div>
+      <input
+        type="range"
+        aria-label="Timeline"
+        min="0"
+        max={events.length - 1}
+        value={step}
+        onChange={(e) => set(+e.target.value)}
+      />
+      <div className="row">
+        <button
+          disabled={events.length === 1}
+          onClick={() => {
+            if (step === events.length - 1) set(0);
+            play(!playing);
+          }}
+        >
+          {playing ? 'Pause' : 'Play'}
+        </button>
+        <select
+          aria-label="Playback speed"
+          onChange={(e) => rate(+e.target.value)}
+        >
+          {[1, 2, 4].map((v) => (
+            <option key={v} value={v}>
+              {v}×
+            </option>
+          ))}
+        </select>
+      </div>
+      <details>
+        <summary>Timeline · {events.length}</summary>
+        {events.map((e, i) => (
+          <p key={e.id}>
+            <button
+              className={step === i ? 'active' : ''}
+              onClick={() => set(i)}
+            >
+              {i + 1} · {e.action}
+            </button>{' '}
+            {date(e.created)}
+          </p>
+        ))}
+      </details>
+    </section>
+  );
 }
-function MapView({ctx}){
- const {data,act,viewer,panel,setPanel}=ctx;
- const [chosen,pick]=useState(ctx.id),[query,filter]=useState(''),[scale,zoom]=useState(1),[pos,move]=useState([0,0]),start=useRef();
- const items=data.service,selected=items.find(s=>s.id===chosen);
- const related=s=>data.incident.filter(i=>i.service===s.name);
- const coords=i=>[360+235*Math.cos(i*2*Math.PI/items.length),215+152*Math.sin(i*2*Math.PI/items.length)];
- const edit=panel==='Edit service'?selected:null;
- return <div className="stack"><div className="row"><p>Manually configured health · arrows point to dependencies</p>{!viewer&&<button onClick={()=>setPanel('New service')}>New service</button>}</div>
- <div className="box"><div className="actionsSmall"><button aria-label="Zoom in" onClick={()=>zoom(Math.min(3,scale+.25))}>+</button><button aria-label="Zoom out" onClick={()=>zoom(Math.max(.5,scale-.25))}>−</button><button onClick={()=>{zoom(1);move([0,0])}}>Fit view</button></div>
- {items.length?<svg className="map" viewBox="0 0 720 430" aria-label="Service dependencies" onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);start.current=[e.clientX-pos[0],e.clientY-pos[1]]}} onPointerMove={e=>{if(start.current)move([e.clientX-start.current[0],e.clientY-start.current[1]])}} onLostPointerCapture={()=>start.current=null}>
- <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#9288ff"/></marker></defs><g transform={'translate('+(pos[0]+360*(1-scale))+' '+(pos[1]+215*(1-scale))+') scale('+scale+')'}>
- {items.map((s,i)=>s.dependencies.map(id=>{const [x,y]=coords(i),[a,b]=coords(items.findIndex(v=>v.id===id));return <line key={s.id+id} x1={x} y1={y} x2={(x+2*a)/3} y2={(y+2*b)/3} markerEnd="url(#arrow)" stroke="#9288ff" strokeWidth="3"/>}))}
- {items.map((s,i)=><g key={s.id} transform={'translate('+coords(i).join(' ')+')'} onPointerDown={e=>{e.stopPropagation();pick(s.id)}}><rect x="-98" y="-35" width="196" height="70" rx="10" fill="var(--panel)" stroke={s.id===chosen?'#40ddf4':'#7765ff'}/><text textAnchor="middle" fill="currentColor">{s.name.slice(0,20)}</text><text y="21" textAnchor="middle" fill="var(--soft)" fontSize="13">{s.health} · {related(s).filter(i=>i.status!=='resolved').length} active</text></g>)}</g></svg>:<p>Add a service to build your map.</p>}
- <input aria-label="Find service" placeholder="Find service" onChange={e=>filter(e.target.value)}/>{items.filter(s=>s.name.toLowerCase().includes(query.toLowerCase())).map(s=><p key={s.id}><button onClick={()=>pick(s.id)}>{s.name}</button> {s.health} · Depends on {s.dependencies.map(d=>items.find(v=>v.id===d)?.name).join(', ')||'none'}</p>)}</div>
- {selected&&<div className="box"><h2>{selected.name}</h2>{!viewer&&<button onClick={()=>setPanel('Edit service')}>Edit service</button>}<List ctx={ctx} items={related(selected)}/></div>}
- {['New service','Edit service'].includes(panel)&&<Editor ctx={ctx} title="Save service" submit={({name,health,...refs})=>act('/service',{name,health,id:edit?.id,revision:edit?.revision,dependencies:Object.keys(refs)},r=>pick(r.id))}><Field label="Service name" name="name" required defaultValue={edit?.name}/><Field label="Health" name="health" options={['Unknown','Healthy','Degraded','Offline']} defaultValue={edit?.health}/><b>Dependencies</b>{items.filter(i=>i.id!==edit?.id).map(s=><label key={s.id}><span><input type="checkbox" name={s.id} defaultChecked={edit?.dependencies.includes(s.id)}/> {s.name}</span></label>)}</Editor>}</div>
+function MapView({ ctx }) {
+  const { data, act, viewer, panel, setPanel } = ctx;
+  const [chosen, pick] = useState(ctx.id),
+    [query, filter] = useState(''),
+    [scale, zoom] = useState(1),
+    [pos, move] = useState([0, 0]),
+    start = useRef();
+  const items = data.service,
+    selected = items.find((s) => s.id === chosen);
+  const related = (s) => data.incident.filter((i) => i.service === s.name);
+  const coords = (i) => [
+    360 + 235 * Math.cos((i * 2 * Math.PI) / items.length),
+    215 + 152 * Math.sin((i * 2 * Math.PI) / items.length),
+  ];
+  const edit = panel === 'Edit service' ? selected : null;
+  return (
+    <div className="stack">
+      <div className="row">
+        <p>Manually configured health · arrows point to dependencies</p>
+        {!viewer && (
+          <button onClick={() => setPanel('New service')}>New service</button>
+        )}
+      </div>
+      <div className="box">
+        <div className="actionsSmall">
+          <button
+            aria-label="Zoom in"
+            onClick={() => zoom(Math.min(3, scale + 0.25))}
+          >
+            +
+          </button>
+          <button
+            aria-label="Zoom out"
+            onClick={() => zoom(Math.max(0.5, scale - 0.25))}
+          >
+            −
+          </button>
+          <button
+            onClick={() => {
+              zoom(1);
+              move([0, 0]);
+            }}
+          >
+            Fit view
+          </button>
+        </div>
+        {items.length ? (
+          <svg
+            className="map"
+            viewBox="0 0 720 430"
+            aria-label="Service dependencies"
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId);
+              start.current = [e.clientX - pos[0], e.clientY - pos[1]];
+            }}
+            onPointerMove={(e) => {
+              if (start.current)
+                move([
+                  e.clientX - start.current[0],
+                  e.clientY - start.current[1],
+                ]);
+            }}
+            onLostPointerCapture={() => (start.current = null)}
+          >
+            <defs>
+              <marker
+                id="arrow"
+                markerWidth="7"
+                markerHeight="7"
+                refX="6"
+                refY="3"
+                orient="auto"
+              >
+                <path d="M0 0L6 3L0 6" fill="#9288ff" />
+              </marker>
+            </defs>
+            <g
+              transform={
+                'translate(' +
+                (pos[0] + 360 * (1 - scale)) +
+                ' ' +
+                (pos[1] + 215 * (1 - scale)) +
+                ') scale(' +
+                scale +
+                ')'
+              }
+            >
+              {items.map((s, i) =>
+                s.dependencies.map((id) => {
+                  const [x, y] = coords(i),
+                    [a, b] = coords(items.findIndex((v) => v.id === id));
+                  return (
+                    <line
+                      key={s.id + id}
+                      x1={x}
+                      y1={y}
+                      x2={(x + 2 * a) / 3}
+                      y2={(y + 2 * b) / 3}
+                      markerEnd="url(#arrow)"
+                      stroke="#9288ff"
+                      strokeWidth="3"
+                    />
+                  );
+                }),
+              )}
+              {items.map((s, i) => (
+                <g
+                  key={s.id}
+                  transform={'translate(' + coords(i).join(' ') + ')'}
+                  onPointerDown={(e) => {
+                    e.stopPropagation();
+                    pick(s.id);
+                  }}
+                >
+                  <rect
+                    x="-98"
+                    y="-35"
+                    width="196"
+                    height="70"
+                    rx="10"
+                    fill="var(--panel)"
+                    stroke={s.id === chosen ? '#40ddf4' : '#7765ff'}
+                  />
+                  <text textAnchor="middle" fill="currentColor">
+                    {s.name.slice(0, 20)}
+                  </text>
+                  <text
+                    y="21"
+                    textAnchor="middle"
+                    fill="var(--soft)"
+                    fontSize="13"
+                  >
+                    {s.health} ·{' '}
+                    {related(s).filter((i) => i.status !== 'resolved').length}{' '}
+                    active
+                  </text>
+                </g>
+              ))}
+            </g>
+          </svg>
+        ) : (
+          <p>Add a service to build your map.</p>
+        )}
+        <input
+          aria-label="Find service"
+          placeholder="Find service"
+          onChange={(e) => filter(e.target.value)}
+        />
+        {items
+          .filter((s) => s.name.toLowerCase().includes(query.toLowerCase()))
+          .map((s) => (
+            <p key={s.id}>
+              <button onClick={() => pick(s.id)}>{s.name}</button> {s.health} ·
+              Depends on{' '}
+              {s.dependencies
+                .map((d) => items.find((v) => v.id === d)?.name)
+                .join(', ') || 'none'}
+            </p>
+          ))}
+      </div>
+      {selected && (
+        <div className="box">
+          <h2>{selected.name}</h2>
+          {!viewer && (
+            <button onClick={() => setPanel('Edit service')}>
+              Edit service
+            </button>
+          )}
+          <List ctx={ctx} items={related(selected)} />
+        </div>
+      )}
+      {['New service', 'Edit service'].includes(panel) && (
+        <Editor
+          ctx={ctx}
+          title="Save service"
+          submit={({ name, health, ...refs }) =>
+            act(
+              '/service',
+              {
+                name,
+                health,
+                id: edit?.id,
+                revision: edit?.revision,
+                dependencies: Object.keys(refs),
+              },
+              (r) => pick(r.id),
+            )
+          }
+        >
+          <Field
+            label="Service name"
+            name="name"
+            required
+            defaultValue={edit?.name}
+          />
+          <Field
+            label="Health"
+            name="health"
+            options={['Unknown', 'Healthy', 'Degraded', 'Offline']}
+            defaultValue={edit?.health}
+          />
+          <b>Dependencies</b>
+          {items
+            .filter((i) => i.id !== edit?.id)
+            .map((s) => (
+              <label key={s.id}>
+                <span>
+                  <input
+                    type="checkbox"
+                    name={s.id}
+                    defaultChecked={edit?.dependencies.includes(s.id)}
+                  />{' '}
+                  {s.name}
+                </span>
+              </label>
+            ))}
+        </Editor>
+      )}
+    </div>
+  );
 }
-export function Books({ctx,incident}){
- const {data,act,panel,setPanel,viewer}=ctx;
- const [query,filter]=useState(''),[edit,set]=useState();
- const items=data.runbook.filter(b=>incident?b.service===incident.service:[b.name,b.service,...b.steps].join(' ').toLowerCase().includes(query.toLowerCase()));
- if(incident&&!items.length)return null;
- return <section className="box">{incident?<h3>Related runbooks</h3>:<><div className="row"><p>Manual procedures · no commands executed</p>{!viewer&&<button onClick={()=>{set(null);setPanel('Book')}}>New runbook</button>}</div><input aria-label="Find runbook" placeholder="Find by service, name or instruction" onChange={e=>filter(e.target.value)}/></>}
- {items.map(b=><details key={b.id} open={b.id===ctx.id}><summary>{b.name} · {b.service} · v{b.revision}</summary>{b.steps.map((s,j)=>{
- const done=data.completion.some(c=>c.bookId===b.id&&c.incidentId===incident?.id&&c.step===j&&c.revision===b.revision);
- return <p key={j}>{j+1}. {s} {incident&&(done?'✓ Complete':!viewer&&<button onClick={()=>act('/complete',{bookId:b.id,revision:b.revision,step:j,incidentId:incident.id})}>Complete step</button>)}</p>})}
- {!incident&&!viewer&&<button onClick={()=>{set(b);setPanel('Book')}}>Edit runbook</button>}
- {data.version.filter(v=>v.bookId===b.id).map(v=><p key={v.id}>v{v.revision} · {v.name} · {v.steps.join(' → ')}</p>)}</details>)}
- {panel==='Book'&&<Editor ctx={ctx} title="Save runbook" submit={v=>act('/runbook',{...v,steps:v.steps.split('\n').filter(Boolean),id:edit?.id,revision:edit?.revision})}><Field label="Title" name="name" defaultValue={edit?.name} required/><Field label="Service" name="service" required defaultValue={edit?.service}/><Field label="Steps, one per line" area name="steps" required defaultValue={edit?.steps.join('\n')}/></Editor>}</section>
+export function Books({ ctx, incident }) {
+  const { data, act, panel, setPanel, viewer } = ctx;
+  const [query, filter] = useState(''),
+    [edit, set] = useState();
+  const items = data.runbook.filter((b) =>
+    incident
+      ? b.service === incident.service
+      : [b.name, b.service, ...b.steps]
+          .join(' ')
+          .toLowerCase()
+          .includes(query.toLowerCase()),
+  );
+  if (incident && !items.length) return null;
+  return (
+    <section className="box">
+      {incident ? (
+        <h3>Related runbooks</h3>
+      ) : (
+        <>
+          <div className="row">
+            <p>Manual procedures · no commands executed</p>
+            {!viewer && (
+              <button
+                onClick={() => {
+                  set(null);
+                  setPanel('Book');
+                }}
+              >
+                New runbook
+              </button>
+            )}
+          </div>
+          <input
+            aria-label="Find runbook"
+            placeholder="Find by service, name or instruction"
+            onChange={(e) => filter(e.target.value)}
+          />
+        </>
+      )}
+      {items.map((b) => (
+        <details key={b.id} open={b.id === ctx.id}>
+          <summary>
+            {b.name} · {b.service} · v{b.revision}
+          </summary>
+          {b.steps.map((s, j) => {
+            const done = data.completion.some(
+              (c) =>
+                c.bookId === b.id &&
+                c.incidentId === incident?.id &&
+                c.step === j &&
+                c.revision === b.revision,
+            );
+            return (
+              <p key={j}>
+                {j + 1}. {s}{' '}
+                {incident &&
+                  (done
+                    ? '✓ Complete'
+                    : !viewer && (
+                        <button
+                          onClick={() =>
+                            act('/complete', {
+                              bookId: b.id,
+                              revision: b.revision,
+                              step: j,
+                              incidentId: incident.id,
+                            })
+                          }
+                        >
+                          Complete step
+                        </button>
+                      ))}
+              </p>
+            );
+          })}
+          {!incident && !viewer && (
+            <button
+              onClick={() => {
+                set(b);
+                setPanel('Book');
+              }}
+            >
+              Edit runbook
+            </button>
+          )}
+          {data.version
+            .filter((v) => v.bookId === b.id)
+            .map((v) => (
+              <p key={v.id}>
+                v{v.revision} · {v.name} · {v.steps.join(' → ')}
+              </p>
+            ))}
+        </details>
+      ))}
+      {panel === 'Book' && (
+        <Editor
+          ctx={ctx}
+          title="Save runbook"
+          submit={(v) =>
+            act('/runbook', {
+              ...v,
+              steps: v.steps.split('\n').filter(Boolean),
+              id: edit?.id,
+              revision: edit?.revision,
+            })
+          }
+        >
+          <Field label="Title" name="name" defaultValue={edit?.name} required />
+          <Field
+            label="Service"
+            name="service"
+            required
+            defaultValue={edit?.service}
+          />
+          <Field
+            label="Steps, one per line"
+            area
+            name="steps"
+            required
+            defaultValue={edit?.steps.join('\n')}
+          />
+        </Editor>
+      )}
+    </section>
+  );
 }
-export function Extras({ctx}){
- const {page,data,act,admin,space,switchTo,demo}=ctx;
- const [secret,show]=useState('');
- const reveal=r=>show(r.token);
- if(page==='services')return <MapView ctx={ctx}/>;
- if(page==='runbooks')return <Books ctx={ctx}/>;
- if(page==='activity')return <div className="box">{data.event.map(e=><p key={e.id}>{date(e.created)} · {data.members.find(m=>m.id===e.actor)?.name||e.actor} · {e.action} <Link to={ctx.link('incidents',e.incidentId)}>{e.incidentId}</Link></p>)}</div>;
- if(page==='integrations')return <div className="box"><h2>Incoming webhook</h2><p>{demo?'Disabled in demo':data.connected?'Credential configured':'Not configured'} · POST /api/hook</p>
- {admin&&!demo&&<><p>Use Bearer authentication and an Idempotency-Key for each unique incident. Rotation immediately invalidates the old key.</p><button onClick={()=>act('/rotate',{},reveal)}>{data.connected?'Rotate credential':'Generate credential'}</button>{secret&&<pre>{secret}</pre>}<h3>Accepted deliveries</h3>{data.delivery.map(d=><p key={d.id}>{d.incidentId} · {date(d.created)}</p>)}</>}</div>;
- const send=(path,fn)=>e=>{e.preventDefault();act(path,Object.fromEntries(new FormData(e.target)),fn)};
- return <div className="stack"><section className="box"><h2>Members</h2>{data.members.map(m=><p key={m.id}>{m.name} · {m.role}</p>)}</section>
- {demo?<p>Team and provider settings are disabled in the demo.</p>:<>
- {admin&&<div className="pair"><form className="box" onSubmit={e=>{e.preventDefault();act('/settings',{name:e.target.elements.label.value,memory:e.target.elements.memory.checked,ai:e.target.elements.ai.checked})}}>
- <Field label="Workspace name" name="label" defaultValue={space.name} required minLength={2}/>
- <label><span><input name="memory" type="checkbox" defaultChecked={space.memory}/> Retrieve resolved incidents</span></label>
- <label><span><input name="ai" type="checkbox" disabled={!data.provider} defaultChecked={space.ai}/> External reasoning · {data.provider?'sends redacted description and service':'unavailable'}</span></label><button>Save settings</button></form>
- <form className="box" onSubmit={send('/invite',reveal)}><Field label="Invitation role" name="role" options={space.role==='owner'?['viewer','responder','admin']:['viewer','responder']}/><button>Generate invitation</button>{secret&&<><p>Single use · expires in 24 hours. Share privately.</p><pre>{secret}</pre></>}</form></div>}
- <div className="pair"><form className="box" onSubmit={send('!/spaces',r=>switchTo(r.id))}><Field label="New workspace" name="name" minLength={2} required/><button>Create workspace</button></form><form className="box" onSubmit={send('!/join',r=>switchTo(r.id))}><Field label="Invitation code" name="token" required/><button>Join workspace</button></form></div></>}</div>
+export function Extras({ ctx }) {
+  const { page, data, act, admin, space, switchTo, demo } = ctx;
+  const [secret, show] = useState('');
+  const reveal = (r) => show(r.token);
+  if (page === 'services') return <MapView ctx={ctx} />;
+  if (page === 'runbooks') return <Books ctx={ctx} />;
+  if (page === 'activity')
+    return (
+      <div className="box">
+        {data.event.map((e) => (
+          <p key={e.id}>
+            {date(e.created)} ·{' '}
+            {data.members.find((m) => m.id === e.actor)?.name || e.actor} ·{' '}
+            {e.action}{' '}
+            <Link to={ctx.link('incidents', e.incidentId)}>{e.incidentId}</Link>
+          </p>
+        ))}
+      </div>
+    );
+  if (page === 'integrations')
+    return (
+      <div className="box">
+        <h2>Incoming webhook</h2>
+        <p>
+          {demo
+            ? 'Disabled in demo'
+            : data.connected
+              ? 'Credential configured'
+              : 'Not configured'}{' '}
+          · POST /api/hook
+        </p>
+        {admin && !demo && (
+          <>
+            <p>
+              Use Bearer authentication and an Idempotency-Key for each unique
+              incident. Rotation immediately invalidates the old key.
+            </p>
+            <button onClick={() => act('/rotate', {}, reveal)}>
+              {data.connected ? 'Rotate credential' : 'Generate credential'}
+            </button>
+            {secret && <pre>{secret}</pre>}
+            <h3>Accepted deliveries</h3>
+            {data.delivery.map((d) => (
+              <p key={d.id}>
+                {d.incidentId} · {date(d.created)}
+              </p>
+            ))}
+          </>
+        )}
+      </div>
+    );
+  const send = (path, fn) => (e) => {
+    e.preventDefault();
+    act(path, Object.fromEntries(new FormData(e.target)), fn);
+  };
+  return (
+    <div className="stack">
+      <section className="box">
+        <h2>Members</h2>
+        {data.members.map((m) => (
+          <p key={m.id}>
+            {m.name} · {m.role}
+          </p>
+        ))}
+      </section>
+      {demo ? (
+        <p>Team and provider settings are disabled in the demo.</p>
+      ) : (
+        <>
+          {admin && (
+            <div className="pair">
+              <form
+                className="box"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  act('/settings', {
+                    name: e.target.elements.label.value,
+                    memory: e.target.elements.memory.checked,
+                    ai: e.target.elements.ai.checked,
+                  });
+                }}
+              >
+                <Field
+                  label="Workspace name"
+                  name="label"
+                  defaultValue={space.name}
+                  required
+                  minLength={2}
+                />
+                <label>
+                  <span>
+                    <input
+                      name="memory"
+                      type="checkbox"
+                      defaultChecked={space.memory}
+                    />{' '}
+                    Retrieve resolved incidents
+                  </span>
+                </label>
+                <label>
+                  <span>
+                    <input
+                      name="ai"
+                      type="checkbox"
+                      disabled={!data.provider}
+                      defaultChecked={space.ai}
+                    />{' '}
+                    External reasoning ·{' '}
+                    {data.provider
+                      ? 'sends redacted description and service'
+                      : 'unavailable'}
+                  </span>
+                </label>
+                <button>Save settings</button>
+              </form>
+              <form className="box" onSubmit={send('/invite', reveal)}>
+                <Field
+                  label="Invitation role"
+                  name="role"
+                  options={
+                    space.role === 'owner'
+                      ? ['viewer', 'responder', 'admin']
+                      : ['viewer', 'responder']
+                  }
+                />
+                <button>Generate invitation</button>
+                {secret && (
+                  <>
+                    <p>Single use · expires in 24 hours. Share privately.</p>
+                    <pre>{secret}</pre>
+                  </>
+                )}
+              </form>
+            </div>
+          )}
+          <div className="pair">
+            <form
+              className="box"
+              onSubmit={send('!/spaces', (r) => switchTo(r.id))}
+            >
+              <Field label="New workspace" name="name" minLength={2} required />
+              <button>Create workspace</button>
+            </form>
+            <form
+              className="box"
+              onSubmit={send('!/join', (r) => switchTo(r.id))}
+            >
+              <Field label="Invitation code" name="token" required />
+              <button>Join workspace</button>
+            </form>
+          </div>
+        </>
+      )}
+    </div>
+  );
 }
