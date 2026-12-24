@@ -27,6 +27,25 @@ test('sessions, membership, one-time invitations, persistence',async t=>{
  const b=(await request('/register',{...creds,email:'beta@example.org'})).cookie;
  const wid=(await request('/me',null,a)).spaces[0].id;
  const w='/w/'+wid;
+ const i={id:'INC-1',service:'checkout',severity:'P1',description:'Payment latency'};
+ for (const [path,body] of Object.entries({state:null,incident:i,change:i,investigate:i,decision:i,settings:i,invite:i,service:i,runbook:i,complete:i,rotate:i})){
+ await request(w+'/'+path,body,b,403);await request(w+'/'+path,body,'',401);
+ }
+ const results=await Promise.all([1,2].map(()=>fetch(base+w+'/incident',{method:'POST',headers:{cookie:a,'X-Ops':'1','Content-Type':'application/json'},body:JSON.stringify(i)})));
+ assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
+ const state=async()=>request(w+'/state',null,a);
+ assert.equal((await state()).incident.length,1);
+ await request(w+'/incident',i,a,409);
+ await request(w+'/change',{id:i.id,status:'resolved',revision:1},a,409);
+ let revision=1;
+ for(const status of ['acknowledged','investigating','mitigated','monitoring','resolved']){
+ await request(w+'/change',{id:i.id,status,revision:revision++,rootCause:'Pool saturation',resolution:'Scale',lesson:'Observe',outcome:'Recovered'},a);
+ }
+ const second={...i,id:'INC-2'};
+ await request(w+'/incident',second,a);
+ for(let n=0;n<2;n++)await request(w+'/investigate',{id:second.id},a);
+ const runs=(await state()).run;
+ assert.equal(runs.length,2);assert.equal(runs[0].suggestions[0].evidence[0].incidentId,i.id);
  await request(w+'/invite',{role:'admin'},b,403);
  const {token}=await request(w+'/invite',{role:'viewer'},a);
  await request('/join',{token},b);
