@@ -1,3 +1,4 @@
 # Delivery checkpoints
 
 0. Verified 3443bbb includes cbb02e6 and the same upstream tree as main at 4755353 before QA fixes. Created feature/opsmind-v2-production without merging. Original tests passed 5/5. Prior median local LCP 384/424 ms at 390/1440, CLS .007/.021. Reviewed the prior report, README, test code and screenshots.
+1. PostgreSQL schema, cookie sessions, role gates and invitation transactions implemented. Access test passed including restart persistence, cross-workspace denial and revocation.
