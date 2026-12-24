@@ -2,3 +2,10 @@ node_modules/
 dist/
 .env
 server/data/incidents.json
+
+.env.*
+!.env.example
+server/data/
+test-results/
+playwright-report/
+test-results-*/

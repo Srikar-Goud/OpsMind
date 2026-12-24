@@ -1,11 +1,16 @@
+import { demo } from './mode.js';
 import { experienceText } from './seed.js';
 
-const bounded = (operation, label) => Promise.race([
-  operation,
-  new Promise((_, reject) =>
-    setTimeout(() => reject(new Error(`${label} timed out after 8 seconds.`)), 8000)
-  )
-]);
+async function bounded(operation, label) {
+  let timer;
+  try {
+    return await Promise.race([operation, new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(label + ' timed out')), 8000);
+    })]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 function terms(value = '') {
   return new Set(
@@ -36,7 +41,7 @@ function localRecall(incidents, query, currentId) {
 }
 
 export function hindsightConfigured() {
-  return Boolean(
+  return !demo && Boolean(
     process.env.HINDSIGHT_API_KEY &&
     process.env.HINDSIGHT_BANK_ID
   );
@@ -55,37 +60,12 @@ async function client() {
   });
 }
 
-async function ensureBank(api) {
-  try {
-    await bounded(
-      api.createBank(process.env.HINDSIGHT_BANK_ID, {
-        name: 'OpsMind Production Memory',
-        background:
-          'Durable production incident knowledge for an engineering team. Prioritize symptoms, services, deployments, root causes, failed investigation attempts, successful resolutions, and reusable operational lessons.'
-      }),
-      'Hindsight bank creation'
-    );
-  } catch (error) {
-    // Bank may already exist. Do not fail the application.
-    const message = String(error?.message || error);
-
-    if (
-      !message.toLowerCase().includes('already') &&
-      !message.toLowerCase().includes('exist') &&
-      !message.includes('409')
-    ) {
-      throw error;
-    }
-  }
-}
-
 export async function recallMemory(incidents, query, currentId) {
   if (!hindsightConfigured()) {
     return {
-      mode: 'local-demo',
+      mode: demo ? 'local-demo' : 'local',
       memories: localRecall(incidents, query, currentId),
-      warning:
-        'Hindsight credentials are not configured. These results are from labelled local demo memory.'
+      warning: 'Using local incident history.'
     };
   }
 
@@ -95,51 +75,43 @@ export async function recallMemory(incidents, query, currentId) {
         api.recall(
           process.env.HINDSIGHT_BANK_ID,
           query,
-          { limit: 3 }
+          { maxTokens: 2048 }
         ),
         'Hindsight recall'
       )
     );
 
     const memories = (result.results || [])
-      .slice(0, 3)
       .map(item => {
-        const text =
-          item.text ||
-          item.content ||
-          JSON.stringify(item);
-
-        const metadata =
-          item.metadata ||
-          item.document?.metadata ||
-          item.source?.metadata ||
-          {};
-
+        const text = item.text || item.content;
+        const metadata = item.metadata || item.document?.metadata || item.source?.metadata || {};
         const declared = metadata.incidentId || metadata.incident_id;
-        const candidate = String(declared || text.match(/INC-\d+/)?.[0] || '').trim().toUpperCase();
-        const local = incidents.find(record => record.id === candidate);
-        const id = declared || local ? candidate : null;
-        if (currentId && id === currentId) return null;
+        if (typeof text !== 'string' || !text.trim() || typeof declared !== 'string') return null;
+        const id = declared.trim().toUpperCase();
+        const local = incidents.find(record => record.id === id && record.status === 'resolved');
+        if (!local || id === currentId || !item.id) return null;
 
         return {
-          incident: local || { id, description: text, service: metadata.service, severity: metadata.severity },
+          factId: item.id,
+          documentId: item.document_id || null,
+          incident: local,
           text,
           score: null,
           matched: []
         };
-      }).filter(Boolean);
+      }).filter(Boolean).slice(0, 3);
 
     return {
       mode: 'hindsight',
       memories,
       warning: null
     };
-  } catch (error) {
+  } catch {
     return {
       mode: 'unavailable',
       memories: [],
       warning:
-        `Hindsight recall was unavailable: ${error.message}`
+        `Hindsight recall was unavailable.`
     };
   }
 }
@@ -147,7 +119,7 @@ export async function recallMemory(incidents, query, currentId) {
 export async function reflectMemory(query) {
   if (!hindsightConfigured()) {
     return {
-      mode: 'local-demo',
+      mode: demo ? 'local-demo' : 'local',
       text:
         'Hindsight reflection is unavailable because live Hindsight credentials are not configured.',
       basedOn: [],
@@ -180,13 +152,13 @@ export async function reflectMemory(query) {
         [],
       warning: null
     };
-  } catch (error) {
+  } catch {
     return {
       mode: 'unavailable',
       text: '',
       basedOn: [],
       warning:
-        `Hindsight reflection was unavailable: ${error.message}`
+        `Hindsight reflection was unavailable.`
     };
   }
 }
@@ -194,17 +166,17 @@ export async function reflectMemory(query) {
 export async function retainExperience(incident) {
   if (!hindsightConfigured()) {
     return {
-      mode: 'local-demo',
+      mode: demo ? 'local-demo' : 'local',
       retained: false,
       warning:
-        'Saved locally for the demo. Add Hindsight credentials to retain this experience in Hindsight Cloud.'
+        'Saved locally. Add Hindsight credentials to retain this experience in Hindsight Cloud.'
     };
   }
 
   try {
     const api = await client();
 
-    await bounded(
+    const response = await bounded(
       api.retain(
         process.env.HINDSIGHT_BANK_ID,
         experienceText(incident),
@@ -214,23 +186,23 @@ export async function retainExperience(incident) {
             service: incident.service,
             severity: incident.severity
           },
-          retain_mission:
-            'Store durable production incident experience for future incident response. Prioritize affected service, symptoms, deployment/version, error signals, root cause, failed troubleshooting attempts, successful resolution, outcome, reusable operational lessons, and conditions that indicate when the lesson should be considered again. Do not prioritize transient conversation, credentials, secrets, or irrelevant metadata.'
+          documentId: incident.id
         }
       ),
       'Hindsight retain'
     );
 
+    if (!response?.success || response.async || response.items_count !== 1) throw new Error('Retention unconfirmed');
     return {
       mode: 'hindsight',
       retained: true
     };
-  } catch (error) {
+  } catch {
     return {
       mode: 'unavailable',
       retained: false,
       warning:
-        `Hindsight retain failed: ${error.message}`
+        `Hindsight retain failed.`
     };
   }
 }
@@ -244,7 +216,7 @@ export async function syncToHindsight(incidents) {
 
   const api = await client();
 
-  await ensureBank(api);
+
 
   const resolved = incidents.filter(
     item => item.status === 'resolved'
@@ -254,11 +226,12 @@ export async function syncToHindsight(incidents) {
     return 0;
   }
 
-  await bounded(
+  const response = await bounded(
     api.retainBatch(
       process.env.HINDSIGHT_BANK_ID,
       resolved.map(incident => ({
         content: experienceText(incident),
+        document_id: incident.id,
         metadata: {
           incidentId: incident.id,
           service: incident.service,
@@ -267,8 +240,9 @@ export async function syncToHindsight(incidents) {
       })),
       { async: true }
     ),
-    'Hindsight seed retain'
+    'Hindsight batch retain'
   );
 
-  return resolved.length;
+  if (!response?.success || response.items_count !== resolved.length) throw new Error('Sync unconfirmed');
+  return response.items_count;
 }
