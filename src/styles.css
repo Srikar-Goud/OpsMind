@@ -1,7 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 :root {
-  font-family: Manrope, system-ui, sans-serif;
+  font-family: 'Manrope Variable', system-ui, sans-serif;
   color: #e8edf7;
   background: #080b12;
   font-synthesis: none;
@@ -221,13 +220,13 @@ h3 {
 }
 
 .primary {
-  background: #8b7af2;
+  background: #6753cf;
   color: white;
   box-shadow: 0 8px 25px #6150cc35;
 }
 
 .primary:hover {
-  background: #9b8df6;
+  background: #715bda;
   transform: translateY(-1px);
   box-shadow: 0 10px 30px #6150cc45;
 }
@@ -953,7 +952,7 @@ td span {
   box-shadow: inset 3px 0 #9b8df6;
 }
 
-.reflection-card::after {
+div.reflection-card::after {
   content: 'REASONING FROM MEMORY';
   position: absolute;
   top: 12px;
@@ -1245,16 +1244,6 @@ select:focus {
    MODAL
    ========================================================= */
 
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: #03060ad0;
-  backdrop-filter: blur(5px);
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  z-index: 10;
-}
 
 .modal {
   background: #111925;
@@ -1438,3 +1427,73 @@ select:focus {
     padding-right: 0;
   }
 }
+[hidden] { display: none !important; }
+main, .incident-layout > section, .metric, .learning-grid > * { min-width: 0; }
+main { margin-block: 0; overflow-wrap: anywhere; }
+:focus-visible { outline: 3px solid #84d7ff; outline-offset: 3px; }
+.brand small, th, .ready p, .log span, .muted { color: #98a8c0; }
+.incident-link { padding: 5px 0; color: #eeeaff; font-weight: 800; background: none; }
+.incident-link:hover { text-decoration: underline; }
+summary { cursor: pointer; padding: 12px 0; color: #c7bbff; }
+blockquote { margin: 12px 0; padding: 12px; background: #090f1c; white-space: pre-wrap; }
+.log { white-space: pre-wrap; }
+dialog { width: min(680px, 94vw); padding: 0; border: none; background: transparent; color: inherit; }
+dialog::backdrop { background: #03060ad0; backdrop-filter: blur(5px); }
+body:has(dialog[open]) { overflow: hidden; }
+.modal [role=alert] { color: #ffafa9; }
+.hero { flex-wrap: wrap; }
+.hero > div:first-child { flex: 1 1 335px; }
+.loop { gap: 5px; }
+.loop svg { width: 16px; color: #9184d0; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero { animation: enter .42s ease-out; }
+  .loop span { animation: signal .85s ease-in-out .3s; }
+  .loop span:nth-of-type(2) { animation-delay: .63s; }
+  .loop span:nth-of-type(3) { animation-delay: .96s; }
+  .loop span:nth-of-type(4) { animation-delay: 1.29s; }
+  .loop span:nth-of-type(5) { animation-delay: 1.62s; }
+}
+@keyframes enter {
+  from { opacity: .35; transform: translateY(7px); }
+}
+@keyframes signal {
+  50% { background: #4e4087; border-color: #b7a7ff; transform: translateY(-3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media (max-width: 1000px) {
+  .shell { grid-template-rows: auto 1fr; }
+  .shell > aside { display: flex; padding: 14px; border-bottom: 1px solid #263142; }
+  .brand { padding: 0 0 12px; }
+  .sidebar-bottom { display: none; }
+  nav { grid-template-columns: repeat(4, 1fr); gap: 2px; }
+  nav button { justify-content: center; padding: 8px 2px; font-size: 12px; }
+  .context { display: block; }
+}
+@media (max-width: 800px) {
+  nav button { flex-direction: column; gap: 5px; font-size: 11px; }
+  .panel { padding: 15px; }
+  table { min-width: 0; }
+  thead, td:last-child { display: none; }
+  tr { display: grid; grid-template-columns: auto auto 1fr; align-items: center; border-top: 1px solid #273447; padding: 10px 0; }
+  td { padding: 3px; border: none; }
+  td:first-child { grid-column: 1 / -1; }
+  td:nth-child(2) { grid-column: 1 / -1; color: #adbbd2; }
+  td span { max-width: none; white-space: normal; }
+  .metrics { gap: 9px; }
+  .metric-icon { width: 26px; height: 26px; flex-shrink: 0; }
+  .metric p { font-size: 11px; margin-top: 0; }
+  .loop { width: 100%; justify-content: space-between; gap: 0; font-size: 10px; }
+  .loop span { padding: 7px 3px; }
+  .loop svg { width: 10px; }
+  .hero > div:first-child { flex: auto; }
+  .hero { padding: 18px; gap: 18px; }
+  .header-actions { flex-wrap: wrap; }
+}
+article.reflection-card p { margin: 9px 0; }
+article.reflection-card small { font-size: 12px; color: #bdb5df; }
+.investigation > section { margin-block: 24px; }
+.investigation > p { margin: 10px 0; line-height: 1.6; }
+.investigation > small { color: #b0bfd5; }
+.investigation blockquote { font-size: 13px; line-height: 1.6; }

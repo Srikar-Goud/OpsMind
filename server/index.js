@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import 'dotenv/config';
 import express from 'express';
-import cors from 'cors';
+import { demo } from './mode.js';
+import { fileURLToPath } from 'node:url';
 
 import {
   listIncidents,
@@ -20,7 +21,14 @@ import { investigate } from './ai.js';
 
 const app = express();
 
-app.use(cors());
+app.use('/api', (req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  if (!['localhost', '127.0.0.1', '[::1]'].includes(req.hostname) ||
+      (req.headers.origin && req.headers.origin !== 'http://' + req.headers.host)) {
+    return res.sendStatus(403);
+  }
+  next();
+});
 
 app.use(
   express.json({
@@ -44,15 +52,10 @@ app.get('/api/health', (_req, res) => {
 
     memory: hindsightConfigured()
       ? 'hindsight'
-      : 'local-demo',
+      : demo ? 'local-demo' : 'local',
 
-    ai:
-      process.env.AI_PROVIDER ||
-      'local-demo',
-
-    bank:
-      process.env.HINDSIGHT_BANK_ID ||
-      null
+    demo,
+    ai: demo ? 'local-demo' : process.env.AI_PROVIDER || 'local'
   });
 });
 
@@ -68,7 +71,7 @@ app.post(
   async (req, res) => {
     const missing = required.filter(
       key =>
-        !String(req.body[key] || '').trim()
+        typeof req.body?.[key] !== 'string' || !req.body[key].trim()
     );
 
     if (missing.length) {
@@ -78,17 +81,11 @@ app.post(
       });
     }
 
-    const incidents =
-      await listIncidents();
-
-    const id =
-      req.body.id.trim().toUpperCase();
-
-    if (find(incidents, id)) {
-      return res.status(409).json({
-        error:
-          'An incident with that ID already exists.'
-      });
+    const id = req.body.id.trim().toUpperCase();
+    if (!/^[A-Z0-9][A-Z0-9_-]{0,63}$/.test(id) ||
+        !['P1', 'P2', 'P3'].includes(req.body.severity) ||
+        ['deployment', 'logs'].some(key => key in req.body && typeof req.body[key] !== 'string')) {
+      return res.status(400).json({ error: 'Invalid incident ID, severity or details.' });
     }
 
     const incident = {
@@ -197,6 +194,8 @@ The current incident must still be verified.
       incidentId: item.incident.id,
       linked: Boolean(find(incidents, item.incident.id)),
       source: memory.mode,
+      factId: item.factId || null,
+      documentId: item.documentId || null,
       service: item.incident.service || null,
       severity: item.incident.severity || null,
       deployment: item.incident.deployment || null,
@@ -210,10 +209,9 @@ The current incident must still be verified.
       deployment: incident.deployment, description: incident.description, logs: incident.logs };
     const ai = await investigate(current, records, reflection);
     const reflectionRefs = Array.isArray(reflection.basedOn) ? reflection.basedOn : [];
-    const reflectionEvidenceIds = records.filter(record => record.incidentId && reflectionRefs.some(ref => {
-      const id = typeof ref === 'string' ? ref : ref?.metadata?.incidentId || ref?.incidentId;
-      return id === record.incidentId;
-    })).map(record => record.evidenceId);
+    const reflectionEvidenceIds = records
+      .filter(record => record.factId && reflectionRefs.some(ref => ref?.id === record.factId))
+      .map(record => record.evidenceId);
     const investigation = {
       ...ai.investigation, schemaVersion: 2, incidentId: incident.id, runId: randomUUID(),
       investigatedAt: new Date().toISOString(), aiMode: ai.aiMode, warning: ai.warning,
@@ -244,7 +242,7 @@ app.post(
 
     const missing = fields.filter(
       key =>
-        !String(req.body[key] || '').trim()
+        typeof req.body?.[key] !== 'string' || !req.body[key].trim()
     );
 
     if (missing.length) {
@@ -268,6 +266,7 @@ app.post(
 
     const saved = await updateIncidents(items => {
       const target = find(items, incident.id);
+      if (target.status === 'resolved') return null;
       for (const key of [...fields, 'failedAttempts', 'investigation']) {
         if (typeof req.body[key] === 'string') target[key] = req.body[key];
       }
@@ -275,6 +274,7 @@ app.post(
       target.resolvedAt = new Date().toISOString();
       return target;
     });
+    if (!saved) return res.status(409).json({ error: 'Incident already resolved.' });
     const retained = await retainExperience(saved);
     res.json({
       incident: saved,
@@ -312,11 +312,11 @@ app.post(
       res.json({
         count,
         message:
-          `${count} resolved experiences retained in Hindsight.`
+          `${count} resolved experiences submitted to Hindsight.`
       });
-    } catch (error) {
+    } catch {
       res.status(400).json({
-        error: error.message
+        error: 'Sync unavailable. Check the sandbox configuration.'
       });
     }
   }
@@ -327,9 +327,11 @@ app.use(
     error,
     _req,
     res,
-    _next
+    _next // eslint-disable-line no-unused-vars -- Express error handler arity
   ) => {
-    console.error(error);
+    if (error.status === 400 || error.status === 413) {
+      return res.status(error.status).json({ error: 'Invalid or oversized request.' });
+    }
 
     res.status(500).json({
       error:
@@ -338,11 +340,20 @@ app.use(
   }
 );
 
+const dist = fileURLToPath(new URL('../dist/', import.meta.url));
+app.use((_req, res, next) => {
+  res.set('Content-Security-Policy', "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
+  next();
+});
+app.use(express.static(dist));
+app.get(['/incidents', '/incidents/:id', '/memory', '/learnings'], (_req, res) =>
+  res.sendFile('index.html', { root: dist }));
+
 const PORT =
   process.env.PORT || 8787;
 
 app.listen(
-  PORT,
+  PORT, '127.0.0.1',
   () =>
     console.log(
       `OpsMind API listening on ${PORT}`

@@ -1,3 +1,4 @@
+import { demo } from './mode.js';
 const string = { type: 'string' };
 const object = properties => ({
   type: 'object', additionalProperties: false, properties, required: Object.keys(properties)
@@ -20,7 +21,12 @@ const schema = {
 
 const filled = value => typeof value === 'string' && value.trim().length > 0;
 
-function validate(answer, records) {
+export function validate(answer, records) {
+  // Only structured references can establish provenance.
+  const prose = [answer?.summary, ...(answer?.suggestions || []).flatMap(item =>
+    [item.title, item.reasoning, item.verification, item.confidenceBasis,
+      ...item.evidence.map(ref => ref.relevance)])];
+  if (prose.some(value => /\b(?:inc|ev)-\d+\b/i.test(value))) throw new Error('Inline reference');
   if (!filled(answer?.summary) || !Array.isArray(answer.suggestions) ||
       !kinds.every(kind => answer.suggestions.some(item => item?.kind === kind))) {
     throw new Error('Incomplete investigation');
@@ -35,18 +41,19 @@ function validate(answer, records) {
       if (!record || !filled(ref.relevance)) throw new Error('Invalid evidence reference');
       citations.set(record.evidenceId, { ...record, relevance: ref.relevance });
     }
-    return { ...item, id: 'rec-' + (index + 1), evidence: [...citations.values()] };
+    const { kind, title, reasoning, confidence, confidenceBasis, verification } = item;
+    return { kind, title, reasoning, confidence, confidenceBasis, verification, id: 'rec-' + (index + 1), evidence: [...citations.values()] };
   });
   return { summary: answer.summary, suggestions };
 }
 
-function fallback(incident, records) {
-  const first = records.find(record => record.rootCause);
+function fallback(records) {
+  const first = records.find(record => record.rootCause && !/\b(?:inc|ev)-\d+\b/i.test(record.rootCause));
   const verification = 'Compare current logs and dependency metrics with the last healthy release.';
   const relevance = 'Recall returned this previous cause for the current incident query. Check for the same failure signal.';
   const base = { confidence: 'low', confidenceBasis: 'Current telemetry still requires verification.', verification, evidence: [] };
   return {
-    summary: 'Investigate the reported symptoms for ' + incident.id + ' and verify the cause before remediation.',
+    summary: 'Investigate the reported symptoms for this incident and verify the cause before remediation.',
     suggestions: [
       { ...base, kind: 'cause', title: first?.rootCause || 'Cause undetermined',
         reasoning: first ? relevance : 'No verified historical cause is available.',
@@ -63,6 +70,7 @@ async function providerCall(
   memories,
   reflection
 ) {
+  if (demo) return null;
   const provider =
     process.env.AI_PROVIDER || 'openrouter';
 
@@ -118,7 +126,7 @@ Explain how historical memory influenced the investigation.
 
 Return suggestions in analysis-first order: cause, step, action. Cite only supplied evidenceId values and explain each citation. Use empty evidence for independent checks. Give a confidence basis and a verification step. Reflection is background only.
 
-Only mention incident IDs that actually appear in the supplied evidence.
+Never mention incident IDs or evidence IDs in prose. Use structured evidence only.
 
 Do not invent facts.
 
@@ -193,12 +201,12 @@ export async function investigate(
   try {
     const answer = await providerCall(incident, memories, reflection);
     return {
-      investigation: validate(answer || fallback(incident, memories), memories),
-      aiMode: answer ? process.env.AI_PROVIDER || 'openrouter' : 'local-demo'
+      investigation: validate(answer || fallback(memories), memories),
+      aiMode: answer ? process.env.AI_PROVIDER || 'openrouter' : demo ? 'local-demo' : 'local'
     };
-  } catch (error) {
+  } catch {
     return {
-      investigation: validate(fallback(incident, memories), memories),
+      investigation: validate(fallback(memories), memories),
       aiMode: 'fallback',
       warning: 'Provider response unavailable or invalid.'
     };

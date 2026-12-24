@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import '@fontsource-variable/manrope/index.css';
+import '@fontsource/dm-mono/latin-400.css';
+import { useRef, useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   Activity,
@@ -102,21 +104,31 @@ function Empty({
   );
 }
 
+const emptyForm = { id: '', service: '', severity: 'P1', deployment: '', description: '', logs: '' };
+const emptyResolution = { rootCause: '', investigation: '', failedAttempts: '', resolution: '', outcome: '', lesson: '' };
+
+function readRoute() {
+  const [, section, id] = location.pathname.split('/');
+  return {
+    page: ['incidents', 'memory', 'learnings'].includes(section) ? section : 'dashboard',
+    selectedId: section === 'incidents' ? id : null
+  };
+}
+
 function App() {
-  const [
-    incidents,
-    setIncidents
-  ] = useState([]);
-
-  const [
-    page,
-    setPage
-  ] = useState('dashboard');
-
-  const [
-    selectedId,
-    setSelectedId
-  ] = useState(null);
+  const [incidents, setIncidents] = useState([]);
+  const [{ page, selectedId }, setRoute] = useState(readRoute);
+  const navigate = (section, id) => {
+    const path = section === 'dashboard' ? '/' : '/' + section + (id ? '/' + encodeURIComponent(id) : '');
+    history.pushState(null, '', path);
+    setRoute(readRoute());
+    window.scrollTo(0, 0);
+  };
+  useEffect(() => {
+    const back = () => setRoute(readRoute());
+    window.addEventListener('popstate', back);
+    return () => window.removeEventListener('popstate', back);
+  }, []);
 
   const [
     health,
@@ -146,21 +158,14 @@ function App() {
   const [
     form,
     setForm
-  ] = useState(blank);
-
-  const [
-    resolve,
-    setResolve
-  ] = useState({
-    rootCause: '',
-    investigation:
-      'Reviewed logs, release configuration, active connections, and dependency health.',
-    failedAttempts: '',
-    resolution: '',
-    outcome:
-      'Service health returned to normal.',
-    lesson: ''
-  });
+  ] = useState(emptyForm);
+  const [resolve, setResolve] = useState(emptyResolution);
+  useEffect(() => setResolve(emptyResolution), [selectedId]);
+  const openCreate = (example = false) => {
+    setNotice('');
+    setForm(example ? { ...blank, id: incidents.some(row => row.id === blank.id) ? '' : blank.id } : emptyForm);
+    setShowCreate(true);
+  };
 
   const refresh = async () => {
     const [
@@ -174,14 +179,6 @@ function App() {
     setIncidents(list);
     setHealth(status);
 
-    if (
-      !selectedId &&
-      list[0]
-    ) {
-      setSelectedId(
-        list[0].id
-      );
-    }
   };
 
   useEffect(() => {
@@ -194,7 +191,7 @@ function App() {
     incidents.find(
       item =>
         item.id === selectedId
-    ) || incidents[0];
+    );
 
   const stats = useMemo(
     () => ({
@@ -231,9 +228,8 @@ function App() {
   );
 
   const choose = id => {
-    setSelectedId(id);
     setResult(null);
-    setPage('incidents');
+    navigate('incidents', id);
   };
 
   const investigate = async () => {
@@ -281,13 +277,8 @@ function App() {
 
       await refresh();
 
-      setSelectedId(
-        incident.id
-      );
-
-      setResult(null);
       setShowCreate(false);
-      setPage('incidents');
+      choose(incident.id);
     } catch (error) {
       setNotice(
         error.message
@@ -322,7 +313,7 @@ function App() {
           response.retained
             .mode === 'hindsight'
             ? 'OpsMind learned from this incident in Hindsight Cloud.'
-            : 'Incident resolved and saved to labelled local demo memory. Add Hindsight credentials to retain it in Hindsight Cloud.'
+            : 'Incident resolved locally. Cloud retention was not confirmed.'
         );
 
         await refresh();
@@ -348,7 +339,7 @@ function App() {
         );
 
       setNotice(
-        `${response.count} resolved experiences were retained in Hindsight Cloud.`
+        `${response.count} resolved experiences queued for Hindsight Cloud.`
       );
     } catch (error) {
       setNotice(
@@ -361,7 +352,7 @@ function App() {
 
   return (
     <div className="shell">
-      <aside>
+      <aside aria-label="Workspace">
         <div className="brand">
           <span>
             <BrainCircuit size={21} />
@@ -411,7 +402,7 @@ function App() {
                     : ''
                 }
                 onClick={() =>
-                  setPage(key)
+                  navigate(key)
                 }
               >
                 <Icon size={18} />
@@ -434,8 +425,8 @@ function App() {
 
             {health?.memory ===
             'hindsight'
-              ? 'Hindsight connected'
-              : 'Demo memory mode'}
+              ? 'Hindsight configured'
+              : 'Local memory'}
           </div>
 
           <p>
@@ -448,7 +439,7 @@ function App() {
         <header>
           <div>
             <p className="eyebrow">
-              OPERATIONS CONSOLE
+              {health ? health.demo ? 'LOCAL DEMO · SAMPLE DATA' : 'PRIVATE SANDBOX' : 'OPERATIONS CONSOLE'}
             </p>
 
             <h1>
@@ -467,6 +458,7 @@ function App() {
           <div className="header-actions">
             <button
               className="secondary"
+              hidden={health?.memory !== "hindsight"}
               onClick={sync}
               disabled={
                 busy === 'sync'
@@ -482,7 +474,7 @@ function App() {
             <button
               className="primary"
               onClick={() =>
-                setShowCreate(true)
+                openCreate()
               }
             >
               <Plus size={17} />
@@ -492,7 +484,7 @@ function App() {
         </header>
 
         {notice && (
-          <div className="notice">
+          <div className="notice" role="status">
             <CheckCircle2 size={17} />
 
             <span>
@@ -500,6 +492,7 @@ function App() {
             </span>
 
             <button
+              aria-label="Dismiss notice"
               onClick={() =>
                 setNotice('')
               }
@@ -515,14 +508,18 @@ function App() {
             incidents={incidents}
             stats={stats}
             choose={choose}
-            setShowCreate={
-              setShowCreate
-            }
+            openCreate={openCreate} demo={health?.demo}
           />
         )}
 
         {page ===
-          'incidents' && (
+          'incidents' && !selectedId && (
+          <section className="panel"><h2>All incidents</h2>
+            <IncidentTable items={incidents} choose={choose} />
+          </section>
+        )}
+
+        {page === 'incidents' && selectedId && (
           <IncidentPage
             choose={choose}
             incident={selected}
@@ -560,6 +557,7 @@ function App() {
 
       {showCreate && (
         <CreateModal
+          notice={notice}
           form={form}
           setForm={setForm}
           close={() =>
@@ -577,7 +575,7 @@ function Dashboard({
   incidents,
   stats,
   choose,
-  setShowCreate
+  openCreate, demo
 }) {
   const recent =
     incidents.slice(0, 6);
@@ -622,20 +620,20 @@ function Dashboard({
           </Pill>
 
           <h2>
-            Make every production failure useful the next time.
+            What worked last time?
           </h2>
 
           <p>
-            OpsMind recalls durable operational experience, reflects over it, and uses it to guide a new investigation.
+            Compare the latest symptoms with resolved incidents. Check the evidence behind each suggestion before you act.
           </p>
 
           <button
             className="primary"
             onClick={() =>
-              setShowCreate(true)
+              openCreate(demo)
             }
           >
-            Run the learning demo
+            {demo ? 'Run the learning demo' : 'Start an incident'}
             <ArrowRight size={16} />
           </button>
         </div>
@@ -668,9 +666,7 @@ function Dashboard({
           <button
             className="text-button"
             onClick={() =>
-              choose(
-                recent[0]?.id
-              )
+              choose()
             }
           >
             View all
@@ -700,8 +696,8 @@ function IncidentPage({
   if (!incident) {
     return (
       <Empty
-        title="No incidents yet"
-        body="Create an incident to begin."
+        title="Incident unavailable"
+        body="Select an incident from the Incidents list."
       />
     );
   }
@@ -711,10 +707,10 @@ function IncidentPage({
     incident.investigationResult;
 
   const memory =
-    result?.memory;
+    analysis?.recall || result?.memory;
 
   const reflection =
-    result?.reflection;
+    analysis?.reflection || result?.reflection;
 
   return (
     <div className="incident-layout">
@@ -802,6 +798,16 @@ function IncidentPage({
               'No logs supplied.'}
           </div>
         </article>
+
+        {incident.status === 'resolved' && (
+          <article className="panel">
+            <h3>Resolution record</h3>
+            <p><b>Root cause</b> {incident.rootCause}</p>
+            <p><b>Resolution</b> {incident.resolution}</p>
+            <p><b>Outcome</b> {incident.outcome}</p>
+            <p><b>Lesson</b> {incident.lesson}</p>
+          </article>
+        )}
 
         {analysis?.schemaVersion === 2 ? (
           <EvidenceInvestigation analysis={analysis} choose={choose} />
@@ -971,7 +977,7 @@ function IncidentPage({
         )}
       </section>
 
-      <aside className="context">
+      <aside className="context" aria-label="Incident timeline">
         <p className="eyebrow">
           INCIDENT TIMELINE
         </p>
@@ -994,19 +1000,19 @@ function IncidentPage({
           <div>
             <i
               className={
-                memory
+                memory && memory.mode !== 'unavailable'
                   ? 'done'
                   : ''
               }
             ></i>
 
             <strong>
-              Hindsight recall
+              History lookup
             </strong>
 
             <span>
               {memory
-                ? 'Recall completed'
+                ? memory.mode === 'unavailable' ? 'Unavailable' : 'Completed · ' + memory.mode
                 : 'Waiting to investigate'}
             </span>
           </div>
@@ -1014,7 +1020,7 @@ function IncidentPage({
           <div>
             <i
               className={
-                reflection?.text
+                reflection?.mode === 'hindsight' && reflection.text
                   ? 'done'
                   : ''
               }
@@ -1025,9 +1031,9 @@ function IncidentPage({
             </strong>
 
             <span>
-              {reflection?.text
+              {reflection?.mode === 'hindsight' && reflection.text
                 ? 'Reflection completed'
-                : 'Waiting for memory reasoning'}
+                : reflection ? 'Unavailable' : 'Waiting for investigation'}
             </span>
           </div>
 
@@ -1042,13 +1048,13 @@ function IncidentPage({
             ></i>
 
             <strong>
-              Resolution retained
+              Resolution saved
             </strong>
 
             <span>
               {incident.status ===
               'resolved'
-                ? 'Experience stored'
+                ? 'Saved locally'
                 : 'Waiting for outcome'}
             </span>
           </div>
@@ -1066,7 +1072,7 @@ function EvidenceInvestigation({ analysis, choose }) {
     <section className="panel investigation">
       <h2>Incident investigation</h2>
       <p>{analysis.summary}</p>
-      <small>Reasoning mode · {analysis.aiMode}</small>
+      <small>Advisory only · Verify claims against the source records. Reasoning mode · {analysis.aiMode}</small>
       {analysis.warning && <p className="warning">{analysis.warning}</p>}
       {Object.entries(titles).map(([kind, title]) => (
         <section key={kind}>
@@ -1082,7 +1088,7 @@ function EvidenceInvestigation({ analysis, choose }) {
                 {item.evidence.map(row => <div key={row.evidenceId}>
                   {row.linked ? <button className="text-button" onClick={() => choose(row.incidentId)}>{row.incidentId}</button>
                     : <strong>{row.incidentId || 'Unidentified source'}</strong>}
-                  <small> · {[row.source, row.service, row.severity, row.deployment].filter(Boolean).join(' · ')}</small>
+                  <small> · {[row.source, row.factId, row.service, row.severity, row.deployment].filter(Boolean).join(' · ')}</small>
                   <blockquote>{row.excerpt}</blockquote>
                   {row.historicalResolution && <p><b>Historical resolution</b> {row.historicalResolution}</p>}
                   <p><b>Why it applies here</b> {row.relevance}</p>
@@ -1097,6 +1103,7 @@ function EvidenceInvestigation({ analysis, choose }) {
         <p>{recall.mode} {recall.warning}</p>
         {recall.records.map(row => <p key={row.evidenceId}><b>{row.incidentId || 'Unidentified source'}</b> {row.excerpt}</p>)}
       </details>
+      {reflection.warning && <p>{reflection.warning}</p>}
       {reflection.mode === 'hindsight' && reflection.text && <details>
         <summary>Historical reflection</summary><p>{reflection.text}</p>
         <small>{reflection.sourceCount} reported sources</small>
@@ -1281,7 +1288,7 @@ function Investigation({
             <strong>
               {memory?.mode ===
               'hindsight'
-                ? 'Recall completed'
+                ? memory.mode === 'unavailable' ? 'Unavailable' : 'Completed · ' + memory.mode
                 : 'Demo adapter'}
             </strong>
           </div>
@@ -1480,8 +1487,7 @@ function MemoryPage({
           item.status ===
           'resolved'
       )
-      .slice()
-      .reverse();
+      .sort((a, b) => Date.parse(b.resolvedAt) - Date.parse(a.resolvedAt));
 
   return (
     <>
@@ -1491,7 +1497,7 @@ function MemoryPage({
             <BrainCircuit
               size={13}
             />
-            HINDSIGHT MEMORY BANK
+            {health?.memory === 'hindsight' ? 'HINDSIGHT MEMORY BANK' : 'LOCAL HISTORY'}
           </Pill>
 
           <h2>
@@ -1502,7 +1508,7 @@ function MemoryPage({
             {health?.memory ===
             'hindsight'
               ? 'Live Hindsight Cloud retain, recall, and reflection are configured for this memory bank.'
-              : 'Preview mode uses seeded local experiences until Hindsight Cloud credentials are added.'}
+              : 'Showing resolved incidents from this local workspace.'}
           </p>
         </div>
 
@@ -1601,7 +1607,7 @@ function Learnings({
 
             return all;
           },
-          {}
+          Object.create(null)
         )
     ).filter(
       group =>
@@ -1624,7 +1630,7 @@ function Learnings({
         </h2>
 
         <p>
-          Each pattern is generated from a resolved incident in the current memory bank.
+          Incidents are grouped by the exact root cause recorded locally.
         </p>
       </div>
 
@@ -1706,7 +1712,7 @@ function IncidentTable({
               Memory
             </th>
 
-            <th></th>
+            <th aria-label="Details">Open</th>
           </tr>
         </thead>
 
@@ -1722,9 +1728,10 @@ function IncidentTable({
                 }
               >
                 <td>
-                  <strong>
-                    {item.id}
-                  </strong>
+                  <button className="incident-link" onClick={event => {
+                    event.stopPropagation();
+                    choose(item.id);
+                  }}>{item.id}</button>
 
                   <span>
                     {
@@ -1827,12 +1834,19 @@ function Field({
 }
 
 function CreateModal({
+  notice,
   form,
   setForm,
   close,
   create,
   busy
 }) {
+  const dialog = useRef(null);
+  useEffect(() => {
+    const element = dialog.current;
+    element.showModal();
+    return () => element.close();
+  }, []);
   const update = (
     key,
     value
@@ -1843,7 +1857,7 @@ function CreateModal({
     });
 
   return (
-    <div className="modal-backdrop">
+    <dialog ref={dialog} onCancel={close} aria-label="New incident">
       <form
         className="modal"
         onSubmit={create}
@@ -1851,7 +1865,7 @@ function CreateModal({
         <div className="modal-head">
           <div>
             <p className="eyebrow">
-              NEW PRODUCTION INCIDENT
+              NEW INCIDENT
             </p>
 
             <h2>
@@ -1861,7 +1875,7 @@ function CreateModal({
 
           <button
             type="button"
-            onClick={close}
+            aria-label="Close dialog" onClick={close}
           >
             <X size={18} />
           </button>
@@ -1976,6 +1990,7 @@ function CreateModal({
           </label>
         </div>
 
+        {notice && <p role="alert">{notice}</p>}
         <div className="modal-actions">
           <button
             type="button"
@@ -2005,7 +2020,7 @@ function CreateModal({
           </button>
         </div>
       </form>
-    </div>
+    </dialog>
   );
 }
 
