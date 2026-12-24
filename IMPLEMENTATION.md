@@ -4,3 +4,4 @@
 1. PostgreSQL schema, cookie sessions, role gates and invitation transactions implemented. Access test passed including restart persistence, cross-workspace denial and revocation.
 2. Public site, simulated scroll story, access forms and shell built. Inspected 11 design references and rendered desktop and mobile heroes. Navigation to sign-in passed.
 3. Dashboard, CSV, incident lifecycle, scoped local evidence, immutable runs and decisions built. API integration passed including concurrent duplicates, invalid transitions, unauthenticated and foreign endpoint denial.
+4. Replay, dependency map, runbook history, activity and authenticated idempotent webhook implemented. Build, lint and endpoint tests including rotation and duplicate delivery passed.

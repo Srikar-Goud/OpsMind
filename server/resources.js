@@ -1,9 +1,9 @@
 import {Router} from 'express';
 import {z} from 'zod';
-import {q,uid,check} from './db.js';
+import {q,uid,check,tx,audit} from './db.js';
 import {repository} from './repository.js';
 import {analyze} from './investigation.js';
-import {limit,hash} from './auth.js';
+import {limit,hash,token} from './auth.js';
 const text=z.string().trim().min(1).max(160),opt=z.string().trim().max(300).default('');
 const id=z.string().trim().toUpperCase().regex(/^[A-Z0-9][A-Z0-9_-]{0,47}$/);
 export const fields=z.object({description:z.string().trim().min(3).max(1500),service:text,severity:z.enum(['P1','P2','P3','P4']),logs:z.string().max(4000).default(''),tags:opt,owner:opt,deployment:opt});
@@ -70,3 +70,42 @@ export async function hook(req,res){
  const key=text.parse(req.headers['idempotency-key']);
  res.json(await insert(repository(hook.wid),'Webhook',{...req.body,owner:''},hash(key)));
 }
+
+const artifact=z.object({id:text.optional(),name:text,revision:z.number().int().optional()});
+const service=artifact.extend({health:z.enum(['Unknown','Healthy','Degraded','Offline']),dependencies:z.array(text).max(30)});
+const book=artifact.extend({service:text,steps:z.array(z.string().trim().min(1).max(500)).min(1).max(40)});
+for(const kind of ['service','runbook'])resources.post('/'+kind,async(req,res)=>{
+ const {id:key,revision,...data}=(kind==='service'?service:book).parse(req.body);
+ const saved=await req.repo.write(async store=>{
+ const value={...data,revision:1};
+ if(kind==='service')for(const ref of data.dependencies)check(ref!==key&&await store.get('service',ref),400,'Unknown dependency.');
+ const id=key||uid();
+ if(key){
+ const old=await store.get(kind,key);
+ check(old,404);check(old.revision===revision,409,'Changed since opening. Reload.');
+ if(kind==='runbook')await store.add('version',{...old,bookId:id});
+ value.revision=revision+1;
+ await store.update(kind,id,value);
+ }else await store.add(kind,value,id);
+ await store.add('event',{actor:req.user.id,action:(key?'Updated ':'Created ')+kind+' · '+value.name});
+ return {id};
+ });
+ res.json(saved);
+});
+resources.post('/complete',async(req,res)=>{
+ const d=z.object({incidentId:id,bookId:text,revision:z.number(),step:z.number().int().nonnegative()}).parse(req.body);
+ await req.repo.write(async store=>{
+ const book=await store.get('runbook',d.bookId);
+ check(book&&book.revision===d.revision&&book.steps[d.step]&&await store.get('incident',d.incidentId),404);
+ await store.add('completion',{...d,actor:req.user.id},[d.incidentId,d.bookId,d.revision,d.step].join(':'));
+ await store.add('event',{incidentId:d.incidentId,actor:req.user.id,action:'Completed '+book.name+' step '+(d.step+1)});
+ });res.json({ok:true});
+});
+resources.post('/rotate',limit(5),async(req,res)=>{
+ check(req.admin&&!req.demo,403);
+ const secret=token();
+ await tx(async sql=>{
+ await sql('insert into hooks values($1,$2) on conflict(wid) do update set digest=excluded.digest',req.space.id,hash(secret));
+ await audit(sql,req.space.id,req.user.id,'Rotated webhook credential');
+ });res.json({token:secret});
+});
