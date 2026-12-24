@@ -104,6 +104,12 @@ function IncidentForm({ ctx, item }) {
         name="deployment"
         defaultValue={item?.deployment}
       />
+      <Field
+        label="Future evidence retrieval"
+        name="retrieval"
+        options={['Include', 'Exclude']}
+        defaultValue={item?.retrieval}
+      />
       <Field label="Tags" name="tags" defaultValue={item?.tags} />
       <Field
         label="Logs · remove secrets first"
@@ -322,6 +328,47 @@ export function Results({ ctx, run }) {
     </article>
   );
 }
+function report(i, events, runs, demo) {
+  const lines = [
+    demo ? 'SYNTHETIC DEMO' : 'Incident report',
+    i.id + ' · ' + i.service,
+    i.severity + ' · ' + i.status,
+    i.description,
+    'Created ' + date(i.created),
+    '',
+    'Timeline',
+    ...events
+      .filter((e) => e.incidentId === i.id)
+      .reverse()
+      .map((e) => date(e.created) + ' · ' + e.action),
+    '',
+    'Investigations',
+    ...runs.map(
+      (r) =>
+        date(r.created) +
+        ' · ' +
+        r.mode +
+        ' · ' +
+        r.summary +
+        ' · sources: ' +
+        r.records.map((s) => s.incidentId).join(', '),
+    ),
+    '',
+    'Recorded outcome',
+    i.rootCause,
+    i.resolution,
+    i.outcome,
+    i.lesson,
+  ];
+  const url = URL.createObjectURL(
+    new Blob([lines.join('\n')], { type: 'text/plain' }),
+  );
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = i.id + '-summary.txt';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 function Detail({ ctx, item: i }) {
   const [compare, set] = useState('');
   const { data, act, viewer, busy, panel, setPanel } = ctx;
@@ -343,10 +390,22 @@ function Detail({ ctx, item: i }) {
           {data.members.find((m) => m.id === i.owner)?.name || 'Unassigned'} ·{' '}
           {i.deployment} {i.tags}
         </p>
+        <button onClick={() => report(i, data.event, runs, ctx.demo)}>
+          Download summary
+        </button>
+        {i.retrieval === 'Exclude' && (
+          <p>
+            Excluded from future evidence retrieval. Saved runs are preserved.
+          </p>
+        )}
         {i.logs && <pre>{i.logs}</pre>}
         {i.resolution && (
           <div>
-            <h3>Resolution record</h3>
+            <h3>
+              {i.status === 'resolved'
+                ? 'Resolution record'
+                : 'Previous resolution'}
+            </h3>
             <p>
               {i.rootCause} · {i.resolution} · {i.outcome}
             </p>

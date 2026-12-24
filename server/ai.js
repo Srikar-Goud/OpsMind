@@ -49,7 +49,7 @@ export function validate(answer, records) {
       (value) =>
         !filled(value) ||
         value.length > 1600 ||
-        /\b(?:inc|ev)-\d+\b/i.test(value),
+        /\b(?:inc|ev)-[a-z0-9_-]+\b/i.test(value),
     )
   )
     throw new Error('Inline reference');
@@ -107,7 +107,7 @@ export function validate(answer, records) {
 function fallback(records) {
   const first = records.find(
     (record) =>
-      record.rootCause && !/\b(?:inc|ev)-\d+\b/i.test(record.rootCause),
+      record.rootCause && !/\b(?:inc|ev)-[a-z0-9_-]+\b/i.test(record.rootCause),
   );
   const verification =
     'Compare current logs and dependency metrics with the last healthy release.';

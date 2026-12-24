@@ -488,9 +488,36 @@ export function Extras({ ctx }) {
       <section className="box">
         <h2>Members</h2>
         {data.members.map((m) => (
-          <p key={m.id}>
-            {m.name} · {m.role}
-          </p>
+          <div className="row" key={m.id}>
+            <p>
+              {m.name} · {m.role}
+            </p>
+            {!demo && space.role === 'owner' && m.role !== 'owner' && (
+              <form
+                className="row"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const role = e.target.elements.role.value;
+                  if (
+                    role !== 'remove' ||
+                    window.confirm('Remove this member from this workspace?')
+                  )
+                    act('/member', { member: m.id, role });
+                }}
+              >
+                <select
+                  name="role"
+                  aria-label={'Role for ' + m.name}
+                  defaultValue={m.role}
+                >
+                  {['viewer', 'responder', 'admin', 'remove'].map((role) => (
+                    <option key={role}>{role}</option>
+                  ))}
+                </select>
+                <button disabled={ctx.busy}>Apply role</button>
+              </form>
+            )}
+          </div>
         ))}
       </section>
       {demo ? (

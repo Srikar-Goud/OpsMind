@@ -17,6 +17,7 @@ export const fields = z.object({
   severity: z.enum(['P1', 'P2', 'P3', 'P4']),
   logs: z.string().max(4000).default(''),
   tags: opt,
+  retrieval: z.enum(['Include', 'Exclude']).default('Include'),
   owner: opt,
   deployment: opt,
 });
@@ -65,10 +66,29 @@ async function insert(repo, actor, input, key) {
     return { id: item.id };
   });
 }
-resources.post('/incident', async (req, res) =>
-  res.json(await insert(req.repo, req.user.id, req.body)),
-);
+async function checkOwner(req) {
+  const owner = opt.parse(req.body.owner);
+  if (owner)
+    check(
+      req.demo
+        ? owner === 'demo'
+        : (
+            await q(
+              'select uid from members where wid=$1 and uid=$2',
+              req.space.id,
+              owner,
+            )
+          ).length,
+      400,
+      'Choose a workspace member.',
+    );
+}
+resources.post('/incident', async (req, res) => {
+  await checkOwner(req);
+  res.json(await insert(req.repo, req.user.id, req.body));
+});
 resources.post('/change', async (req, res) => {
+  await checkOwner(req);
   const input = req.body,
     key = id.parse(input.id);
   await req.repo.write(async (store) => {
@@ -111,7 +131,7 @@ resources.post('/change', async (req, res) => {
       incidentId: key,
       action: input.status ? 'Moved to ' + row.status : 'Edited incident',
       status: row.status,
-      previous: old,
+      previous: { ...old, logs: undefined },
       resolution: row.status === 'resolved' ? row.resolution : null,
     });
   });

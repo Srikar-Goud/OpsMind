@@ -78,6 +78,7 @@ test('sessions, membership, one-time invitations, persistence', async (t) => {
     change: i,
     investigate: i,
     decision: i,
+    member: i,
     settings: i,
     invite: i,
     service: i,
@@ -195,6 +196,30 @@ test('sessions, membership, one-time invitations, persistence', async (t) => {
     'X-Ops': '0',
   });
   await request(w + '/incident', second, b, 403);
+  const member = (await request('/me', null, b)).id;
+  await request(w + '/member', { member, role: 'responder' }, signed);
+  await request(w + '/incident', { ...i, id: 'INC-7' }, b);
+  await request(w + '/invite', { role: 'viewer' }, b, 403);
+  await request(w + '/member', { member, role: 'admin' }, signed);
+  await request(w + '/invite', { role: 'viewer' }, b);
+  await request(w + '/member', { member, role: 'owner' }, b, 403);
+  await request(w + '/member', { member, role: 'remove' }, signed);
+  await request(w + '/state', null, b, 403);
+  await request(
+    w + '/incident',
+    { ...i, id: 'INC-8', owner: member },
+    signed,
+    400,
+  );
+  await request(
+    w + '/change',
+    { ...i, revision: 6, retrieval: 'Exclude' },
+    signed,
+  );
+  await request(w + '/investigate', { id: second.id }, signed);
+  const updated = await request(w + '/state', null, signed);
+  assert.equal(updated.run[0].records.length, 0);
+  assert.equal(updated.run[1].records[0].incidentId, i.id);
   const sample = await request('/demo/state');
   assert.equal(sample.provider, false);
   assert.ok(!sample.incident.some((i) => i.id === 'INC-1'));

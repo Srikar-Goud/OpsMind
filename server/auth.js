@@ -195,3 +195,33 @@ settings.post('/settings', async (req, res) => {
   });
   res.json({ ok: true });
 });
+
+// Ownership cannot be transferred through this endpoint.
+settings.post('/member', async (req, res) => {
+  check(req.space.role === 'owner', 403);
+  const { member, role } = z
+    .object({
+      member: z.uuid(),
+      role: z.enum(['admin', 'responder', 'viewer', 'remove']),
+    })
+    .parse(req.body);
+  const wid = req.space.id;
+  await tx(async (sql) => {
+    const rows =
+      role === 'remove'
+        ? await sql(
+            "delete from members where wid=$1 and uid=$2 and role!='owner' returning uid",
+            wid,
+            member,
+          )
+        : await sql(
+            "update members set role=$3 where wid=$1 and uid=$2 and role!='owner' returning uid",
+            wid,
+            member,
+            role,
+          );
+    check(rows.length, 404);
+    await audit(sql, wid, req.user.id, 'Membership ' + member + ' · ' + role);
+  });
+  res.json({ ok: true });
+});

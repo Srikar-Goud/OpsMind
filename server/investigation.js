@@ -13,7 +13,12 @@ export async function analyze(incident, history, space, simulation = false) {
   const { service, description, logs } = incident;
   const signals = terms([service, description, logs].join(' '));
   const records = (space.memory ? history : [])
-    .filter((i) => i.status === 'resolved' && i.id !== incident.id)
+    .filter(
+      (i) =>
+        i.status === 'resolved' &&
+        i.retrieval !== 'Exclude' &&
+        i.id !== incident.id,
+    )
     .map((i) => {
       const excerpt = experienceText(i).slice(0, 3000),
         words = terms(excerpt);
