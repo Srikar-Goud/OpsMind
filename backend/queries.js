@@ -27,12 +27,21 @@ reports.get('/incidents', async (req, res) => {
     if (filters[field])
       where += " and data->>'" + field + "'=$" + params.push(filters[field]);
   if (term) {
-    const key='$'+params.push(term)
-    const vector="to_tsvector('simple',data)"
-    const query="plainto_tsquery('simple',"+key+")"
-    const exact="strpos(lower(id||' '||data::text),lower("+key+"))>0"
-    where+=' and ('+exact+' or '+vector+' @@ '+query+')'
-    if(sort==='Newest') order='('+exact+') desc,ts_rank('+vector+','+query+') desc,'+order
+    const key = '$' + params.push(term);
+    const vector = "to_tsvector('simple',data)";
+    const query = "plainto_tsquery('simple'," + key + ')';
+    const exact = "strpos(lower(id||' '||data::text),lower(" + key + '))>0';
+    where += ' and (' + exact + ' or ' + vector + ' @@ ' + query + ')';
+    if (sort === 'Newest')
+      order =
+        '(' +
+        exact +
+        ') desc,ts_rank(' +
+        vector +
+        ',' +
+        query +
+        ') desc,' +
+        order;
   }
   const rows = await q(
     'select id,data,created,count(*) over() as total from records where ' +

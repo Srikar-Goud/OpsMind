@@ -103,7 +103,7 @@ button,
 }
 button:hover,
 .btn:hover {
-  border-color: #9788ff;
+  border-color: var(--accent);
   transform: translateY(-1px);
   color: var(--ink);
 }
@@ -112,14 +112,14 @@ button:disabled {
   cursor: wait;
 }
 .primary {
-  background: linear-gradient(#7059f1, #5740d3);
-  border-color: #998cff;
+  background: var(--ink);
+  border-color: var(--ink);
   color: white;
-  box-shadow: 0 5px 22px #533af531;
+  box-shadow: 0 5px 22px transparent;
 }
 .primary:hover {
   color: white;
-  background: #5a46d4;
+  background: var(--ink);
 }
 :focus-visible {
   outline: 3px solid #41c7ff;
@@ -263,7 +263,7 @@ details[open] > :not(summary) {
   overflow: hidden;
   display: grid;
   place-items: center;
-  background: radial-gradient(#282961, #0b1224);
+  background: var(--well);
 }
 form,
 label,
@@ -342,15 +342,31 @@ dialog .row {
     transform: none;
   }
 }
-@media(max-width:860px){header nav,.access aside{display:none}.access,.three,.grid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){header{padding:14px 0}small{font-size:11px}}
+@media (max-width: 860px) {
+  header nav,
+  .access aside {
+    display: none;
+  }
+  .access,
+  .three,
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  header {
+    padding: 14px 0;
+  }
+  small {
+    font-size: 11px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation: none !important;
     transition: none !important;
-    
   }
 }
 .reduce * {

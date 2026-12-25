@@ -1,7 +1,7 @@
-import {experienceText} from './seed.js'
+import { experienceText } from './seed.js';
 const terms = (s) => new Set(s.toLowerCase().match(/[a-z0-9-]{4,}/g) || []);
-export function recall(incident,history,space,simulation){
- const {service,description,logs}=incident
+export function recall(incident, history, space, simulation) {
+  const { service, description, logs } = incident;
   const signals = terms([service, description, logs].join(' '));
   const records = (space.memory ? history : [])
     .filter(
@@ -39,5 +39,5 @@ export function recall(incident,history,space,simulation){
     .sort((a, b) => b.score - a.score)
     .slice(0, 3)
     .map((r, i) => ({ ...r, evidenceId: 'ev-' + (i + 1) }));
- return records
+  return records;
 }

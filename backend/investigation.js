@@ -1,5 +1,5 @@
 import { investigate } from './ai.js';
-import {recall} from '../shared/recall.js'
+import { recall } from '../shared/recall.js';
 import { uid, allowedAI } from './db.js';
 export const redact = (s) =>
   s
@@ -10,7 +10,7 @@ export const redact = (s) =>
     .slice(0, 500);
 export async function analyze(incident, history, space, simulation = false) {
   const { service, description } = incident;
-  const records=recall(incident,history,space,simulation)
+  const records = recall(incident, history, space, simulation);
   const result = await investigate(
     { service: redact(service), description: redact(description) },
     records,

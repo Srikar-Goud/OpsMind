@@ -1,4 +1,11 @@
-# OpsMind 2.1
+# OpsMind — Incident Atlas
+
+## Unified edition
+
+Start in Incident Atlas. Its 24 public lessons work even in an empty workspace. Use the search bar to find a symptom, open a walkthrough, pause at a failure and compare recovery with the original configuration. Playbacks, bookmarks and local answers in the demo need no provider. The public demo uses synthetic tab data. Use synthetic input only.
+
+See [branch decisions](BRANCH_AUDIT.md), [the unified runbook](docs/UNIFIED.md) and [the learning guide](docs/LEARNING_GUIDE.md). Older staging links below represent previous releases.
+
 
 OpsMind helps responders investigate an incident, compare it with resolved history and record the human decision. It cannot run remediation commands. The Cloudflare preview exposes only a synthetic simulation. Account features require the separate PostgreSQL deployment. Use synthetic data only.
 
@@ -24,7 +31,7 @@ Open http://127.0.0.1:8787. A single local process owns the embedded PostgreSQL 
 
 ## Explore
 
-1. Scroll through the payment simulation. Use the eight controls to revisit a scene. Choose **Interactive demo** and open INC-042.
+1. Scroll through the payment simulation. Choose a stage or scrub the timeline. Choose **Try live demo**, then Overview and INC-042.
 2. Scrub the replay, expand Evidence, inspect the linked resolution and use Back. Investigate again to compare runs. Marking a suggestion verified records a human judgement only.
 3. Register to create an empty workspace. Create an incident, acknowledge it and start investigation. **Investigate incident** creates a saved report without changing incident status.
 4. Record mitigation, monitor, resolve and record what worked. Open a related incident with the same service to see local retrieval. Use **Memory** to inspect grouped outcomes.

@@ -3,7 +3,7 @@ import { q, tx, check } from './db.js';
 import { limit, token, hash } from './auth.js';
 import { kinds, transient } from './repository.js';
 import { resources } from './resources.js';
-import {seed} from '../shared/simulation.js';
+import { seed } from '../shared/simulation.js';
 import { analyze } from './investigation.js';
 
 export const demo = Router();
@@ -21,7 +21,7 @@ demo.use(limit(100, 60000, 'demo'), async (req, res, next) => {
   );
   if (!row || req.path === '/reset') {
     const raw = token();
-    row = { payload: await seed(kinds,analyze) };
+    row = { payload: await seed(kinds, analyze) };
     await tx(async (sql) => {
       await sql(
         'delete from simulations where expires<=$1 or digest=$2',

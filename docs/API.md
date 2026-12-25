@@ -60,3 +60,10 @@ The temporary Cloudflare preview accepts only health, configuration and syntheti
 ## Google authentication
 
 GET /api/config includes a boolean google flag. POST /api/auth/google/start accepts intent login, register or link. Registration uses the usual Turnstile field. Linking also requires the existing session and password. The response contains a Google authorization URL. GET /api/auth/google/callback consumes the returned state and authorization code, then redirects to /app or a fixed /login error path. GET /api/me reports googleLinked for the signed-in user.
+
+## Unified additions
+
+- GET /api/learning returns the current account's educational progress. POST /api/learning accepts a known lesson slug and optional saved, completed, note or view fields. The server derives uid from the session. Only true is valid for view.
+- POST /api/recovery/request takes email. POST /api/recovery/confirm takes code and password. These endpoints require the recovery configuration in UNIFIED.md.
+- Workspace incident create and change accept optional title and a bounded context object alongside description, service and severity. Search uses exact substring or all full-text query terms and keeps the workspace predicate.
+- The static Atlas demo uses a local adapter. It cannot access the older server simulation cookie or real membership routes.

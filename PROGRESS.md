@@ -1,3 +1,4 @@
 Unified branch started from 172282c. Branch review complete. Reference sampled at 0, 2.5, 5, 7.5, 10 and 12.5 seconds. Preserve 20 to 50 synthetic example. Dedicated Neon unavailable.
 24 educational records and shared SVG playback engine added. Interaction and responsive checks pending.
 Shared browser recall, session-scoped simulation, authenticated learning and search, Atlas, theatre, landing, split login, incident editor and mobile layout integrated. API checks passed. First Chromium run exposed an exact-text history selector failure after login. Fixed the title markup and rerunning.
+Added private learning, optional password reset with hashed one-time codes, cache invalidation, scoped prefetch, restore replay checks, static hosting configs and reproducible six-width Playwright checks. Earlier auth rerun passed. Browser-only workflow passed at six widths including all 24 lesson routes at 768px, with zero demo API requests. Final retest underway.

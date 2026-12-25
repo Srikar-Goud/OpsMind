@@ -1,4 +1,5 @@
-import {learning} from './learning.js'
+import { recovery, recoveryEnabled } from './recovery.js';
+import { learning } from './learning.js';
 import { googleEnabled } from './google.js';
 import { reports } from './queries.js';
 import { timingSafeEqual, createHash } from 'node:crypto';
@@ -72,6 +73,7 @@ app.use(
 app.get('/api/config', (_, res) =>
   res.json({
     google: googleEnabled,
+    recovery: recoveryEnabled,
     siteKey: process.env.TURNSTILE_SITE_KEY || null,
     registration:
       !prod ||
@@ -79,7 +81,8 @@ app.get('/api/config', (_, res) =>
     version,
   }),
 );
-app.use('/api/learning',identify,learning)
+app.use('/api/recovery', recovery);
+app.use('/api/learning', identify, learning);
 app.use('/api/demo', demo);
 app.post('/api/hook', limit(30, 60000, 'hook'), hook);
 app.use('/api/w/:wid', identify, membership, settings, reports, resources);

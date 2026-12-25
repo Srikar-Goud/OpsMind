@@ -35,8 +35,24 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm test
       - run: npx wrangler deploy --dry-run
+  static-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: VITE_DEMO_ONLY=true npm run build:frontend
+      - run: |
+          npm exec -w frontend -- vite preview --port 4173 --strictPort &
+          trap 'kill $!' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://localhost:4173/ >/dev/null
+          node tooling/atlas.mjs
   preview:
-    needs: [build, verify]
+    needs: [build, verify, static-check]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/feature/opsmind-v2-cloudflare' && vars.PREVIEW_ENABLED == 'true'
     environment: preview
     concurrency: opsmind-preview
@@ -52,7 +68,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
   release:
-    needs: [build, verify]
+    needs: [build, verify, static-check]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.RELEASE_APPROVED == 'true'
     environment: production
     concurrency: opsmind-release

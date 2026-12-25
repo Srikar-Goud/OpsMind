@@ -64,7 +64,15 @@ test('sessions, membership, one-time invitations, persistence', async (t) => {
   const b = (
     await request('/register', { ...creds, email: 'beta@example.org' })
   ).cookie;
-  await request('/learning',null,'',401);await request('/learning',{lesson:'pool',saved:true,note:'private'},a);assert.equal((await request('/learning',null,a))[0].note,'private');assert.equal((await request('/learning',null,b))[0],undefined);
+  await request('/learning', null, '', 401);
+  await request('/learning', { lesson: 'unknown', note: 'test' }, a, 400);
+  await request(
+    '/learning',
+    { lesson: 'pool', saved: true, note: 'private' },
+    a,
+  );
+  assert.equal((await request('/learning', null, a))[0].note, 'private');
+  assert.equal((await request('/learning', null, b))[0], undefined);
   const wid = (await request('/me', null, a)).spaces[0].id;
   const w = '/w/' + wid;
   const i = {

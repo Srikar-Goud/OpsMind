@@ -31,6 +31,7 @@ test('additive schema, import rollback, backfill and retry', async (t) => {
     ),
   );
   await restore(db, 'a', data, false);
+  assert.equal(await restore(db, 'a', data, false), 2);
   await run('migrations/001-platform');
   await run('migrations/001-rollback');
   assert.equal(

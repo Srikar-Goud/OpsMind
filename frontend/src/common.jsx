@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom';
 import { useRef, useEffect } from 'react';
 import { X } from 'lucide-react';
 export async function api(path, body, signal) {
-  if(path.startsWith("/demo/"))return (await import("./demo")).simulate(path,body)
+  if (path.startsWith('/demo/'))
+    return (await import('./demo')).simulate(path, body);
   const r = await fetch('/api' + path, {
     signal,
     method: body ? 'POST' : 'GET',

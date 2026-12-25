@@ -10,3 +10,8 @@ create table if not exists learning (
 create index if not exists incident_search on records using gin(to_tsvector('simple',data))
 where kind='incident';
 insert into platform_migrations(version) values('003-atlas') on conflict do nothing;
+create table if not exists password_resets (
+ uid text primary key references users on delete cascade,
+ digest text unique not null,
+ expires bigint not null
+);

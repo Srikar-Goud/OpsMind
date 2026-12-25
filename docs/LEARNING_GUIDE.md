@@ -59,3 +59,11 @@ In [abuse.js](../backend/abuse.js), two simultaneous requests for the last quota
 ## Practice a release
 
 Trace the dependency graph in [verify.yml](../.github/workflows/verify.yml). Both workspace builds and the test job must pass. The deployment gates keep credentials out of pull-request jobs. The release waits for the backend commit before switching the edge. Roll back an incompatible Worker version and verify X-Ops-Edge-Version. Code rollback cannot undo a write or recover deleted data. Database recovery requires its own tested procedure.
+
+## Follow one Atlas lesson
+
+Start at shared/library.js. Each lesson has four named nodes, a symptom, evidence, cause, verification, fix and code. In frontend/src/atlas/Scene.jsx the clock advances from animation frame timestamps scaled by playback rate. An observer subscribes visible scenes. Hidden pages stop rendering. The scheduler prioritizes the player and limits narrow screens to one active animation. snapshot maps the absolute time to the current stage and slot count. Scrubbing sets that same time directly. A deadlock shows opposite waits while a scan reveals examined rows and a stampede shows fan-out. To add a mechanism, add its case and test normal, failure and recovery states at fixed times.
+
+Search ranks literal log matches first and weights titles, technologies and symptoms locally. backend/queries.js uses a workspace predicate before returning full-text or exact matches. shared/recall.js restricts retrieval to eligible resolved history supplied by that workspace. shared/advice.js binds references to canonical records. Unknown citations invalidate the response. AI never receives a command executor. The contextual guide selects local lesson answers or sections of an already validated investigation. It cannot issue arbitrary queries or change access scope.
+
+The active console owns a small in-memory cache with a 15-second freshness period. It shares pending requests, prefetches focused reports and revalidates on focus. Mutation or workspace change clears entries. Logout unmounts the console. Personal learning queries use the session UID independently of workspace membership. Shared operations use membership, roles and workspace-qualified PostgreSQL queries. See UNIFIED.md for the isolated static deployment and database-backed release paths.

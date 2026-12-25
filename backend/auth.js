@@ -58,7 +58,14 @@ auth.post(
           salt + ':' + key.toString('hex'),
         );
         await workspace(sql, id, input.workspace);
-      } else check(user && key, 400, deny);
+      } else {
+        check(user && key, 400, deny);
+        const [current] = await sql(
+          'select password from users where id=$1 for update',
+          id,
+        );
+        check(current?.password === user.password, 400, deny);
+      }
       await rotate(sql, req, id, secret);
     });
     setSession(res, secret).json({ ok: true });

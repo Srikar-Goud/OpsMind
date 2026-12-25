@@ -1,4 +1,5 @@
-import {Theatre} from './Theatre'
+import { workspaceCache } from './workspaceCache';
+import { Theatre } from './Theatre';
 import { GoogleLink } from './Google';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
@@ -23,7 +24,8 @@ import { Brand, Modal, api, Field } from './common';
 import Pages from './Pages';
 import './console.css';
 const nav = [
-  ['','Incident Atlas',BookOpen],['overview', 'Overview', Activity],
+  ['', 'Incident Atlas', BookOpen],
+  ['overview', 'Overview', Activity],
   ['incidents', 'Incidents', TriangleAlert],
   ['investigations', 'Investigations', BrainCircuit],
   ['services', 'Service map', Network],
@@ -35,7 +37,10 @@ const nav = [
   ['settings', 'Settings', Settings],
 ];
 export default function Console({ demo }) {
-  const draft=useRef({}),[queue,setQueue]=useState([])
+  const [cache] = useState(() => workspaceCache(api));
+  useEffect(() => () => cache.clear(), [cache]);
+  const draft = useRef({}),
+    [queue, setQueue] = useState([]);
   const go = useNavigate(),
     [user, setUser] = useState(),
     [data, setData] = useState(),
@@ -85,16 +90,31 @@ export default function Console({ demo }) {
   useEffect(() => {
     if (!space) return;
     let active = true;
-    const abort=new AbortController();
-    api(statePath,null,abort.signal)
-      .then((v) => {
-        if (active) setData(v);
-      })
-      .catch((e)=>{if(active){if(e.status===401)go('/login');else say(e.message)}});
-    return () => {
-      active = false;abort.abort();
+    function refresh(force = false) {
+      cache
+        .read(statePath, force)
+        .then((v) => {
+          if (active) setData(v);
+        })
+        .catch((e) => {
+          if (!active || e.name === 'AbortError') return;
+          if ([401, 403].includes(e.status)) {
+            cache.clear();
+            setData(null);
+            go('/login', { replace: true });
+          } else say(e.message);
+        });
+    }
+    refresh();
+    const focus = () => {
+      if (!demo) refresh(true);
     };
-  }, [space, statePath]);
+    window.addEventListener('focus', focus);
+    return () => {
+      active = false;
+      window.removeEventListener('focus', focus);
+    };
+  }, [space, statePath, cache, demo]);
   useEffect(() => {
     close();
     say('');
@@ -133,7 +153,11 @@ export default function Console({ demo }) {
     };
   }, [demo, space, query, panel, base]);
   const switchTo = (value) => {
-    setData(null);setQueue([]);draft.current={}
+    cache.clear();
+    results(null);
+    setData(null);
+    setQueue([]);
+    draft.current = {};
     sessionStorage.workspace = value;
     select(value);
     close();
@@ -148,8 +172,13 @@ export default function Console({ demo }) {
         path.startsWith('!') ? path.slice(1) : base + path,
         body,
       );
-      if(path==='/incident')setQueue(old=>[result.id,...old])
-      if(path==='/reset'){setQueue([]);draft.current={};sessionStorage.removeItem('learning')}
+      cache.clear();
+      if (path === '/incident') setQueue((old) => [result.id, ...old]);
+      if (path === '/reset') {
+        setQueue([]);
+        draft.current = {};
+        sessionStorage.removeItem('learning');
+      }
       if (path === '/delete-workspace') {
         sessionStorage.removeItem('workspace');
         location.assign('/app');
@@ -163,9 +192,9 @@ export default function Console({ demo }) {
       close();
       if (path.startsWith('!') || path === '/settings') {
         await load();
-      } else setData(await api(statePath));
+      } else setData(await cache.read(statePath));
       after?.(result);
-      if (!result.token && path!=='/incident') say('Saved');
+      if (!result.token && path !== '/incident') say('Saved');
     } catch (e) {
       if (e.status === 401) go('/login');
       else say(e.message);
@@ -212,7 +241,10 @@ export default function Console({ demo }) {
             {notice} <button onClick={() => location.reload()}>Retry</button>
           </>
         ) : (
-          <><span>Loading workspace…</span><div className="bones"/></>
+          <>
+            <span>Loading workspace…</span>
+            <div className="bones" />
+          </>
         )}
       </div>
     );
@@ -234,7 +266,14 @@ export default function Console({ demo }) {
     admin = ['admin', 'owner'].includes(space.role);
   const unread = demo ? [] : data.event.slice(0, 20).filter((e) => !e.read);
   const ctx = {
-    draft,base,
+    prefetch: (key) => {
+      if (!demo)
+        cache
+          .read(base + '/state?focus=' + encodeURIComponent(key))
+          .catch(() => {});
+    },
+    draft,
+    base,
     user,
     space,
     demo,
@@ -255,7 +294,7 @@ export default function Console({ demo }) {
   };
   return (
     <main className={'console ' + theme + (collapsed ? ' compact' : '')}>
-      <Theatre ctx={ctx} queue={queue} setQueue={setQueue}/>
+      <Theatre ctx={ctx} queue={queue} setQueue={setQueue} />
       <aside>
         <Brand />
         <div className="links">{links}</div>
@@ -309,7 +348,21 @@ export default function Console({ demo }) {
         {demo && (
           <div className="demo row">
             <strong>Demo · Synthetic data · Simulated AI</strong>
- <button disabled={busy} onClick={()=>act('/incident',{id:'SIM-'+crypto.randomUUID().slice(0,6).toUpperCase(),severity:'P1',service:'payments-api',description:'Payment requests return 502 after deployment',logs:'connection acquisition timeout; pool active=20 max=20',simulatedPool:true})}>Simulate incident</button>
+            <button
+              disabled={busy}
+              onClick={() =>
+                act('/incident', {
+                  id: 'SIM-' + crypto.randomUUID().slice(0, 6).toUpperCase(),
+                  severity: 'P1',
+                  service: 'payments-api',
+                  description: 'Payment requests return 502 after deployment',
+                  logs: 'connection acquisition timeout; pool active=20 max=20',
+                  simulatedPool: true,
+                })
+              }
+            >
+              Simulate incident
+            </button>
             <button
               disabled={busy}
               onClick={() => act('/reset', {}, () => go(root))}
@@ -319,22 +372,25 @@ export default function Console({ demo }) {
           </div>
         )}
         <div className="content enter" key={base + page + id}>
-          {page!=='lesson'&&<><small>
-            <Link to={root}>{space.name}</Link> / {space.role}
-          </small>
-          <div className="row title">
-            <h1>{nav.find(([p]) => p === page)?.[1] || 'Walkthrough'}</h1>
-            {!viewer && (
-              <button
-                className="primary"
-                onClick={() => setPanel('New incident')}
-              >
-                <Plus />
-                New incident
-              </button>
-            )}
-          </div>
-          </>}
+          {page !== 'lesson' && (
+            <>
+              <small>
+                <Link to={root}>{space.name}</Link> / {space.role}
+              </small>
+              <div className="row title">
+                <h1>{nav.find(([p]) => p === page)?.[1] || 'Walkthrough'}</h1>
+                {!viewer && (
+                  <button
+                    className="primary"
+                    onClick={() => setPanel('New incident')}
+                  >
+                    <Plus />
+                    New incident
+                  </button>
+                )}
+              </div>
+            </>
+          )}
           <Pages {...ctx} panel={panel} />
         </div>
       </div>
@@ -415,9 +471,19 @@ export default function Console({ demo }) {
                 Theme
                 <select
                   value={theme}
-                  onChange={e=>{const v=e.target.value;color(localStorage.theme=v);document.documentElement.dataset.theme=v==='system'?matchMedia('(prefers-color-scheme: light)').matches?'light':'dark':v}}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    color((localStorage.theme = v));
+                    document.documentElement.dataset.theme =
+                      v === 'system'
+                        ? matchMedia('(prefers-color-scheme: light)').matches
+                          ? 'light'
+                          : 'dark'
+                        : v;
+                  }}
                 >
-                  <option>system</option><option>dark</option>
+                  <option>system</option>
+                  <option>dark</option>
                   <option>light</option>
                 </select>
               </label>
@@ -434,6 +500,7 @@ export default function Console({ demo }) {
                         'reduce',
                         e.target.checked,
                       );
+                      window.dispatchEvent(new Event('ops-motion'));
                     }}
                   />{' '}
                   Reduce motion

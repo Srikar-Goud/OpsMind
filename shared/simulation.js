@@ -1,5 +1,5 @@
-import {seedIncidents} from './seed.js'
-export async function seed(kinds,analyze) {
+import { seedIncidents } from './seed.js';
+export async function seed(kinds, analyze) {
   const state = Object.fromEntries(kinds.map((k) => [k, []]));
   state.members = [{ id: 'demo', name: 'Demo responder', role: 'owner' }];
   state.incident = seedIncidents

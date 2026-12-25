@@ -1,4 +1,6 @@
-# OpsMind 2.1 deployment
+# OpsMind deployment
+
+For the unified branch, follow [the preview and migration runbook](UNIFIED.md) first. The rest of this file covers the existing Cloudflare and Node environments. Apply through migration 003 and grant the runtime role access to learning and password_resets as well as previous tables before cutover.
 
 [Public synthetic preview](https://opsmind-portfolio-preview.nemurisrikargoud.workers.dev/) · [Original staging](https://opsmind-v2-staging-cb51.onrender.com/) · [Cloudflare branch](https://github.com/Srikar-Goud/OpsMind/tree/feature/opsmind-v2-cloudflare)
 

@@ -28,8 +28,8 @@ const schema = {
   }),
 };
 
-import {validate,fallback} from '../shared/advice.js'
-export {validate}
+import { validate, fallback } from '../shared/advice.js';
+export { validate };
 async function providerCall(incident, memories, reflection) {
   const provider = process.env.AI_PROVIDER || 'openrouter';
 
