@@ -9,3 +9,4 @@ server/data/incidents.json
 backend/data/
 tooling/.wrangler/
 test-results/
+test-results-*/

@@ -8,7 +8,9 @@
     "dev:web": "vite",
     "dev:server": "node --watch server/index.js",
     "start": "node server/index.js",
-    "build": "vite build"
+    "build": "vite build",
+    "test": "node --test tests/api.test.mjs",
+    "test:browser": "node tests/browser.mjs"
   },
   "dependencies": {
     "@clerk/express": "^2.1.112",
