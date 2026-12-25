@@ -105,7 +105,9 @@ app.use((e, req, res, next) => {
       'ECONNRESET',
       'EAI_AGAIN',
     ].includes(e.code) ||
-    /timeout|connection terminated/i.test(e.message)
+    (!(e instanceof ZodError) &&
+      !e.safe &&
+      /timeout|connection terminated/i.test(e.message))
   ) {
     return res
       .status(503)

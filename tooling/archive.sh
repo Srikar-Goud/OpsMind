@@ -8,5 +8,5 @@ umask 077
 cd "$PRIVATE_BACKUPS"
 out=$(mktemp opsmind-XXXXXXXX.dump.age)
 trap 'rm -f "$out"' ERR
-pg_dump -Fc --no-owner --no-acl --exclude-table-data=sessions --exclude-table-data=invites --exclude-table-data=hooks --exclude-table-data=budgets --exclude-table-data=simulations --exclude-table-data=google_flows | age -r "$AGE_RECIPIENT" >"$out"
+pg_dump -Fc --no-owner --no-acl --exclude-table-data=sessions --exclude-table-data=invites --exclude-table-data=hooks --exclude-table-data=budgets --exclude-table-data=simulations --exclude-table-data=google_flows --exclude-table-data=password_resets | age -r "$AGE_RECIPIENT" >"$out"
 printf 'Encrypted snapshot saved in %s\n' "$out"
