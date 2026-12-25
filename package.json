@@ -8,20 +8,35 @@
     "dev:web": "vite",
     "dev:server": "node --watch server/index.js",
     "start": "node server/index.js",
-    "build": "vite build"
+    "build": "vite build",
+    "test": "node --test tests/api.test.mjs",
+    "test:browser": "node tests/browser.mjs"
   },
   "dependencies": {
+    "@clerk/express": "^2.1.112",
+    "@clerk/react": "^6.22.4",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/dm-mono": "^5.3.1",
+    "@gsap/react": "^2.1.2",
+    "@react-three/drei": "^9.122.0",
+    "@react-three/fiber": "^8.18.0",
+    "@splinetool/react-spline": "^4.2.0",
+    "@splinetool/runtime": "^2.0.259",
     "@vectorize-io/hindsight-client": "^0.1.0",
     "cors": "^2.8.5",
     "dotenv": "^16.6.1",
     "express": "^5.1.0",
+    "gsap": "^3.15.1",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "three": "^0.174.0"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^4.3.4",
+    "@vitejs/plugin-react": "^5.2.0",
     "concurrently": "^9.1.2",
-    "vite": "^5.4.14"
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "vite": "^7.3.8"
   }
 }

@@ -2,3 +2,11 @@ node_modules/
 dist/
 .env
 server/data/incidents.json
+
+.env.*
+!.env.example
+.wrangler/
+backend/data/
+tooling/.wrangler/
+test-results/
+test-results-*/

@@ -139,7 +139,7 @@ export async function recallMemory(incidents, query, currentId) {
       mode: 'unavailable',
       memories: [],
       warning:
-        `Hindsight recall was unavailable: ${error.message}`
+        `Hindsight recall was unavailable`
     };
   }
 }
@@ -186,7 +186,7 @@ export async function reflectMemory(query) {
       text: '',
       basedOn: [],
       warning:
-        `Hindsight reflection was unavailable: ${error.message}`
+        `Hindsight reflection was unavailable`
     };
   }
 }
@@ -230,7 +230,7 @@ export async function retainExperience(incident) {
       mode: 'unavailable',
       retained: false,
       warning:
-        `Hindsight retain failed: ${error.message}`
+        `Hindsight retain failed`
     };
   }
 }
