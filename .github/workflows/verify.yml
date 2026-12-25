@@ -1,0 +1,82 @@
+name: OpsMind checks and release
+on:
+  pull_request:
+  push:
+    branches: [main, 'feature/opsmind-v2-cloudflare']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        component: [frontend, backend]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build:${{ matrix.component }}
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm audit --audit-level=high
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: npx wrangler deploy --dry-run
+  preview:
+    needs: [build, verify]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/feature/opsmind-v2-cloudflare' && vars.PREVIEW_ENABLED == 'true'
+    environment: preview
+    concurrency: opsmind-preview
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci && VITE_DEMO_ONLY=true npm run build:frontend
+      - run: npx wrangler deploy --env preview
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  release:
+    needs: [build, verify]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.RELEASE_APPROVED == 'true'
+    environment: production
+    concurrency: opsmind-release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci && npm run build
+      - name: Release Node after controlled migration
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          API_ORIGIN: ${{ vars.API_ORIGIN }}
+        run: |
+          set -euo pipefail
+          curl -fsS -X POST "${HOOK}&ref=${GITHUB_SHA}" >/dev/null
+          for n in {1..36}; do
+            if curl -fsS --max-time 15 "$API_ORIGIN/readyz" | jq -e --arg sha "$GITHUB_SHA" '.ok and .version==$sha'; then exit 0; fi
+            sleep 10
+          done
+          exit 1
+      - run: npx wrangler deploy --var "API_ORIGIN:$API_ORIGIN" --keep-vars
+        env:
+          API_ORIGIN: ${{ vars.API_ORIGIN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
