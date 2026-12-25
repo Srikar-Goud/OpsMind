@@ -1,3 +1,4 @@
+import { Verification } from './Verification';
 import { useEffect, useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -209,6 +210,7 @@ const features = [
     'runbooks',
   ],
 ];
+const preview = import.meta.env.VITE_DEMO_ONLY === 'true';
 export function Home() {
   const [step, set] = useState(0),
     [menu, toggle] = useState(false),
@@ -254,9 +256,9 @@ export function Home() {
           <a href="#faq">FAQ</a>
         </nav>
         <div>
-          <Link to="/login">Sign in</Link>
-          <Link className="btn primary" to="/register">
-            Get started <ArrowRight />
+          {!preview && <Link to="/login">Sign in</Link>}
+          <Link className="btn primary" to={preview ? '/demo' : '/register'}>
+            {preview ? 'Explore demo' : 'Get started'} <ArrowRight />
           </Link>
           <button
             aria-label="Menu"
@@ -270,7 +272,11 @@ export function Home() {
       <section
         className="hero"
         onPointerMove={(e) => {
-          if (e.pointerType === 'mouse')
+          if (
+            e.pointerType === 'mouse' &&
+            !document.documentElement.classList.contains('reduce') &&
+            !matchMedia('(prefers-reduced-motion: reduce)').matches
+          )
             e.currentTarget.style.setProperty(
               '--shift',
               (e.clientX / innerWidth - 0.5) * 22 + 'px',
@@ -287,9 +293,15 @@ export function Home() {
           </h1>
           <p>Investigate faster. Understand deeper. Resolve with confidence.</p>
           <div className="actions">
-            <Link className="btn primary" to="/register">
-              Get started <ArrowRight />
-            </Link>
+            {preview ? (
+              <a className="btn primary" href="#story">
+                See how it works <ArrowRight />
+              </a>
+            ) : (
+              <Link className="btn primary" to="/register">
+                Get started <ArrowRight />
+              </Link>
+            )}
             <Link className="btn" to="/demo">
               <Play /> Interactive demo
             </Link>
@@ -374,14 +386,15 @@ export function Home() {
             <p>{b}</p>
           </details>
         ))}
-        <Link className="primary btn" to="/register">
-          Create your workspace <ArrowRight />
+        <Link className="primary btn" to={preview ? '/demo' : '/register'}>
+          {preview ? 'Try the synthetic workspace' : 'Create your workspace'}{' '}
+          <ArrowRight />
         </Link>
       </section>
       <footer>
         <Brand />
         <Link to="/demo">Demo</Link>
-        <Link to="/login">Sign in</Link>
+        {!preview && <Link to="/login">Sign in</Link>}
         <a href="#security">Security</a>
         <a href="#faq">FAQ</a>
       </footer>
@@ -394,6 +407,14 @@ export function Access({ signup = false }) {
     [error, fail] = useState(''),
     [busy, wait] = useState(false),
     go = useNavigate();
+  const [verified, ready] = useState(false),
+    [attempt, retry] = useState(0);
+  if (preview)
+    return (
+      <main className="skeleton">
+        <Link to="/demo">Explore the synthetic preview</Link>
+      </main>
+    );
   async function submit(e) {
     e.preventDefault();
     wait(true);
@@ -405,6 +426,8 @@ export function Access({ signup = false }) {
       go('/app', { replace: true });
     } catch (e) {
       fail(e.message);
+      ready(false);
+      retry((v) => v + 1);
     } finally {
       wait(false);
     }
@@ -462,8 +485,9 @@ export function Access({ signup = false }) {
                   : 'Long passphrase · use a unique password'}
             </p>
           )}
+          {signup && <Verification key={attempt} ready={ready} />}
           {error && <p role="alert">{error}</p>}
-          <button className="primary" disabled={busy}>
+          <button className="primary" disabled={busy || (signup && !verified)}>
             {busy ? 'Please wait…' : signup ? 'Create workspace' : 'Sign in'}
           </button>
           <Link

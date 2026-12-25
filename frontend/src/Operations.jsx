@@ -21,7 +21,7 @@ export function Replay({ ctx }) {
   if (!events.length) return <p>No timeline events recorded.</p>;
   const event = events[step] || events.at(-1);
   return (
-    <section className="box">
+    <section className="box replay">
       <h3>Incident replay</h3>
       <p>
         Event {step + 1} of {events.length} · fixed intervals
@@ -52,6 +52,26 @@ export function Replay({ ctx }) {
           }}
         >
           {playing ? 'Pause' : 'Play'}
+        </button>
+        <button
+          aria-label="Previous event"
+          disabled={!step}
+          onClick={() => {
+            play(false);
+            set(step - 1);
+          }}
+        >
+          ←
+        </button>
+        <button
+          aria-label="Next event"
+          disabled={step >= events.length - 1}
+          onClick={() => {
+            play(false);
+            set(step + 1);
+          }}
+        >
+          →
         </button>
         <select
           aria-label="Playback speed"
@@ -90,11 +110,24 @@ function MapView({ ctx }) {
     start = useRef();
   const items = data.service,
     selected = items.find((s) => s.id === chosen);
-  const related = (s) => data.incident.filter((i) => i.service === s.name);
-  const coords = (i) => [
-    360 + 235 * Math.cos((i * 2 * Math.PI) / items.length),
-    215 + 152 * Math.sin((i * 2 * Math.PI) / items.length),
-  ];
+  const related = (s) =>
+    data.incident.filter((i) =>
+      i.serviceId ? i.serviceId === s.id : i.service === s.name,
+    );
+  const height = items.length > 6 ? Math.ceil(items.length / 3) * 138 : 430;
+  const point = (e) =>
+    new DOMPoint(e.clientX, e.clientY).matrixTransform(
+      e.currentTarget.getScreenCTM().inverse(),
+    );
+  const coords = (i) =>
+    items.length === 1
+      ? [360, 215]
+      : items.length > 6
+        ? [120 + (i % 3) * 240, 69 + 138 * Math.floor(i / 3)]
+        : [
+            360 + 235 * Math.cos((i * 2 * Math.PI) / items.length),
+            215 + 152 * Math.sin((i * 2 * Math.PI) / items.length),
+          ];
   const edit = panel === 'Edit service' ? selected : null;
   return (
     <div className="stack">
@@ -130,17 +163,17 @@ function MapView({ ctx }) {
         {items.length ? (
           <svg
             className="map"
-            viewBox="0 0 720 430"
+            viewBox={`0 0 720 ${height}`}
             aria-label="Service dependencies"
             onPointerDown={(e) => {
               e.currentTarget.setPointerCapture(e.pointerId);
-              start.current = [e.clientX - pos[0], e.clientY - pos[1]];
+              start.current = [point(e).x - pos[0], point(e).y - pos[1]];
             }}
             onPointerMove={(e) => {
               if (start.current)
                 move([
-                  e.clientX - start.current[0],
-                  e.clientY - start.current[1],
+                  point(e).x - start.current[0],
+                  point(e).y - start.current[1],
                 ]);
             }}
             onLostPointerCapture={() => (start.current = null)}
@@ -162,7 +195,7 @@ function MapView({ ctx }) {
                 'translate(' +
                 (pos[0] + 360 * (1 - scale)) +
                 ' ' +
-                (pos[1] + 215 * (1 - scale)) +
+                (pos[1] + (height / 2) * (1 - scale)) +
                 ') scale(' +
                 scale +
                 ')'
@@ -189,6 +222,15 @@ function MapView({ ctx }) {
               {items.map((s, i) => (
                 <g
                   key={s.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={s.id === chosen}
+                  onKeyDown={(e) => {
+                    if (['Enter', ' '].includes(e.key)) {
+                      e.preventDefault();
+                      pick(s.id);
+                    }
+                  }}
                   transform={'translate(' + coords(i).join(' ') + ')'}
                   onPointerDown={(e) => {
                     e.stopPropagation();
@@ -308,7 +350,9 @@ export function Books({ ctx, incident }) {
     [edit, set] = useState();
   const items = data.runbook.filter((b) =>
     incident
-      ? b.service === incident.service
+      ? b.serviceId && incident.serviceId
+        ? b.serviceId === incident.serviceId
+        : b.service === incident.service
       : [b.name, b.service, ...b.steps]
           .join(' ')
           .toLowerCase()
@@ -450,6 +494,17 @@ export function Extras({ ctx }) {
   if (page === 'integrations')
     return (
       <div className="box">
+        <h2>Investigation provider</h2>
+        <p>
+          {demo
+            ? 'Simulated · No external requests'
+            : data.provider
+              ? ctx.space.ai
+                ? 'Enabled · Local fallback on errors'
+                : 'Configured · Opt-in required'
+              : 'Local rules · Provider unavailable or restricted'}{' '}
+          · External memory off
+        </p>
         <h2>Incoming webhook</h2>
         <p>
           {demo

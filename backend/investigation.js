@@ -33,7 +33,15 @@ export async function analyze(incident, history, space, simulation = false) {
         historicalResolution: i.resolution,
         excerpt,
         matched,
-        score: matched.length + (i.service === service ? 4 : 0),
+        score:
+          matched.length +
+          ((
+            incident.serviceId && i.serviceId
+              ? i.serviceId === incident.serviceId
+              : i.service === service
+          )
+            ? 4
+            : 0),
       };
     })
     .filter((r) => r.score >= 2)

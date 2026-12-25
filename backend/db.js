@@ -5,13 +5,22 @@ const url = process.env.DATABASE_URL;
 if (process.env.NODE_ENV === 'production' && !url)
   throw Error('DATABASE_URL required');
 const db = url
-  ? new (await import('pg')).Pool({ connectionString: url, max: 6 })
+  ? new (await import('pg')).Pool({
+      connectionString: url,
+      max: 4,
+      connectionTimeoutMillis: 12000,
+      idleTimeoutMillis: 15000,
+      query_timeout: 20000,
+    })
   : new (await import('@electric-sql/pglite')).PGlite(
       process.env.PGDATA_LOCAL || 'backend/data/pg',
     );
-const schema = readFileSync(new URL('./schema.sql', import.meta.url), 'utf8');
-if (url) await db.query(schema);
-else await db.exec(schema);
+if (url) {
+  db.on('error', (e) => console.error('Idle connection lost', e.code));
+} else {
+  for (const file of ['./schema.sql', './migrations/001-platform.sql'])
+    await db.exec(readFileSync(new URL(file, import.meta.url), 'utf8'));
+}
 const query =
   (conn) =>
   async (sql, ...args) =>

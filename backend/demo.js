@@ -1,10 +1,11 @@
 import { Router } from 'express';
-import { limit, token } from './auth.js';
+import { q, tx, check } from './db.js';
+import { limit, token, hash } from './auth.js';
 import { kinds, transient } from './repository.js';
 import { resources } from './resources.js';
 import { seedIncidents } from './seed.js';
 import { analyze } from './investigation.js';
-const demos = new Map();
+
 async function seed() {
   const state = Object.fromEntries(kinds.map((k) => [k, []]));
   state.members = [{ id: 'demo', name: 'Demo responder', role: 'owner' }];
@@ -72,6 +73,9 @@ async function seed() {
       ],
     },
   ];
+  for (const item of [...state.incident, ...state.runbook])
+    item.serviceId =
+      state.service.find((s) => s.name === item.service)?.id || null;
   const run = await analyze(active[0], state.incident, { memory: true }, true);
   state.run = [run];
   state.event = [
@@ -86,23 +90,42 @@ async function seed() {
     incidentId: 'INC-042',
     created: [t, t - 4800000, t - 5100000, t - 5400000][n],
   }));
-  return transient(state);
+  return state;
 }
 export const demo = Router();
-demo.use(limit(100), async (req, res, next) => {
-  const now = Date.now();
-  for (const [id, value] of demos) if (value.expires < now) demos.delete(id);
-  let key = req.headers.cookie
-    ?.split('; ')
-    .find((c) => c.startsWith('sim='))
-    ?.slice(4);
-  if (!demos.has(key) || req.path === '/reset') {
-    demos.delete(key);
-    key = token();
-    const repo = await seed();
-    if (demos.size >= 64) demos.delete(demos.keys().next().value);
-    demos.set(key, { repo, expires: now + 1800000 });
-    res.cookie('sim', key, {
+demo.use(limit(100, 60000, 'demo'), async (req, res, next) => {
+  const now = Date.now(),
+    prior = req.headers.cookie
+      ?.split('; ')
+      .find((c) => c.startsWith('sim='))
+      ?.slice(4);
+  let key = hash(prior || '');
+  let [row] = await q(
+    'select payload from simulations where digest=$1 and expires>$2',
+    key,
+    now,
+  );
+  if (!row || req.path === '/reset') {
+    const raw = token();
+    row = { payload: await seed() };
+    await tx(async (sql) => {
+      await sql(
+        'delete from simulations where expires<=$1 or digest=$2',
+        now,
+        key,
+      );
+      key = hash(raw);
+      await sql(
+        'insert into simulations values($1,$2,$3)',
+        key,
+        now + 1800000,
+        JSON.stringify(row.payload),
+      );
+      await sql(
+        'delete from simulations where digest in (select digest from simulations order by expires desc offset 64)',
+      );
+    });
+    res.cookie('sim', raw, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
@@ -110,7 +133,32 @@ demo.use(limit(100), async (req, res, next) => {
       maxAge: 1800000,
     });
   }
-  req.repo = demos.get(key).repo;
+  req.repo = {
+    state: async () => row.payload,
+    write: (fn) =>
+      tx(async (sql) => {
+        const [latest] = await sql(
+          'select payload from simulations where digest=$1 and expires>$2 for update',
+          key,
+          Date.now(),
+        );
+        check(latest, 409, 'Simulation expired. Reload to reset.');
+        const repo = transient(latest.payload),
+          value = await repo.write(fn);
+        const payload = JSON.stringify(await repo.state());
+        check(
+          Buffer.byteLength(payload) < 512000,
+          429,
+          'Simulation full. Reset to continue.',
+        );
+        await sql(
+          'update simulations set payload=$2 where digest=$1',
+          key,
+          payload,
+        );
+        return value;
+      }),
+  };
   req.user = { id: 'demo' };
   req.demo = true;
   req.space = { memory: true };

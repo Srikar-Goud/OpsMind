@@ -200,7 +200,7 @@ Do not blindly copy a previous resolution.
 
 Explain how historical memory influenced the investigation.
 
-Return suggestions in analysis-first order: cause, step, action. Cite only supplied evidenceId values and explain each citation. Use empty evidence for independent checks. Give a confidence basis and a verification step. Reflection is background only.
+Return exactly three suggestions, one of each kind, in this order: cause, step, action. The only identifier allowed anywhere in JSON is the exact value of evidence[].evidenceId. In relevance and all narrative fields, refer to "a historical match" without its ID. Every text field must be non-empty. Cite only supplied evidenceId values and explain each citation. Use empty evidence for independent checks. Give a confidence basis and a verification step. Reflection is background only.
 
 Never mention incident IDs or evidence IDs in prose. Use structured evidence only.
 

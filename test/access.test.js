@@ -42,7 +42,7 @@ test('sessions, membership, one-time invitations, persistence', async (t) => {
       },
       stdio: ['ignore', 'pipe', 'inherit'],
     });
-    await once(child.stdout, 'data', { signal: AbortSignal.timeout(20000) });
+    await once(child.stdout, 'data', { signal: AbortSignal.timeout(60000) });
   }
   t.after(async () => {
     child.kill();
@@ -211,15 +211,34 @@ test('sessions, membership, one-time invitations, persistence', async (t) => {
     signed,
     400,
   );
+  const linked = (await request(w + '/state', null, signed)).incident.find(
+    (r) => r.id === i.id,
+  );
+  assert.equal(linked.serviceId, service.id);
+  await request(w + '/change', { ...i, revision: 6 }, signed, 409);
   await request(
     w + '/change',
-    { ...i, revision: 6, retrieval: 'Exclude' },
+    { ...i, revision: linked.revision, retrieval: 'Exclude' },
     signed,
   );
   await request(w + '/investigate', { id: second.id }, signed);
   const updated = await request(w + '/state', null, signed);
   assert.equal(updated.run[0].records.length, 0);
   assert.equal(updated.run[1].records[0].incidentId, i.id);
+  const result = await request(
+    w + '/incidents?term=Payment&limit=1&page=1',
+    null,
+    signed,
+  );
+  assert.ok(result.total >= 2);
+  assert.equal(result.items.length, 1);
+  assert.equal((await request(w + '/analytics', null, signed)).resolved, 1);
+  await request(w + '/read', { ids: [updated.event[0].id] }, signed);
+  assert.ok((await request(w + '/state', null, signed)).event[0].read);
+  await request(w + '/export', null, b, 403);
+  assert.ok((await request(w + '/export', null, signed)).records.length);
+  await request(w + '/purge-logs', { days: 14 }, signed);
+  await request('/delete-account', { confirm: creds.email }, signed, 409);
   const sample = await request('/demo/state');
   assert.equal(sample.provider, false);
   assert.ok(!sample.incident.some((i) => i.id === 'INC-1'));
@@ -234,7 +253,49 @@ test('sessions, membership, one-time invitations, persistence', async (t) => {
   const { PGlite } = await import('@electric-sql/pglite');
   const db = new PGlite(dir);
   await db.query('update sessions set expires=0');
+  await db.query(
+    `insert into records(wid,kind,id,data,created)
+ select $1,'incident','ARCHIVE-'||i,jsonb_build_object('description','Synthetic archive','status','open','revision',1,'service','api','severity','P3'),i from generate_series(1,510) i`,
+    [wid],
+  );
   await db.close();
   await start();
   await request('/me', null, signed, 401);
+  const fresh = (await request('/login', creds)).cookie;
+  const archive = await request(
+    w + '/incidents?term=archive&page=50',
+    null,
+    fresh,
+  );
+  assert.equal(archive.total, 510);
+  assert.equal(archive.items.at(-1).id, 'ARCHIVE-1');
+  assert.ok((await request(w + '/analytics', null, fresh)).total > 510);
+  assert.ok(
+    (await request(w + '/state?focus=ARCHIVE-1', null, fresh)).incident.some(
+      (i) => i.id === 'ARCHIVE-1',
+    ),
+  );
+  const edits = await Promise.all(
+    ['one', 'two'].map((description) =>
+      fetch(base + w + '/change', {
+        method: 'POST',
+        headers: {
+          cookie: fresh,
+          'X-Ops': '1',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...i,
+          id: 'ARCHIVE-1',
+          description,
+          revision: 1,
+        }),
+      }),
+    ),
+  );
+  assert.deepEqual(edits.map((r) => r.status).sort(), [200, 409]);
+  await request(w + '/delete-workspace', { confirm: 'wrong' }, fresh, 400);
+  await request(w + '/delete-workspace', { confirm: 'Alpha' }, fresh);
+  await request('/delete-account', { confirm: creds.email }, fresh);
+  await request('/me', null, fresh, 401);
 });

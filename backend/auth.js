@@ -1,8 +1,10 @@
+import { eraseAccount, eraseSpace, purgeLogs } from './privacy.js';
 import { randomBytes, scrypt, createHash, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { z } from 'zod';
 import { Router } from 'express';
-import { rateLimit } from 'express-rate-limit';
+import { limit, verifyChallenge } from './abuse.js';
+export { limit };
 import { q, tx, uid, check, audit, allowedAI } from './db.js';
 export const token = () => randomBytes(32).toString('hex');
 export const hash = (s) => createHash('sha256').update(s).digest('hex');
@@ -18,14 +20,6 @@ const cookie = secure ? '__Host-ops' : 'ops';
 const ttl = 86400000;
 const options = { httpOnly: true, secure, sameSite: 'lax', path: '/' };
 export const auth = Router();
-export const limit = (max, windowMs = 60000) =>
-  rateLimit({
-    windowMs,
-    limit: max,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { error: 'Too many requests. Try again later.' },
-  });
 async function workspace(sql, user, label) {
   const wid = uid();
   await sql('insert into spaces(id,name) values($1,$2)', wid, label);
@@ -40,49 +34,58 @@ const digest = (req) =>
       .find((v) => v.startsWith(cookie + '='))
       ?.split('=')[1] || '',
   );
-auth.post(['/login', '/register'], limit(12, 900000), async (req, res) => {
-  const register = req.path === '/register';
-  const input = (
-    register ? login.extend({ name, workspace: name }) : login
-  ).parse(req.body);
-  const [user] = await q('select * from users where email=$1', input.email);
-  const [salt, expected] = user?.password.split(':') || [token(), ''];
-  const key = await derive(input.password, salt);
-  const secret = token();
-  const id = user?.id || uid();
-  const deny =
-    'Unable to sign in. Check your details or try signing in with an existing account.';
-  await tx(async (sql) => {
-    if (register) {
-      check(!user, 400, deny);
+auth.post(
+  ['/login', '/register'],
+  limit(12, 900000, 'identity'),
+  async (req, res) => {
+    const register = req.path === '/register';
+    const input = (
+      register ? login.extend({ name, workspace: name }) : login
+    ).parse(req.body);
+    if (register)
+      await verifyChallenge(
+        req.body['cf-turnstile-response'],
+        process.env.EDGE_SECRET ? req.get('X-Ops-Client-IP') : req.ip,
+      );
+    const [user] = await q('select * from users where email=$1', input.email);
+    const [salt, expected] = user?.password.split(':') || [token(), ''];
+    const key = await derive(input.password, salt);
+    const secret = token();
+    const id = user?.id || uid();
+    const deny =
+      'Unable to sign in. Check your details or try signing in with an existing account.';
+    await tx(async (sql) => {
+      if (register) {
+        check(!user, 400, deny);
+        await sql(
+          'insert into users values($1,$2,$3,$4)',
+          id,
+          input.email,
+          input.name,
+          salt + ':' + key.toString('hex'),
+        );
+        await workspace(sql, id, input.workspace);
+      } else
+        check(
+          user && timingSafeEqual(key, Buffer.from(expected, 'hex')),
+          400,
+          deny,
+        );
       await sql(
-        'insert into users values($1,$2,$3,$4)',
+        'delete from sessions where digest=$1 or expires<=$2',
+        digest(req),
+        Date.now(),
+      );
+      await sql(
+        'insert into sessions values($1,$2,$3)',
+        hash(secret),
         id,
-        input.email,
-        input.name,
-        salt + ':' + key.toString('hex'),
+        Date.now() + ttl,
       );
-      await workspace(sql, id, input.workspace);
-    } else
-      check(
-        user && timingSafeEqual(key, Buffer.from(expected, 'hex')),
-        400,
-        deny,
-      );
-    await sql(
-      'delete from sessions where digest=$1 or expires<=$2',
-      digest(req),
-      Date.now(),
-    );
-    await sql(
-      'insert into sessions values($1,$2,$3)',
-      hash(secret),
-      id,
-      Date.now() + ttl,
-    );
-  });
-  res.cookie(cookie, secret, { ...options, maxAge: ttl }).json({ ok: true });
-});
+    });
+    res.cookie(cookie, secret, { ...options, maxAge: ttl }).json({ ok: true });
+  },
+);
 auth.post('/logout', async (req, res) => {
   await q('delete from sessions where digest=$1', digest(req));
   res.clearCookie(cookie, options).json({ ok: true });
@@ -121,14 +124,14 @@ auth.post('/account', async (req, res) => {
     );
   res.json({ ok: true });
 });
-auth.post('/spaces', limit(10), async (req, res) =>
+auth.post('/spaces', limit(10, 60000, 'spaces'), async (req, res) =>
   res.json({
     id: await tx((sql) =>
       workspace(sql, req.user.id, name.parse(req.body.name)),
     ),
   }),
 );
-auth.post('/join', limit(12), async (req, res) => {
+auth.post('/join', limit(12, 60000, 'join'), async (req, res) => {
   const id = await tx(async (sql) => {
     const [invite] = await sql(
       'delete from invites where digest=$1 and expires>$2 returning *',
@@ -156,12 +159,12 @@ export async function membership(req, res, next) {
   check(m, 403, 'Workspace access denied.');
   req.space = m;
   req.admin = ['admin', 'owner'].includes(m.role);
-  if (req.method !== 'GET')
+  if (req.method !== 'GET' && req.path !== '/read')
     check(m.role !== 'viewer', 403, 'Read-only workspace access.');
   next();
 }
 export const settings = Router();
-settings.post('/invite', limit(20), async (req, res) => {
+settings.post('/invite', limit(20, 60000, 'invite'), async (req, res) => {
   const role = z.enum(['admin', 'responder', 'viewer']).parse(req.body.role);
   check(req.admin && (role !== 'admin' || req.space.role === 'owner'), 403);
   const secret = token();
@@ -225,3 +228,10 @@ settings.post('/member', async (req, res) => {
   });
   res.json({ ok: true });
 });
+
+auth.post('/delete-account', async (req, res) => {
+  await eraseAccount(req);
+  res.clearCookie(cookie, options).json({ ok: true });
+});
+settings.post('/delete-workspace', eraseSpace);
+settings.post('/purge-logs', purgeLogs);

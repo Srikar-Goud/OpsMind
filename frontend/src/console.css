@@ -299,3 +299,54 @@ dialog {
     padding-inline: 5px;
   }
 }
+.replay input[type='range'] {
+  width: 100%;
+  min-height: 44px;
+  accent-color: #9688ff;
+  touch-action: pan-y;
+}
+.replay .row {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.replay .row > * {
+  min-width: 44px;
+  min-height: 44px;
+}
+.replay .enter {
+  min-height: 6rem;
+}
+.map g[role='button']:focus-visible rect,
+.map g[role='button']:hover rect {
+  stroke: var(--ink);
+  stroke-width: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce) .console details[open] > :not(summary) {
+    animation: enter 0.23s ease-out;
+  }
+  html:not(.reduce) .trend i {
+    transform-origin: bottom;
+    animation: grow-bar 0.48s ease-out;
+  }
+  html:not(.reduce) .skeleton[role='status']::before {
+    content: '';
+    display: block;
+    width: min(72vw, 320px);
+    height: 6px;
+    margin: 12px auto;
+    background: var(--line);
+    border-radius: 8px;
+    animation: pulse 1s ease-in-out alternate infinite;
+  }
+}
+@keyframes grow-bar {
+  from {
+    transform: scaleY(0.03);
+  }
+}
+@keyframes pulse {
+  to {
+    opacity: 0.35;
+  }
+}

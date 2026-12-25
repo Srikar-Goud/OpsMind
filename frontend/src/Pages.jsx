@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Field, Modal } from './common';
+import { Field, Modal, api } from './common';
 import { Extras, Replay, Books } from './Operations';
 import Dashboard from './Dashboard';
-import {transitions as next} from '../../shared/domain.js';
+import { transitions as next } from '../../shared/domain.js';
 const labels = {
   acknowledged: 'Acknowledge',
   investigating: 'Start investigation',
@@ -142,26 +142,64 @@ function Browse({ ctx }) {
     [sort, order] = useState('Newest'),
     [page, jump] = useState(0);
   const memory = ctx.page === 'memory';
-  const rows = ctx.data.incident.filter(
-    (i) =>
-      (memory ? i.status === 'resolved' : !status || i.status === status) &&
-      (!sev || sev === i.severity) &&
-      [
-        i.service,
-        i.description,
-        i.tags,
-        i.id,
-        i.rootCause,
-        i.resolution,
-        i.lesson,
-      ]
-        .join(' ')
-        .toLowerCase()
-        .includes(term.toLowerCase()),
-  );
-  if (sort === 'Severity')
+  const [owner, assign] = useState(''),
+    [service, choose] = useState(''),
+    [result, show] = useState(null),
+    [retry, again] = useState(0);
+  const params = new URLSearchParams({
+    page,
+    sort,
+    term,
+    owner,
+    service,
+    status: memory ? 'resolved' : status,
+    severity: sev,
+  }).toString();
+  useEffect(() => {
+    if (ctx.demo) return;
+    let current = true;
+    show(null);
+    const t = setTimeout(
+      () =>
+        api(ctx.base + '/incidents?' + params)
+          .then((v) => {
+            if (current) show(v);
+          })
+          .catch((e) => {
+            if (current) show({ error: e.message });
+          }),
+      180,
+    );
+    return () => {
+      current = false;
+      clearTimeout(t);
+    };
+  }, [ctx.base, ctx.demo, ctx.data, params, retry]);
+  const rows = !ctx.demo
+    ? result?.items || []
+    : ctx.data.incident.filter(
+        (i) =>
+          (memory ? i.status === 'resolved' : !status || i.status === status) &&
+          (!owner || i.owner === owner) &&
+          (!service || i.service === service) &&
+          (!sev || sev === i.severity) &&
+          [
+            i.service,
+            i.description,
+            i.tags,
+            i.id,
+            i.rootCause,
+            i.resolution,
+            i.lesson,
+          ]
+            .join(' ')
+            .toLowerCase()
+            .includes(term.toLowerCase()),
+      );
+  const total = ctx.demo ? rows.length : result?.total || 0;
+  if (ctx.demo && sort === 'Severity')
     rows.sort((a, b) => a.severity.localeCompare(b.severity));
-  if (sort === 'Oldest') rows.reverse();
+  if (ctx.demo && sort === 'Oldest') rows.reverse();
   const update = (fn) => (e) => {
     jump(0);
     fn(e.target.value);
@@ -196,6 +234,7 @@ function Browse({ ctx }) {
         <div className="filters">
           <input
             aria-label="Find incident"
+            maxLength={160}
             placeholder="Search incidents"
             onChange={update(set)}
           />
@@ -213,20 +252,46 @@ function Browse({ ctx }) {
               <option key={t}>{t}</option>
             ))}
           </select>
+          <select aria-label="Filter service" onChange={update(choose)}>
+            <option value="">All services</option>
+            {ctx.data.service.map((s) => (
+              <option key={s.id}>{s.name}</option>
+            ))}
+          </select>
+          <select aria-label="Filter responder" onChange={update(assign)}>
+            <option value="">All responders</option>
+            {ctx.data.members.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
+              </option>
+            ))}
+          </select>
           <select aria-label="Sort" onChange={update(order)}>
             <option>Newest</option>
             <option>Oldest</option>
             <option>Severity</option>
           </select>
         </div>
-        <List ctx={ctx} items={rows.slice(page * 10, page * 10 + 10)} />
+        {result?.error ? (
+          <p role="alert">
+            {result.error}{' '}
+            <button onClick={() => again(retry + 1)}>Retry</button>
+          </p>
+        ) : !ctx.demo && !result ? (
+          <p role="status">Searching…</p>
+        ) : (
+          <List
+            ctx={ctx}
+            items={ctx.demo ? rows.slice(page * 10, page * 10 + 10) : rows}
+          />
+        )}
         <div className="row">
           <button disabled={!page} onClick={() => jump(page - 1)}>
             Previous
           </button>
-          {rows.length} results
+          {total} results · Page {page + 1}
           <button
-            disabled={rows.length <= (page + 1) * 10}
+            disabled={total <= (page + 1) * 10}
             onClick={() => jump(page + 1)}
           >
             Next
@@ -501,8 +566,8 @@ export default function Pages(ctx) {
     <>
       {data.limited && (
         <p>
-          Showing the latest 500 records per category. Metrics reflect this
-          window.
+          Incident search and metrics cover all dates. Other views use the
+          latest 500 records per category.
         </p>
       )}
       {panel === 'New incident' && <IncidentForm ctx={ctx} />}

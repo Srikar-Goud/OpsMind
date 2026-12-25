@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { api } from './common';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { List } from './Pages';
 function avg(items, key) {
@@ -8,8 +9,8 @@ function avg(items, key) {
         ' min'
     : '—';
 }
-function Bars({ title, items, by }) {
-  const counts = Object.entries(Object.groupBy(items, by)).sort(
+function Bars({ title, items, by, groups, total }) {
+  const counts = (groups ?? Object.entries(Object.groupBy(items, by))).sort(
     (a, b) => b[1].length - a[1].length,
   );
   return (
@@ -22,7 +23,7 @@ function Bars({ title, items, by }) {
               {k}
               <b>{v.length}</b>
             </div>
-            <progress max={items.length} value={v.length} />
+            <progress max={total ?? items.length} value={v.length} />
           </div>
         ))
       ) : (
@@ -70,15 +71,68 @@ function exportCSV(items) {
 export default function Dashboard({ ctx }) {
   const [days, set] = useState(0),
     { data, link } = ctx;
+  const [stats, setStats] = useState(null),
+    [retry, again] = useState(0),
+    [saving, save] = useState(false);
+  useEffect(() => {
+    if (ctx.demo) return;
+    let active = true;
+    setStats(null);
+    api(ctx.base + '/analytics?days=' + days)
+      .then((v) => {
+        if (active) setStats(v);
+      })
+      .catch((e) => {
+        if (active) setStats({ error: e.message });
+      });
+    return () => {
+      active = false;
+    };
+  }, [days, ctx.base, ctx.demo, data, retry]);
+  async function download() {
+    if (ctx.demo) return exportCSV(items);
+    save(true);
+    try {
+      const all = [];
+      for (let page = 0; ; page++) {
+        const v = await api(
+          ctx.base + '/incidents?days=' + days + '&limit=100&page=' + page,
+        );
+        all.push(...v.items);
+        if (!v.items.length || all.length >= v.total) break;
+      }
+      exportCSV(all);
+    } catch (e) {
+      ctx.say(e.message);
+    } finally {
+      save(false);
+    }
+  }
+  if (!ctx.demo && !stats) return <p role="status">Loading metrics…</p>;
+  if (stats?.error)
+    return (
+      <p role="alert">
+        {stats.error} <button onClick={() => again(retry + 1)}>Retry</button>
+      </p>
+    );
+  const groups = (k) =>
+    stats
+      ? (stats.categories || [])
+          .filter((g) => g.k === k)
+          .map((g) => [g.label, { length: Number(g.n) }])
+      : null;
   const items = data.incident.filter(
     (i) => !days || i.created >= Date.now() - days * 86400000,
   );
   const active = items.filter((i) => i.status !== 'resolved'),
     done = items.filter((i) => i.status === 'resolved');
-  const trend = Object.entries(
-    Object.groupBy(items, (i) =>
-      new Date(i.created).toISOString().slice(0, 10),
-    ),
+  const trend = (
+    groups('trend') ??
+    Object.entries(
+      Object.groupBy(items, (i) =>
+        new Date(i.created).toISOString().slice(0, 10),
+      ),
+    )
   )
     .sort()
     .slice(-14);
@@ -90,15 +144,34 @@ export default function Dashboard({ ctx }) {
           <option value="7">Last 7 days</option>
           <option value="30">Last 30 days</option>
         </select>
-        <button onClick={() => exportCSV(items)}>Export CSV</button>
+        <button disabled={saving} onClick={download}>
+          Export CSV
+        </button>
       </div>
       <div className="stats">
         {[
-          ['Active', active.length],
-          ['Critical · P1', active.filter((i) => i.severity === 'P1').length],
-          ['Resolved', done.length],
-          ['MTTA', avg(items, 'acknowledgedAt')],
-          ['MTTR', avg(done, 'resolvedAt')],
+          ['Active', stats?.active ?? active.length],
+          [
+            'Critical · P1',
+            stats?.critical ?? active.filter((i) => i.severity === 'P1').length,
+          ],
+          ['Resolved', stats?.resolved ?? done.length],
+          [
+            'MTTA',
+            stats
+              ? stats.mtta == null
+                ? '—'
+                : stats.mtta + ' min'
+              : avg(items, 'acknowledgedAt'),
+          ],
+          [
+            'MTTR',
+            stats
+              ? stats.mttr == null
+                ? '—'
+                : stats.mttr + ' min'
+              : avg(done, 'resolvedAt'),
+          ],
         ].map(([label, v]) => (
           <div className="box" key={label}>
             <p>{label}</p>
@@ -130,7 +203,13 @@ export default function Dashboard({ ctx }) {
             <p>Create an incident to start your timeline.</p>
           )}
         </section>
-        <Bars title="Severity" items={items} by={(i) => i.severity} />
+        <Bars
+          title="Severity"
+          groups={groups('severity')}
+          total={stats?.total}
+          items={items}
+          by={(i) => i.severity}
+        />
       </div>
       <div className="box">
         <h2>Recent incidents</h2>
@@ -138,10 +217,24 @@ export default function Dashboard({ ctx }) {
         <Link to={link('incidents')}>View all incidents →</Link>
       </div>
       <div className="three">
-        <Bars title="Service frequency" items={items} by={(i) => i.service} />
-        <Bars title="Root causes" items={done} by={(i) => i.rootCause} />
+        <Bars
+          title="Service frequency"
+          groups={groups('services')}
+          total={stats?.total}
+          items={items}
+          by={(i) => i.service}
+        />
+        <Bars
+          title="Root causes"
+          groups={groups('causes')}
+          total={stats?.resolved}
+          items={done}
+          by={(i) => i.rootCause}
+        />
         <Bars
           title="Resolution dates · UTC"
+          groups={groups('resolutions')}
+          total={stats?.resolved}
           items={done}
           by={(i) => new Date(i.resolvedAt).toISOString().slice(0, 10)}
         />

@@ -41,12 +41,19 @@ export default function Console({ demo }) {
     [notice, say] = useState(''),
     [busy, wait] = useState(false),
     [collapsed, collapse] = useState(false),
+    [hits, results] = useState(null),
     [query, search] = useState(''),
     [theme, color] = useState(localStorage.theme || 'dark');
   const root = demo ? '/demo' : '/app',
     [page = '', id] = useLocation().pathname.split('/').slice(2);
   const space = user?.spaces.find((s) => s.id === wid) || user?.spaces[0];
   const base = demo ? '/demo' : '/w/' + space?.id;
+  const statePath =
+    base +
+    '/state' +
+    (!demo && page === 'incidents' && id
+      ? '?focus=' + encodeURIComponent(id)
+      : '');
   const close = () => {
     setPanel('');
     search('');
@@ -76,7 +83,7 @@ export default function Console({ demo }) {
     if (!space) return;
     let active = true;
     setData(null);
-    api(base + '/state')
+    api(statePath)
       .then((v) => {
         if (active) setData(v);
       })
@@ -84,7 +91,7 @@ export default function Console({ demo }) {
     return () => {
       active = false;
     };
-  }, [space, base]);
+  }, [space, statePath]);
   useEffect(() => {
     close();
     say('');
@@ -100,6 +107,28 @@ export default function Console({ demo }) {
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, []);
+  useEffect(() => {
+    results(null);
+    if (demo || !space || !query.trim() || panel !== 'Search') return;
+    let active = true;
+    const handle = setTimeout(
+      () =>
+        api(
+          base + '/incidents?limit=8&term=' + encodeURIComponent(query.trim()),
+        )
+          .then((v) => {
+            if (active) results(v.items);
+          })
+          .catch((e) => {
+            if (active) say(e.message);
+          }),
+      180,
+    );
+    return () => {
+      active = false;
+      clearTimeout(handle);
+    };
+  }, [demo, space, query, panel, base]);
   const switchTo = (value) => {
     sessionStorage.workspace = value;
     select(value);
@@ -115,7 +144,12 @@ export default function Console({ demo }) {
         path.startsWith('!') ? path.slice(1) : base + path,
         body,
       );
-      if (path === '!/logout') {
+      if (path === '/delete-workspace') {
+        sessionStorage.removeItem('workspace');
+        location.assign('/app');
+        return;
+      }
+      if (path === '!/logout' || path === '!/delete-account') {
         sessionStorage.clear();
         go('/');
         return;
@@ -123,7 +157,7 @@ export default function Console({ demo }) {
       close();
       if (path.startsWith('!') || path === '/settings') {
         await load();
-      } else setData(await api(base + '/state'));
+      } else setData(await api(statePath));
       after?.(result);
       if (!result.token) say('Saved');
     } catch (e) {
@@ -141,8 +175,41 @@ export default function Console({ demo }) {
       </button>
     </div>
   );
+  const deleteAccount = () => {
+    const confirm = prompt(
+      'Delete your account permanently? Delete owned workspaces first. Type your email to continue.',
+    );
+    if (confirm) act('!/delete-account', { confirm });
+  };
+  if (user && !space)
+    return (
+      <main className="skeleton">
+        <h1>No workspaces</h1>
+        <button
+          onClick={() => {
+            const name = prompt('New workspace name');
+            if (name) act('!/spaces', { name });
+          }}
+        >
+          Create workspace
+        </button>
+        <button onClick={deleteAccount}>Delete account</button>
+        <button onClick={() => act('!/logout', {})}>Sign out</button>
+        {toast}
+      </main>
+    );
   if (!data || !space)
-    return <div className="skeleton">{notice || 'Loading workspace…'}</div>;
+    return (
+      <div className="skeleton" role="status">
+        {notice ? (
+          <>
+            {notice} <button onClick={() => location.reload()}>Retry</button>
+          </>
+        ) : (
+          'Loading workspace…'
+        )}
+      </div>
+    );
   const link = (p = '', i) => root + (p ? '/' + p : '') + (i ? '/' + i : '');
   const links = nav.map(([p, t, Icon]) => (
     <Link
@@ -159,7 +226,9 @@ export default function Console({ demo }) {
   ));
   const viewer = space.role === 'viewer',
     admin = ['admin', 'owner'].includes(space.role);
+  const unread = demo ? [] : data.event.slice(0, 20).filter((e) => !e.read);
   const ctx = {
+    base,
     user,
     space,
     demo,
@@ -224,6 +293,7 @@ export default function Console({ demo }) {
             onClick={() => setPanel('Notifications')}
           >
             <Bell />
+            {unread.length > 0 && <small>{unread.length}</small>}
           </button>
           <button aria-label="Profile" onClick={() => setPanel('Profile')}>
             <UserRound />
@@ -266,6 +336,11 @@ export default function Console({ demo }) {
             <div className="stack">
               <input
                 aria-label="Search workspace"
+                maxLength={160}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter')
+                    e.currentTarget.parentElement.querySelector('a')?.click();
+                }}
                 autoFocus
                 value={query}
                 onChange={(e) => search(e.target.value)}
@@ -273,15 +348,19 @@ export default function Console({ demo }) {
               />
               {[
                 ...nav.map(([p, t]) => [t, link(p)]),
-                ...data.incident.map((i) => [
+                ...(hits ?? data.incident).map((i) => [
                   i.id + ' ' + i.description,
                   link('incidents', i.id),
+                  !!hits,
                 ]),
                 ...['service', 'runbook'].flatMap((k) =>
                   data[k].map((i) => [i.name, link(k + 's', i.id)]),
                 ),
               ]
-                .filter(([t]) => t.toLowerCase().includes(query.toLowerCase()))
+                .filter(
+                  ([t, , match]) =>
+                    match || t.toLowerCase().includes(query.toLowerCase()),
+                )
                 .slice(0, 20)
                 .map(([t, l]) => (
                   <Link key={l} to={l} onClick={close}>
@@ -292,6 +371,13 @@ export default function Console({ demo }) {
           )}
           {panel === 'Notifications' && (
             <div className="stack">
+              {unread.length > 0 && (
+                <button
+                  onClick={() => act('/read', { ids: unread.map((e) => e.id) })}
+                >
+                  Mark visible notifications read
+                </button>
+              )}
               {data.event.length
                 ? data.event.slice(0, 20).map((e) => (
                     <Link
@@ -303,6 +389,7 @@ export default function Console({ demo }) {
                           : link('activity')
                       }
                     >
+                      {!demo && !e.read && <strong>New · </strong>}
                       {e.action} {e.incidentId} ·{' '}
                       {new Date(e.created).toLocaleString()}
                     </Link>
@@ -368,6 +455,44 @@ export default function Console({ demo }) {
                     </label>
                     <button>Update account</button>
                   </form>
+                  <details>
+                    <summary>Data and privacy</summary>
+                    <div className="stack">
+                      {space.role === 'owner' && (
+                        <>
+                          <a href={'/api' + base + '/export'} download>
+                            Download workspace JSON
+                          </a>
+                          <button
+                            onClick={() => {
+                              if (
+                                confirm(
+                                  'Clear raw logs from incidents resolved over 30 days ago? Investigation history stays intact.',
+                                )
+                              )
+                                act('/purge-logs', { days: 30 });
+                            }}
+                          >
+                            Clear old logs
+                          </button>
+                          <button
+                            onClick={() => {
+                              const confirm = prompt(
+                                'Permanently delete this workspace and all history for everyone? Type ' +
+                                  space.name +
+                                  ' to confirm.',
+                              );
+                              if (confirm)
+                                act('/delete-workspace', { confirm });
+                            }}
+                          >
+                            Delete workspace
+                          </button>
+                        </>
+                      )}
+                      <button onClick={deleteAccount}>Delete account</button>
+                    </div>
+                  </details>
                   <button onClick={() => act('!/logout', {})}>Sign out</button>
                 </>
               )}

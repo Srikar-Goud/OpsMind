@@ -7,7 +7,7 @@ const [file, wid, operator, flag] = process.argv.slice(2);
 check(
   file && wid && operator,
   400,
-  'Usage: node server/import.js FILE WORKSPACE_ID OWNER_ID [--apply-reviewed]',
+  'Usage: node backend/import.js FILE WORKSPACE_ID OWNER_ID [--apply-reviewed]',
 );
 const [owner] = await q(
   "select 1 from members where wid=$1 and uid=$2 and role='owner'",

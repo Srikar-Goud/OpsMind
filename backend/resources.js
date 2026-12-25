@@ -1,3 +1,4 @@
+import { reserveAI } from './abuse.js';
 import { Router } from 'express';
 import { z } from 'zod';
 import { q, uid, check, tx, audit, allowedAI } from './db.js';
@@ -22,14 +23,29 @@ export const fields = z.object({
   deployment: opt,
 });
 const create = fields.extend({ id });
-import {transitions,severities} from '../shared/domain.js';
+import { transitions, severities } from '../shared/domain.js';
 export const resources = Router();
 resources.use((req, res, next) => {
   req.repo ??= repository(req.space.id);
   next();
 });
 resources.get('/state', async (req, res) => {
-  const state = await req.repo.state();
+  const state = await req.repo.state(
+    req.query.focus ? id.parse(req.query.focus) : undefined,
+  );
+  if (!req.demo) {
+    const seen = new Set(
+      (
+        await q(
+          'select event from notification_reads where wid=$1 and uid=$2 and event=any($3::text[])',
+          req.space.id,
+          req.user.id,
+          state.event.map((e) => e.id),
+        )
+      ).map((r) => r.event),
+    );
+    state.event = state.event.map((e) => ({ ...e, read: seen.has(e.id) }));
+  }
   if (!req.admin) state.delivery = [];
   res.json({
     ...state,
@@ -47,7 +63,12 @@ async function insert(repo, actor, input, key) {
     if (key) await store.add('delivery', { incidentId: item.id }, key);
     await store.add(
       'incident',
-      { ...item, status: 'open', revision: 1 },
+      {
+        ...item,
+        serviceId: await store.serviceId(item.service),
+        status: 'open',
+        revision: 1,
+      },
       item.id,
     );
     await store.add('event', {
@@ -117,7 +138,10 @@ resources.post('/change', async (req, res) => {
           { resolvedAt: Date.now() },
         );
       if (row.status === 'open') row.resolvedAt = null;
-    } else Object.assign(row, fields.parse(input));
+    } else {
+      Object.assign(row, fields.parse(input));
+      row.serviceId = await store.serviceId(row.service);
+    }
     await store.update('incident', key, row);
     await store.add('event', {
       actor: req.user.id,
@@ -130,28 +154,34 @@ resources.post('/change', async (req, res) => {
   });
   res.json({ ok: true });
 });
-resources.post('/investigate', limit(8), async (req, res) => {
-  const key = id.parse(req.body.id),
-    state = await req.repo.state(),
-    incident = state.incident.find((i) => i.id === key);
-  check(incident, 404);
-  const run = await analyze(incident, state.incident, req.space, req.demo);
-  await req.repo.write(async (store) => {
-    check(
-      (await store.get('incident', key))?.revision === incident.revision,
-      409,
-    );
-    await store.add('run', run, run.id);
-    await store.add('event', {
-      actor: req.user.id,
-      incidentId: key,
-      action: 'Investigated · ' + run.records.length + ' sources retrieved',
-      runId: run.id,
-      status: incident.status,
+resources.post(
+  '/investigate',
+  limit(8, 60000, 'investigate'),
+  async (req, res) => {
+    const key = id.parse(req.body.id),
+      state = await req.repo.state(key),
+      incident = state.incident.find((i) => i.id === key);
+    check(incident, 404);
+    if (!req.demo && req.space.ai && allowedAI(req.space.id))
+      await reserveAI(req.user.id, req.space.id);
+    const run = await analyze(incident, state.incident, req.space, req.demo);
+    await req.repo.write(async (store) => {
+      check(
+        (await store.get('incident', key))?.revision === incident.revision,
+        409,
+      );
+      await store.add('run', run, run.id);
+      await store.add('event', {
+        actor: req.user.id,
+        incidentId: key,
+        action: 'Investigated · ' + run.records.length + ' sources retrieved',
+        runId: run.id,
+        status: incident.status,
+      });
     });
-  });
-  res.json({ id: run.id });
-});
+    res.json({ id: run.id });
+  },
+);
 resources.post('/decision', async (req, res) => {
   const data = z
     .object({
@@ -229,6 +259,8 @@ for (const kind of ['service', 'runbook'])
             'Unknown dependency.',
           );
       const id = key || uid();
+      if (kind === 'service') await store.rename(id, data.name);
+      else value.serviceId = await store.serviceId(data.service);
       if (key) {
         const old = await store.get(kind, key);
         check(old, 404);
@@ -277,7 +309,7 @@ resources.post('/complete', async (req, res) => {
   });
   res.json({ ok: true });
 });
-resources.post('/rotate', limit(5), async (req, res) => {
+resources.post('/rotate', limit(5, 60000, 'rotate'), async (req, res) => {
   check(req.admin && !req.demo, 403);
   const secret = token();
   await tx(async (sql) => {

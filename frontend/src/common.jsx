@@ -7,7 +7,9 @@ export async function api(path, body) {
     headers: { 'Content-Type': 'application/json', 'X-Ops': '1' },
     body: body ? JSON.stringify(body) : undefined,
   });
-  const v = await r.json();
+  const v = await r.json().catch(() => {
+    throw Error('Service unavailable. Try again shortly.');
+  });
   if (!r.ok) throw Object.assign(Error(v.error), { status: r.status });
   return v;
 }

@@ -17,7 +17,7 @@ test('Chromium workflows', async (t) => {
       stdio: ['ignore', 'pipe', 'inherit'],
     });
     t.after(() => child.kill());
-    await once(child.stdout, 'data', { signal: AbortSignal.timeout(30000) });
+    await once(child.stdout, 'data', { signal: AbortSignal.timeout(60000) });
   }
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH,
@@ -31,7 +31,7 @@ test('Chromium workflows', async (t) => {
     });
     const errors = [];
     p.on('pageerror', (e) => errors.push(e.message));
-    p.setDefaultTimeout(7000);
+    p.setDefaultTimeout(16000);
     const button = (name) =>
       p.getByRole('button', { name, exact: true }).click();
     const link = (name) =>

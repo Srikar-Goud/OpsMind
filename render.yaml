@@ -1,22 +1,29 @@
+# Separate free Node origin. Link only to the approved, migrated Neon database.
 services:
   - type: web
-    name: opsmind-v2-staging
+    name: opsmind-v21-origin
     runtime: node
-    region: oregon
+    region: singapore
     plan: free
-    branch: feature/opsmind-v2-production
+    branch: feature/opsmind-v2-cloudflare
     autoDeployTrigger: off
-    buildCommand: npm ci --include=dev && npm run build
+    buildCommand: npm ci --include=dev && npm run build:backend
     startCommand: npm start
-    healthCheckPath: /readyz
+    healthCheckPath: /healthz
     envVars:
       - key: NODE_VERSION
         value: "24"
       - key: NODE_ENV
         value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_ORIGIN
+        sync: false
+      - key: EDGE_SECRET
+        sync: false
+      - key: TURNSTILE_SITE_KEY
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false
       - key: AI_PROVIDER
         value: groq
-      - key: DATABASE_URL
-        fromDatabase:
-          name: opsmind-v2-staging
-          property: connectionString
