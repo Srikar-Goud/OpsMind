@@ -822,3 +822,7 @@ pre {
 .guide button {
   overflow-wrap: anywhere;
 }
+.guide .ask button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
