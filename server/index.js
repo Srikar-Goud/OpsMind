@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import {clerkMiddleware, getAuth} from '@clerk/express';
 
 import {
   listIncidents,
@@ -20,7 +21,26 @@ import { investigate } from './ai.js';
 
 const app = express();
 
-app.use(cors());
+const origin = process.env.APP_ORIGIN || 'http://localhost:5173';
+const publishableKey = process.env.VITE_CLERK_PUBLISHABLE_KEY;
+const secretKey = process.env.CLERK_SECRET_KEY;
+const users = new Set((process.env.CLERK_USER_IDS || '').split(',').map(v => v.trim()).filter(Boolean));
+app.disable('x-powered-by');
+app.use('/api', (req,res,next)=>{
+  res.set('Cache-Control','no-store');
+  if(req.headers.origin && req.headers.origin!==origin) return res.sendStatus(403);
+  next();
+}, cors({origin,allowedHeaders:['Content-Type','Authorization'], methods:['GET','POST']}));
+if (publishableKey && secretKey) {
+  app.use('/api',clerkMiddleware({publishableKey,secretKey,authorizedParties:[origin]}),(req,res,next)=>{
+    const {userId}=getAuth(req);
+    if(!userId || !req.get('Authorization')?.startsWith('Bearer ')) return res.status(401).json({error:'Sign in required.'});
+    if(!users.has(userId))return res.status(403).json({error:'This account has no workspace access. Ask the owner to add your Clerk user ID.'});
+    next();
+  });
+} else {
+  app.use('/api',(_,res)=>res.status(503).json({error:'Sign-in not configured.'}));
+}
 
 app.use(
   express.json({
@@ -68,7 +88,7 @@ app.post(
   async (req, res) => {
     const missing = required.filter(
       key =>
-        !String(req.body[key] || '').trim()
+        typeof req.body?.[key] !== 'string' || !req.body[key].trim()
     );
 
     if (missing.length) {
@@ -84,6 +104,7 @@ app.post(
     const id =
       req.body.id.trim().toUpperCase();
 
+    if (!/^[A-Z0-9][A-Z0-9_-]{0,63}$/.test(id) || !['P1','P2','P3','P4'].includes(req.body.severity) || ['logs','deployment'].some(k=>req.body[k]!=null && typeof req.body[k]!=='string'))return res.status(400).json({error:'Invalid incident fields.'});
     if (find(incidents, id)) {
       return res.status(409).json({
         error:
@@ -244,7 +265,7 @@ app.post(
 
     const missing = fields.filter(
       key =>
-        !String(req.body[key] || '').trim()
+        typeof req.body?.[key] !== 'string' || !req.body[key].trim()
     );
 
     if (missing.length) {
@@ -316,7 +337,7 @@ app.post(
       });
     } catch (error) {
       res.status(400).json({
-        error: error.message
+        error: hindsightConfigured() ? "Sync failed. Check Hindsight connectivity." : "Configure Hindsight first."
       });
     }
   }
@@ -329,7 +350,7 @@ app.use(
     res,
     _next
   ) => {
-    console.error(error);
+    console.error("Request failed", error.name);
 
     res.status(500).json({
       error:
