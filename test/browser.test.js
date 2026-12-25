@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 const base = process.env.QA_TARGET || 'http://127.0.0.1:18913';
 test('Chromium workflows', async (t) => {
   if (!process.env.QA_TARGET) {
-    const child = spawn(process.execPath, ['server/index.js'], {
+    const child = spawn(process.execPath, ['backend/index.js'], {
       env: {
         PORT: '18913',
         PGDATA_LOCAL: 'memory://',

@@ -7,7 +7,7 @@ if (process.env.NODE_ENV === 'production' && !url)
 const db = url
   ? new (await import('pg')).Pool({ connectionString: url, max: 6 })
   : new (await import('@electric-sql/pglite')).PGlite(
-      process.env.PGDATA_LOCAL || 'server/data/pg',
+      process.env.PGDATA_LOCAL || 'backend/data/pg',
     );
 const schema = readFileSync(new URL('./schema.sql', import.meta.url), 'utf8');
 if (url) await db.query(schema);

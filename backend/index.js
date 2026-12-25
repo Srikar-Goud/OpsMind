@@ -46,7 +46,7 @@ app.use('/api/demo', demo);
 app.post('/api/hook', limit(30), hook);
 app.use('/api/w/:wid', identify, membership, settings, resources);
 app.use('/api', auth, (_, res) => res.status(404).json({ error: 'Not found' }));
-const root = fileURLToPath(new URL('../dist/', import.meta.url));
+const root = fileURLToPath(new URL('../frontend/dist/', import.meta.url));
 app.use(express.static(root));
 app.get('/{*path}', (_, res) => res.sendFile('index.html', { root }));
 app.use((e, req, res, next) => {

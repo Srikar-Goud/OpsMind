@@ -20,7 +20,7 @@ npm run build
 npm start
 ```
 
-Open http://127.0.0.1:8787. A single local process owns the embedded PostgreSQL directory under server/data/pg. Never commit that directory. Production requires a managed PostgreSQL connection. See [.env.example](.env.example) for variable names.
+Open http://127.0.0.1:8787. A single local process owns the embedded PostgreSQL directory under backend/data/pg. Never commit that directory. Production requires a managed PostgreSQL connection. See [.env.example](.env.example) for variable names.
 
 ## Explore
 

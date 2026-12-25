@@ -3,14 +3,7 @@ import { Link } from 'react-router-dom';
 import { Field, Modal } from './common';
 import { Extras, Replay, Books } from './Operations';
 import Dashboard from './Dashboard';
-const next = {
-  open: ['acknowledged'],
-  acknowledged: ['investigating'],
-  investigating: ['mitigated'],
-  mitigated: ['monitoring', 'investigating'],
-  monitoring: ['resolved', 'investigating'],
-  resolved: ['open'],
-};
+import {transitions as next} from '../../shared/domain.js';
 const labels = {
   acknowledged: 'Acknowledge',
   investigating: 'Start investigation',

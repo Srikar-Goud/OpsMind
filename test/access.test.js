@@ -34,7 +34,7 @@ test('sessions, membership, one-time invitations, persistence', async (t) => {
   const dir = await mkdtemp(path.resolve('test-results-'));
   let child;
   async function start() {
-    child = spawn(process.execPath, ['server/index.js'], {
+    child = spawn(process.execPath, ['backend/index.js'], {
       env: {
         PORT: '18912',
         PGDATA_LOCAL: dir,

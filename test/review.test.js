@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validate, investigate } from '../server/ai.js';
+import { validate, investigate } from '../backend/ai.js';
 const canonical = {
   evidenceId: 'ev-1',
   incidentId: 'INC-01',

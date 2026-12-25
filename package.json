@@ -5,39 +5,28 @@
   "type": "module",
   "scripts": {
     "dev": "concurrently \"npm:dev:server\" \"npm:dev:web\"",
-    "dev:web": "vite",
-    "dev:server": "node --watch server/index.js",
-    "start": "node server/index.js",
-    "build": "vite build",
+    "dev:web": "npm run dev -w frontend",
+    "dev:server": "node --watch backend/index.js",
+    "start": "node backend/index.js",
+    "build": "npm run build:backend && npm run build:frontend",
     "test": "node --test",
-    "lint": "eslint server src test vite.config.js"
-  },
-  "dependencies": {
-    "@electric-sql/pglite": "^0.6.4",
-    "@fontsource-variable/manrope": "^5.3.2",
-    "@fontsource/dm-mono": "^5.3.1",
-    "@vectorize-io/hindsight-client": "^0.1.0",
-    "dotenv": "^16.6.1",
-    "express": "^5.1.0",
-    "express-rate-limit": "^8.7.6",
-    "gsap": "^3.15.1",
-    "helmet": "^9.0.0",
-    "lucide-react": "^0.468.0",
-    "pg": "^8.23.1",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-router-dom": "^7.18.8",
-    "zod": "^4.6.7"
+    "lint": "eslint backend shared frontend/src frontend/vite.config.js test",
+    "build:frontend": "npm run build -w frontend",
+    "build:backend": "npm run build -w backend"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
-    "@vitejs/plugin-react": "^6.4.0",
     "axe-core": "^4.14.1",
     "concurrently": "^9.1.2",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
     "prettier": "^3.10.3",
-    "vite": "^8.4.6"
-  }
+    "wrangler": "^4.177.0"
+  },
+  "workspaces": [
+    "frontend",
+    "backend",
+    "shared"
+  ]
 }

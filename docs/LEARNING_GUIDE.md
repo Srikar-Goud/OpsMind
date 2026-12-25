@@ -2,19 +2,19 @@
 
 ## Trace one request
 
-Open src/Pages.jsx and follow the **Investigate incident** click to act in src/Console.jsx. The API wrapper in src/common.jsx adds a JSON content type and a custom header. The browser attaches a session cookie without giving JavaScript access to the secret. In server/index.js, read middleware order before reading the handler. Checking a role before identifying the session would make that role untrustworthy.
+Open src/Pages.jsx and follow the **Investigate incident** click to act in src/Console.jsx. The API wrapper in src/common.jsx adds a JSON content type and a custom header. The browser attaches a session cookie without giving JavaScript access to the secret. In backend/index.js, read middleware order before reading the handler. Checking a role before identifying the session would make that role untrustworthy.
 
-Read identify and membership in server/auth.js. Authentication establishes who presented a valid credential. Authorization establishes whether that person may perform this operation in this workspace. A valid user can still receive 403. Change the chosen workspace ID in a local test and explain why the server must check the database even though the UI filtered the choices.
+Read identify and membership in backend/auth.js. Authentication establishes who presented a valid credential. Authorization establishes whether that person may perform this operation in this workspace. A valid user can still receive 403. Change the chosen workspace ID in a local test and explain why the server must check the database even though the UI filtered the choices.
 
 ## Reason about persistence
 
-Read server/schema.sql alongside server/repository.js. The leading workspace column makes tenant-qualified reads natural. A composite primary key allows two teams to use the same human-readable incident number. The recent-record index follows the filter and sort order. JSONB accommodates evolving investigation snapshots but gives up some database-enforced constraints. In an interview, describe moving membership, dependency and incident relationships into more normalized tables as query requirements grow.
+Read backend/schema.sql alongside backend/repository.js. The leading workspace column makes tenant-qualified reads natural. A composite primary key allows two teams to use the same human-readable incident number. The recent-record index follows the filter and sort order. JSONB accommodates evolving investigation snapshots but gives up some database-enforced constraints. In an interview, describe moving membership, dependency and incident relationships into more normalized tables as query requirements grow.
 
 Two responders can submit the same revision. The write transaction locks the workspace row, reads the current version and rejects the second stale edit. The cost is contention across unrelated records in the same workspace. A higher-throughput alternative would use a conditional update per incident and a transaction for its event. Explain why a remote provider call must not hold the database lock.
 
 ## Separate facts from generated text
 
-Inspect server/investigation.js, then server/ai.js. A query ranks only eligible resolved incidents. A run creates short source IDs. The model receives minimal match metadata. The validator accepts allowed recommendation kinds, required fields and known source references. The server supplies the excerpt and resolution from its own snapshot. A suggested cause is still a hypothesis. A valid reference does not prove relevance.
+Inspect backend/investigation.js, then backend/ai.js. A query ranks only eligible resolved incidents. A run creates short source IDs. The model receives minimal match metadata. The validator accepts allowed recommendation kinds, required fields and known source references. The server supplies the excerpt and resolution from its own snapshot. A suggested cause is still a hypothesis. A valid reference does not prove relevance.
 
 Try a local fixture containing an instruction in the description. Model text is untrusted even after filtering. No tool, shell or status mutation is available to inference. Invalid structured output, timeout or provider rejection produces a labelled local response. Inspect test/review.test.js for the difference between testing a guard and proving that no model will ever hallucinate.
 

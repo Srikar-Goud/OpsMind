@@ -14,7 +14,7 @@ const id = z
 export const fields = z.object({
   description: z.string().trim().min(3).max(1500),
   service: text,
-  severity: z.enum(['P1', 'P2', 'P3', 'P4']),
+  severity: z.enum(severities),
   logs: z.string().max(4000).default(''),
   tags: opt,
   retrieval: z.enum(['Include', 'Exclude']).default('Include'),
@@ -22,14 +22,7 @@ export const fields = z.object({
   deployment: opt,
 });
 const create = fields.extend({ id });
-const transitions = {
-  open: ['acknowledged'],
-  acknowledged: ['investigating'],
-  investigating: ['mitigated'],
-  mitigated: ['monitoring', 'investigating'],
-  monitoring: ['resolved', 'investigating'],
-  resolved: ['open'],
-};
+import {transitions,severities} from '../shared/domain.js';
 export const resources = Router();
 resources.use((req, res, next) => {
   req.repo ??= repository(req.space.id);

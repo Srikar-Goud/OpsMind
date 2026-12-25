@@ -20,7 +20,7 @@ flowchart LR
 
 ## Persistence
 
-See server/schema.sql and server/db.js. Users have unique normalized emails. Sessions use a random credential digest, expiry and owning user. Spaces own settings. Membership has a composite workspace and user key plus a reverse lookup index. Invitation digests are deleted on redemption in the same transaction as membership creation. A webhook maps one credential digest to one space.
+See backend/schema.sql and backend/db.js. Users have unique normalized emails. Sessions use a random credential digest, expiry and owning user. Spaces own settings. Membership has a composite workspace and user key plus a reverse lookup index. Invitation digests are deleted on redemption in the same transaction as membership creation. A webhook maps one credential digest to one space.
 
 Records use (wid, kind, id) as a primary key and JSONB for validated per-kind payloads. One index supports recent reads and another supports incident-linked lookup. Incident records carry status, timestamps, revision, service, responder, description, deployment, tags, logs and outcomes. A run embeds its recommendation array, canonical evidence snapshots, retrieval mode and timestamp. Separate decisions preserve reviewer and outcome. Events drive replay, the activity feed and in-app notifications. Service records embed dependency IDs. Runbooks embed steps. Version and completion records preserve the procedure and revision used. Delivery records deduplicate webhook events.
 

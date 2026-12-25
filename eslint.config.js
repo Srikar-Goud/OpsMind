@@ -4,7 +4,7 @@ import globals from 'globals';
 export default [
   js.configs.recommended,
   { files: ['**/*.js'], languageOptions: { globals: globals.node } },
-  { files: ['src/**/*.jsx'], languageOptions: {
+  { files: ['frontend/src/**/*.jsx'], languageOptions: {
     globals: globals.browser, parserOptions: { ecmaFeatures: { jsx: true } }
   } }
 ];

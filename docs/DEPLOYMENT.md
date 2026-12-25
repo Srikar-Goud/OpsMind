@@ -25,7 +25,7 @@ Keys belong in private service settings only. Staging Groq access was constraine
 
 1. Run the suite in TESTING.md. Push the feature branch. Do not merge to deploy staging.
 2. Use the existing Render Blueprint. Its render.yaml references a database by name. In a different workspace provision one private PostgreSQL database first and update that reference. Inspect plans and costs before applying. This staging Blueprint has auto-sync and service auto-deploy disabled.
-3. Deploy the tested branch revision manually. Build with npm ci --include=dev followed by npm run build. Start with npm start. Startup runs idempotent DDL from server/schema.sql. Future destructive schema changes require versioned migrations and a restore plan.
+3. Deploy the tested branch revision manually. Build with npm ci --include=dev followed by npm run build. Start with npm start. Startup runs idempotent DDL from backend/schema.sql. Future destructive schema changes require versioned migrations and a restore plan.
 4. Confirm /healthz and /readyz. Test a fresh synthetic session, reload /app/incidents/{id}, restart or redeploy, then verify the original session and record. A successful health check alone proves neither isolation nor provider access.
 5. For an incident, inspect sanitized errors, deployment status and database readiness. Revert to the previous known-good Render deployment only after checking schema compatibility. No branch history rewrite is necessary.
 
@@ -34,8 +34,8 @@ Keys belong in private service settings only. Staging Groq access was constraine
 Run from a trusted operator environment with the target database selected. Review the source offline and remove all real secrets, synthetic records and cross-workspace content. The utility checks owner membership and rejects known seed IDs or descriptions, duplicates and invalid resolutions. It cannot infer the origin of arbitrary data.
 
 ```sh
-node server/import.js FILE WORKSPACE_ID OWNER_ID
-node server/import.js FILE WORKSPACE_ID OWNER_ID --apply-reviewed
+node backend/import.js FILE WORKSPACE_ID OWNER_ID
+node backend/import.js FILE WORKSPACE_ID OWNER_ID --apply-reviewed
 ```
 
 The first command validates without inserting records. The second imports at most 500 incident records in one transaction. Legacy user assignments and investigation blobs are deliberately excluded. Apply only after explicit review. No automatic import runs at startup.
