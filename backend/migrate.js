@@ -19,6 +19,7 @@ try {
         'schema.sql',
         'migrations/001-platform.sql',
         'migrations/002-google.sql',
+        'migrations/003-atlas.sql',
       ]) {
     await client.query(readFileSync(new URL(file, import.meta.url), 'utf8'));
   }

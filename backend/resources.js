@@ -13,6 +13,7 @@ const id = z
   .toUpperCase()
   .regex(/^[A-Z0-9][A-Z0-9_-]{0,47}$/);
 export const fields = z.object({
+  title: opt, context:z.record(z.enum(['environment','stack','started','error','configuration','dependencies','userImpact','businessImpact','reproduce','tried','monitoring','commit']),opt).optional(),
   description: z.string().trim().min(3).max(1500),
   service: text,
   severity: z.enum(severities),

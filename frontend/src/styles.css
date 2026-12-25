@@ -1,6 +1,6 @@
 :root {
   font:
-    15px 'Manrope Variable',
+    15px 'Inter Variable',
     sans-serif;
   color-scheme: dark;
   --bg: #080c15;
@@ -73,7 +73,7 @@ small,
 .mono,
 .tag {
   font:
-    12px 'DM Mono',
+    12px 'IBM Plex Mono',
     monospace;
   letter-spacing: 0.045em;
   color: var(--soft);
@@ -175,86 +175,6 @@ nav {
 nav a {
   color: #bec7dc;
 }
-.mobile {
-  display: none;
-}
-.public {
-  overflow: clip;
-  background: radial-gradient(
-    ellipse 80% 590px at 50% 250px,
-    #171944,
-    #080c15 78%
-  );
-}
-.hero {
-  text-align: center;
-  position: relative;
-  padding: clamp(66px, 8vw, 114px) 0 60px;
-  isolation: isolate;
-}
-.hero:before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background-image: radial-gradient(#aaaaff38 0.75px, transparent 1px);
-  background-size: 25px 25px;
-  mask-image: linear-gradient(transparent, black 25%, transparent 82%);
-}
-.waves {
-  position: absolute;
-  z-index: -1;
-  inset: 9% -3% auto;
-  width: 106%;
-  height: 570px;
-  transform: translateX(var(--shift, 0));
-  transition: transform 0.55s ease-out;
-  mask-image: linear-gradient(to right, black, #0002 34%, #0001 65%, black);
-}
-.pulse {
-  stroke-dasharray: 140 1500;
-  animation: flow 4s ease-out 1;
-}
-.hero h1 {
-  font-size: clamp(55px, 7.5vw, 112px);
-  letter-spacing: -0.069em;
-  line-height: 1.08;
-  margin: 23px 0 20px;
-  font-weight: 740;
-}
-em {
-  font-style: normal;
-  background: linear-gradient(100deg, #a295ff 16%, #7cc8ff 68%, #47ebf4);
-  background-clip: text;
-  color: transparent;
-}
-.hero p {
-  color: #c1c8df;
-  font-size: clamp(17px, 1.5vw, 22px);
-  padding: 0 20px;
-}
-.actions {
-  justify-content: center;
-  flex-wrap: wrap;
-  margin: 34px 0 74px;
-}
-.actions .btn {
-  padding: 15px 22px;
-  font-size: 15px;
-}
-.preview {
-  margin: auto;
-  background: #0e1423;
-  border: 1px solid #424770;
-  box-shadow:
-    0 0 0 6px #898dff0b,
-    0 30px 110px #4534b62b;
-  border-radius: 16px;
-  max-width: 1000px;
-  width: 89%;
-  text-align: left;
-  overflow: hidden;
-}
 .row {
   justify-content: space-between;
   flex-wrap: wrap;
@@ -262,28 +182,6 @@ em {
 .row > * {
   margin: 0;
 }
-.bar {
-  padding: 16px 26px;
-  border-bottom: 1px solid #27304a;
-  background: #141b30;
-  font-weight: 650;
-}
-.bar svg,
-.box > .lucide {
-  color: var(--accent);
-  margin-right: 6px;
-}
-.previewBody {
-  display: grid;
-  grid-template-columns: 1.22fr 1fr;
-}
-.previewBody > div {
-  padding: clamp(20px, 3vw, 40px);
-}
-.previewBody > div + div {
-  border-left: 1px solid var(--line);
-}
-.preview h3,
 .box h3 {
   margin-top: 16px;
   font-size: clamp(19px, 2vw, 26px);
@@ -297,60 +195,15 @@ em {
 .tag {
   display: inline-block;
   border-radius: 6px;
-  background: #8579ff22;
+  background: var(--well);
   color: var(--accent);
   padding: 5px 8px;
   margin-right: 4px;
 }
-.story {
-  height: 480vh;
-  background: radial-gradient(ellipse at center, #171e3d, transparent 68%);
-}
-.story > div {
-  position: sticky;
-  top: 0;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  text-align: center;
-  align-items: center;
-  padding: 32px 0;
-}
-.story .preview {
-  margin: 0;
-}
-.story.manual {
-  height: auto;
-}
-.wrap {
-  padding: 95px 0;
-  border-top: 1px solid var(--line);
-}
-.wrap > p {
-  max-width: 790px;
-  font-size: 19px;
-}
-.wrap h2,
-.story h2,
-.access aside h2 {
-  font-size: clamp(35px, 4.5vw, 65px);
-  letter-spacing: -0.06em;
-  margin: 18px 0 36px;
-}
-.steps {
-  margin-top: 28px;
-  gap: 6px;
-}
-.steps button {
-  color: #b3bfd6;
-  padding: 7px 12px;
-}
-.steps .active,
 .active {
   color: var(--ink);
-  border-color: #8272ff;
-  background: #7565ff24;
+  border-color: var(--accent);
+  background: var(--well);
 }
 .three,
 .grid {
@@ -412,11 +265,6 @@ details[open] > :not(summary) {
   place-items: center;
   background: radial-gradient(#282961, #0b1224);
 }
-.access .waves {
-  inset: 30% 0 0;
-  mask-image: none;
-  opacity: 0.5;
-}
 form,
 label,
 .stack {
@@ -458,7 +306,7 @@ input[type='checkbox'] {
   border: none;
 }
 [role='alert'] {
-  color: #ffafa8;
+  color: var(--bad);
 }
 .skeleton {
   padding: 12vh 6%;
@@ -494,129 +342,15 @@ dialog .row {
     transform: none;
   }
 }
-@keyframes flow {
-  from {
-    stroke-dashoffset: 1500;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@media (max-width: 860px) {
-  .mobile {
-    display: flex;
-  }
-  header nav {
-    display: none;
-  }
-  header nav.open {
-    display: grid;
-    position: absolute;
-    top: 100%;
-    width: 100%;
-    background: #101725;
-    border: 1px solid var(--line);
-    padding: 24px;
-    border-radius: 12px;
-    gap: 20px;
-  }
-  .access,
-  .three,
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .access aside {
-    display: none;
-  }
-  .hero .waves {
-    height: 430px;
-    top: 28%;
-  }
-}
-@media (max-width: 640px) {
-  header .primary {
-    display: none;
-  }
-  header {
-    padding: 14px 0;
-  }
-  .hero {
-    padding: 54px 0;
-  }
-  .hero h1 {
-    font-size: 15vw;
-    max-width: 95%;
-    margin: 22px auto;
-  }
-  .actions {
-    gap: 8px;
-    margin: 26px 0 58px;
-  }
-  .actions .btn {
-    font-size: 13px;
-    padding: 13px 11px;
-  }
-  .previewBody {
-    display: block;
-  }
-  .previewBody > div {
-    padding: 18px;
-  }
-  .previewBody > div + div {
-    border: 0;
-    border-top: 1px solid var(--line);
-  }
-  .bar {
-    padding: 12px 16px;
-    font-size: 13px;
-    gap: 8px;
-  }
-  small {
-    font-size: 10px;
-  }
-  .story .bar,
-  .story .chart {
-    display: none;
-  }
-  .story h2 {
-    font-size: 30px;
-    margin-bottom: 20px;
-  }
-  .steps button {
-    padding: 6px;
-    width: 10vw;
-    min-height: 38px;
-  }
-  .steps {
-    gap: 3px;
-  }
-  .wrap {
-    padding: 65px 0;
-  }
-  .access form {
-    margin-top: 45px;
-  }
-}
-@media (max-height: 690px) {
-  .story .chart,
-  .story .bar {
-    display: none;
-  }
-  .story h2 {
-    font-size: 24px;
-    margin: 12px;
-  }
-  .story > div {
-    padding: 6px 0;
-  }
-}
+@media(max-width:860px){header nav,.access aside{display:none}.access,.three,.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){header{padding:14px 0}small{font-size:11px}}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation: none !important;
     transition: none !important;
-    transform: none !important;
+    
   }
 }
 .reduce * {

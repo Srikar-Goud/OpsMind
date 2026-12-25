@@ -187,7 +187,7 @@ function MapView({ ctx }) {
                 refY="3"
                 orient="auto"
               >
-                <path d="M0 0L6 3L0 6" fill="#9288ff" />
+                <path d="M0 0L6 3L0 6" fill="var(--soft)" />
               </marker>
             </defs>
             <g
@@ -213,7 +213,7 @@ function MapView({ ctx }) {
                       x2={(x + 2 * a) / 3}
                       y2={(y + 2 * b) / 3}
                       markerEnd="url(#arrow)"
-                      stroke="#9288ff"
+                      stroke="var(--soft)"
                       strokeWidth="3"
                     />
                   );
@@ -244,7 +244,7 @@ function MapView({ ctx }) {
                     height="70"
                     rx="10"
                     fill="var(--panel)"
-                    stroke={s.id === chosen ? '#40ddf4' : '#7765ff'}
+                    stroke={s.id === chosen ? 'var(--good)' : 'var(--accent)'}
                   />
                   <text textAnchor="middle" fill="currentColor">
                     {s.name.slice(0, 20)}

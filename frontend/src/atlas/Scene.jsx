@@ -8,7 +8,7 @@ let frame
 function tick(now){
  const max=innerWidth<650?1:4
  let count=0
- for(const [cb,priority] of [...active].sort((a,b)=>b[1]-a[1]))if(count++<max)cb(now)
+ for(const [cb] of [...active].sort((a,b)=>b[1]-a[1]))if(count++<max)cb(now)
  frame=active.size&&!document.hidden?requestAnimationFrame(tick):null
 }
 document.addEventListener('visibilitychange',()=>{
@@ -76,6 +76,7 @@ function Mechanism({c,t,state,color}){
  const phase=(t%1)
  const text=(str,y=97)=><text x="120" y={y} fill={color} fontSize="16">{str}</text>
  const rows=(n,fn)=>Array.from({length:n},(_,i)=>fn(i))
+ if(c.id==='quota')return <>{rows(6,i=><rect key={i} x={20+i*34} y={65} width="27" height="25" rx="4" fill={i<(stage===0?2:recovery?1:6)?color:'var(--well)'}/>)}{failed&&rows(3,i=><circle key={i} cx={32+((t/(2**i))%1)*170} cy={40+i*7} r="4" fill={color}/>)}{text(detail,123)}</>
  if(c.id==='locks')return <>{[0,1].map(i=><g key={i} transform={'translate(0 '+(i*38)+')'}><text x="32" y="65">Tx {'AB'[i]}</text><text x="198" y="65">Row {i+1}</text><path d="M58 59H162" stroke={color}/><circle r="5" fill={color} cx={58+104*phase} cy="59"/></g>)}{stage===1&&<path d="M58 59L162 97M58 97L162 59" stroke={color} strokeDasharray="6 4" strokeDashoffset={-phase*20}/>} {text(detail,136)}</>
  if(c.id==='herd')return <>{rows(8,i=><g key={i}><path d={'M20 '+(44+i*10)+' L110 80 L215 '+(failed?44+i*10:80)} stroke={color} fill="none"/><circle r="4" fill={color} cx={20+195*phase} cy={80+(i*10-36)*(phase<.47?1-phase/.47:failed?(phase-.47)/.53:0)}/></g>)}{text(detail,135)}</>
  if(c.id==='socket')return <><path stroke={color} d={failed?'M15 70H94M148 70H225':'M15 70H225'}/><circle cx={15+phase*(failed?79:210)} cy="70" r="6" fill={color}/>{text(detail,118)}</>
@@ -88,6 +89,8 @@ function Mechanism({c,t,state,color}){
  if(scan)on=recovery?i===16:i<=Math.floor(t*6)%20
  if(pool&&stage===0)on=(i+20-Math.floor(t*4))%20<used
  if(c.id==='redis'&&failed)on=i!==Math.floor(t*9)%20
+ if(c.id==='heap'&&recovery)on=i<Math.floor(phase*10)
+ 
  if(c.id==='queue'&&recovery)on=i<16-4*Math.floor((t-9.5)%2*2)
  return <rect key={i} x={11+i%10*22} y={(total===50?38:52)+Math.floor(i/10)*(total===50?15:22)} width="18" height={total===50?11:17} rx="3" fill={on?color:'var(--well)'} stroke={on?color:'var(--line)'} opacity={pool&&t>=10&&t<10.5&&i>=20?2*(t-10):1}/>
  })}{text(pool?used+'/'+total+(failed?' · waiting':' slots'):detail,134)}</>
@@ -97,6 +100,17 @@ export function Diagram({c=library[0],t,mini=false}){
  const color=recovery?'var(--good)':failed?'var(--bad)':stage===1?'var(--warn)':'var(--accent)'
  const phase=t%1
  const returning=failed&&c.id!=='redis'&&c.id!=='herd'&&c.id!=='scan'
+ const narrow=innerWidth<560||mini
+ if(narrow)return <svg className="diagram" role="img" aria-label={c.nodes.join(' → ')+'. '+s.caption} viewBox="-4 -6 416 294" textAnchor="middle" fill="var(--ink)" fontSize="16">
+ <path d="M75 31 H332 V106 H120 V140 M240 207H294" fill="none" stroke="var(--soft)" strokeWidth="2"/>
+ {[[0,0,138],[239,0,166],[0,128,240],[278,176,130]].map(([x,y,w],i)=><g key={i} transform={'translate('+x+' '+y+')'}>
+ <rect width={w} height={i===2?155:62} rx="7" fill="var(--panel)" stroke={i===2||i===1&&failed?color:'var(--line)'} strokeWidth="2"/><text x={w/2} y={i===2?24:37} fontWeight="600" fontSize="18">{c.nodes[i]}</text>
+ {i===2&&<Mechanism c={c} state={s} color={color} t={t}/>}</g>)}
+ <path d="M230 26l8 5-8 5M115 119l5 8 5-8M269 202l8 5-8 5" fill={color}/>
+ <circle cx={138+101*phase} cy="31" r="5" fill={color}/><circle cx={332-212*phase} cy="106" r="5" fill={color}/>
+ {!returning&&<circle cx={240+38*phase} cy="207" r="5" fill={color}/>}
+ {returning&&<g fill={color}><path d="M240 62V82H70V62" stroke={color} fill="none"/><circle cx={240-170*phase} cy="82" r="5"/><text x="52" y="111">{s.pool?'502': 'error'}</text></g>}
+ </svg>
  const nodes=[[0,120],[172,156],[388,240],[686,132]]
  return <svg className={'diagram '+(mini?'mini':'')} role="img" aria-label={c.nodes.join(' → ')+'. '+s.caption} viewBox="-6 -6 830 210" textAnchor="middle" fill="var(--ink)" fontSize="16">
  {nodes.slice(1).map(([x],i)=>{
@@ -112,8 +126,8 @@ export function Diagram({c=library[0],t,mini=false}){
 export function Preview({c=library[0],compact=true}){
  const ref=useRef(), [time]=useClock(ref,!reduced(),1,true,13)
  const t=reduced()?7.5:time
- const fade=clamp(Math.min(t,13-t)*2)
- return <div ref={ref} className="poster"><div style={{opacity:reduced()?1:.12+.88*fade}}><Diagram c={c} t={t} mini={compact}/></div></div>
+ const fade=clamp((13-t)*2)
+ return <div ref={ref} className="poster">{fade<1&&<div className="bridge" style={{opacity:1-fade}}><Diagram c={c} t={0} mini={compact}/></div>}<div style={{opacity:fade}}><Diagram c={c} t={t} mini={compact}/></div></div>
 }
 export function Player({c}){
  const ref=useRef(),[play,set]=useState(!reduced()),[speed,rate]=useState(1),[loop,repeat]=useState(false),[wide,expand]=useState(false)
@@ -130,7 +144,7 @@ export function Player({c}){
  if(e.key==='ArrowLeft')move(-1)
  if(e.key==='ArrowRight')move(1)
  }}>
- <div className="ticks">{labels.map((label,i)=><button key={i} aria-current={stage===i?'step':undefined} onClick={()=>{jump(starts[i]);set(false)}}><i style={{transform:'scaleX('+clamp((t-starts[i])/(starts[i+1]-starts[i]))+')'}}/>{i+1} {i===1&&c.id==='pool'?'Saturation':label}</button>)}</div>
+ <div className="ticks">{labels.map((label,i)=><button key={i} aria-current={stage===i?'step':undefined} onClick={()=>{jump(i===1?5:i===3?12:starts[i]);set(false)}}><i style={{transform:'scaleX('+clamp((t-starts[i])/(starts[i+1]-starts[i]))+')'}}/>{i+1} {i===1&&c.id==='pool'?'Saturation':label}</button>)}</div>
  <div className="storyFrame" style={{opacity:loop?.15+.85*clamp(Math.min(t,13-t)*2):1}}><Diagram c={c} t={t}/>
  <div className="caption" aria-live="polite"><strong>{stage===2?'Evidence from the log':stage===3?'Recovery':stage===1?'What breaks':c.title}</strong><p className={stage===2?'mono':''}>{caption}</p></div></div>
  <input aria-label="Playback position" type="range" min="0" max={c.duration} step=".01" value={t} onChange={e=>{set(false);jump(+e.target.value)}}/>

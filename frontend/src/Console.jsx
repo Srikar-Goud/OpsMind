@@ -1,5 +1,6 @@
+import {Theatre} from './Theatre'
 import { GoogleLink } from './Google';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Activity,
@@ -22,7 +23,7 @@ import { Brand, Modal, api, Field } from './common';
 import Pages from './Pages';
 import './console.css';
 const nav = [
-  ['', 'Overview', Activity],
+  ['','Incident Atlas',BookOpen],['overview', 'Overview', Activity],
   ['incidents', 'Incidents', TriangleAlert],
   ['investigations', 'Investigations', BrainCircuit],
   ['services', 'Service map', Network],
@@ -34,6 +35,7 @@ const nav = [
   ['settings', 'Settings', Settings],
 ];
 export default function Console({ demo }) {
+  const draft=useRef({}),[queue,setQueue]=useState([])
   const go = useNavigate(),
     [user, setUser] = useState(),
     [data, setData] = useState(),
@@ -44,7 +46,7 @@ export default function Console({ demo }) {
     [collapsed, collapse] = useState(false),
     [hits, results] = useState(null),
     [query, search] = useState(''),
-    [theme, color] = useState(localStorage.theme || 'dark');
+    [theme, color] = useState(localStorage.theme || 'system');
   const root = demo ? '/demo' : '/app',
     [page = '', id] = useLocation().pathname.split('/').slice(2);
   const space = user?.spaces.find((s) => s.id === wid) || user?.spaces[0];
@@ -76,21 +78,21 @@ export default function Console({ demo }) {
       if (e.status === 401) go('/login', { replace: true });
       else say(e.message);
     }
-  }, [demo, go]);
+  }, [demo]);
   useEffect(() => {
     load();
   }, [load]);
   useEffect(() => {
     if (!space) return;
     let active = true;
-    setData(null);
-    api(statePath)
+    const abort=new AbortController();
+    api(statePath,null,abort.signal)
       .then((v) => {
         if (active) setData(v);
       })
-      .catch((e) => say(e.message));
+      .catch((e)=>{if(active){if(e.status===401)go('/login');else say(e.message)}});
     return () => {
-      active = false;
+      active = false;abort.abort();
     };
   }, [space, statePath]);
   useEffect(() => {
@@ -131,6 +133,7 @@ export default function Console({ demo }) {
     };
   }, [demo, space, query, panel, base]);
   const switchTo = (value) => {
+    setData(null);setQueue([]);draft.current={}
     sessionStorage.workspace = value;
     select(value);
     close();
@@ -145,6 +148,8 @@ export default function Console({ demo }) {
         path.startsWith('!') ? path.slice(1) : base + path,
         body,
       );
+      if(path==='/incident')setQueue(old=>[result.id,...old])
+      if(path==='/reset'){setQueue([]);draft.current={};sessionStorage.removeItem('learning')}
       if (path === '/delete-workspace') {
         sessionStorage.removeItem('workspace');
         location.assign('/app');
@@ -160,7 +165,7 @@ export default function Console({ demo }) {
         await load();
       } else setData(await api(statePath));
       after?.(result);
-      if (!result.token) say('Saved');
+      if (!result.token && path!=='/incident') say('Saved');
     } catch (e) {
       if (e.status === 401) go('/login');
       else say(e.message);
@@ -207,7 +212,7 @@ export default function Console({ demo }) {
             {notice} <button onClick={() => location.reload()}>Retry</button>
           </>
         ) : (
-          'Loading workspace…'
+          <><span>Loading workspace…</span><div className="bones"/></>
         )}
       </div>
     );
@@ -229,7 +234,7 @@ export default function Console({ demo }) {
     admin = ['admin', 'owner'].includes(space.role);
   const unread = demo ? [] : data.event.slice(0, 20).filter((e) => !e.read);
   const ctx = {
-    base,
+    draft,base,
     user,
     space,
     demo,
@@ -250,6 +255,7 @@ export default function Console({ demo }) {
   };
   return (
     <main className={'console ' + theme + (collapsed ? ' compact' : '')}>
+      <Theatre ctx={ctx} queue={queue} setQueue={setQueue}/>
       <aside>
         <Brand />
         <div className="links">{links}</div>
@@ -303,6 +309,7 @@ export default function Console({ demo }) {
         {demo && (
           <div className="demo row">
             <strong>Demo · Synthetic data · Simulated AI</strong>
+ <button disabled={busy} onClick={()=>act('/incident',{id:'SIM-'+crypto.randomUUID().slice(0,6).toUpperCase(),severity:'P1',service:'payments-api',description:'Payment requests return 502 after deployment',logs:'connection acquisition timeout; pool active=20 max=20',simulatedPool:true})}>Simulate incident</button>
             <button
               disabled={busy}
               onClick={() => act('/reset', {}, () => go(root))}
@@ -312,11 +319,11 @@ export default function Console({ demo }) {
           </div>
         )}
         <div className="content enter" key={base + page + id}>
-          <small>
+          {page!=='lesson'&&<><small>
             <Link to={root}>{space.name}</Link> / {space.role}
           </small>
           <div className="row title">
-            <h1>{nav.find(([p]) => p === page)?.[1] || 'Overview'}</h1>
+            <h1>{nav.find(([p]) => p === page)?.[1] || 'Walkthrough'}</h1>
             {!viewer && (
               <button
                 className="primary"
@@ -327,6 +334,7 @@ export default function Console({ demo }) {
               </button>
             )}
           </div>
+          </>}
           <Pages {...ctx} panel={panel} />
         </div>
       </div>
@@ -407,9 +415,9 @@ export default function Console({ demo }) {
                 Theme
                 <select
                   value={theme}
-                  onChange={(e) => color((localStorage.theme = e.target.value))}
+                  onChange={e=>{const v=e.target.value;color(localStorage.theme=v);document.documentElement.dataset.theme=v==='system'?matchMedia('(prefers-color-scheme: light)').matches?'light':'dark':v}}
                 >
-                  <option>dark</option>
+                  <option>system</option><option>dark</option>
                   <option>light</option>
                 </select>
               </label>

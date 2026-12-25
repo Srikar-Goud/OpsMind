@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
 import { useRef, useEffect } from 'react';
 import { X } from 'lucide-react';
-export async function api(path, body) {
+export async function api(path, body, signal) {
+  if(path.startsWith("/demo/"))return (await import("./demo")).simulate(path,body)
   const r = await fetch('/api' + path, {
+    signal,
     method: body ? 'POST' : 'GET',
     headers: { 'Content-Type': 'application/json', 'X-Ops': '1' },
     body: body ? JSON.stringify(body) : undefined,
@@ -24,8 +26,8 @@ export function Brand() {
         strokeWidth="4"
         strokeLinecap="round"
       >
-        <path d="M3 19 10 7l7 12 7-12 9 15" stroke="#a196ff" />
-        <path d="M3 19l6 10 8-10 6 10 10-7" stroke="#51daf2" />
+        <path d="M3 19 10 7l7 12 7-12 9 15" stroke="currentColor" />
+        <path d="M3 19l6 10 8-10 6 10 10-7" stroke="var(--good)" />
       </svg>
       OpsMind
     </Link>

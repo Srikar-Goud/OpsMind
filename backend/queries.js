@@ -16,7 +16,7 @@ const search = z.object({
 reports.get('/incidents', async (req, res) => {
   const filters = search.parse(req.query),
     { page, limit, sort, term, days } = filters;
-  const order = {
+  let order = {
     Oldest: 'created asc,id',
     Newest: 'created desc,id',
     Severity: "data->>'severity',created desc,id",
@@ -26,11 +26,14 @@ reports.get('/incidents', async (req, res) => {
   for (const field of ['status', 'severity', 'owner', 'service'])
     if (filters[field])
       where += " and data->>'" + field + "'=$" + params.push(filters[field]);
-  if (term)
-    where +=
-      " and strpos(lower(concat_ws(' ',id,data->>'service',data->>'description',data->>'tags',data->>'rootCause',data->>'resolution',data->>'lesson',data->>'deployment')),lower($" +
-      params.push(term) +
-      '))>0';
+  if (term) {
+    const key='$'+params.push(term)
+    const vector="to_tsvector('simple',data)"
+    const query="plainto_tsquery('simple',"+key+")"
+    const exact="strpos(lower(id||' '||data::text),lower("+key+"))>0"
+    where+=' and ('+exact+' or '+vector+' @@ '+query+')'
+    if(sort==='Newest') order='('+exact+') desc,ts_rank('+vector+','+query+') desc,'+order
+  }
   const rows = await q(
     'select id,data,created,count(*) over() as total from records where ' +
       where +

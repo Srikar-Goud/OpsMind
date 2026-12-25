@@ -1,10 +1,12 @@
-import '@fontsource-variable/manrope/index.css';
-import '@fontsource/dm-mono/latin-400.css';
+import '@fontsource-variable/inter/index.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 import { Home, Access } from './Public';
 import './styles.css';
+import './editorial.css';
+const system=matchMedia('(prefers-color-scheme: light)');function apply(){document.documentElement.dataset.theme= !localStorage.theme || localStorage.theme==='system' ? system.matches?'light':'dark':localStorage.theme} apply();system.addEventListener('change',apply)
 const Console = lazy(() => import('./Console'));
 if (localStorage.motion === 'reduce')
   document.documentElement.classList.add('reduce');

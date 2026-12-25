@@ -1,3 +1,4 @@
+import Atlas,{Assistant} from './atlas/Atlas'
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Field, Modal, api } from './common';
@@ -31,87 +32,33 @@ export function Editor({ ctx, title, children, submit }) {
     </Modal>
   );
 }
-function IncidentForm({ ctx, item }) {
-  return (
-    <Editor
-      ctx={ctx}
-      title={item ? 'Save changes' : 'Create incident'}
-      submit={(v) =>
-        ctx.act(
-          item ? '/change' : '/incident',
-          item ? { ...v, id: item.id, revision: item.revision } : v,
-          (r) => ctx.go(ctx.link('incidents', r.id || item.id)),
-        )
-      }
-    >
-      {!item && (
-        <Field
-          label="Incident ID"
-          name="id"
-          required
-          pattern="[A-Za-z0-9][A-Za-z0-9_\-]{0,47}"
-          defaultValue={'INC-' + crypto.randomUUID().slice(0, 6).toUpperCase()}
-        />
-      )}
-      <Field
-        label="Description"
-        name="description"
-        area
-        required
-        minLength={3}
-        defaultValue={item?.description}
-      />
-      <div className="pair">
-        <Field
-          label="Service"
-          name="service"
-          list="services"
-          required
-          defaultValue={item?.service}
-        />
-        <datalist id="services">
-          {ctx.data.service.map((s) => (
-            <option key={s.id}>{s.name}</option>
-          ))}
-        </datalist>
-        <Field
-          label="Severity"
-          name="severity"
-          options={['P1', 'P2', 'P3', 'P4']}
-          defaultValue={item?.severity || 'P2'}
-        />
-      </div>
-      <label>
-        Assigned responder
-        <select name="owner" defaultValue={item?.owner}>
-          <option value="">Unassigned</option>
-          {ctx.data.members.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <Field
-        label="Deployment"
-        name="deployment"
-        defaultValue={item?.deployment}
-      />
-      <Field
-        label="Future evidence retrieval"
-        name="retrieval"
-        options={['Include', 'Exclude']}
-        defaultValue={item?.retrieval}
-      />
-      <Field label="Tags" name="tags" defaultValue={item?.tags} />
-      <Field
-        label="Logs · remove secrets first"
-        name="logs"
-        area
-        defaultValue={item?.logs}
-      />
-    </Editor>
-  );
+const optional={environment:'Production',stack:'Node.js, PostgreSQL',started:'2026-01-01T12:00Z',error:'HTTP 502',configuration:'Pool limit changed',dependencies:'Payments database',userImpact:'Checkout unavailable',businessImpact:'Orders delayed',reproduce:'Submit a test order',tried:'Compared healthy replicas',monitoring:'https://example.org/metrics',commit:'Release SHA or PR number'}
+function ReportField({hint,label,...props}){
+ const [open,set]=useState(false)
+ return <div className="reportField"><Field {...props} label={label} placeholder={hint}/><button type="button" className="info" aria-label={'Help for '+label} aria-expanded={open} onClick={()=>set(!open)} onBlur={()=>set(false)} onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();set(false);e.currentTarget.blur()}}}>ⓘ</button><span role="tooltip" hidden={!open}>Example · {hint}</span></div>
+}
+function IncidentForm({ctx,item}){
+ const [template,set]=useState('')
+ const hints={Database:'Connection acquisition timeout',Networking:'Upstream timeout on checkout',Authentication:'Sign-in fails after redirect'}
+ return <Editor ctx={ctx} title={item?'Save changes':'Create incident'} submit={v=>{
+ v.context=Object.fromEntries(Object.keys(optional).map(k=>[k,v[k]]))
+ for(const k in optional)delete v[k]
+ ctx.act(item?'/change':'/incident',item?{...v,id:item.id,revision:item.revision}:v,r=>{ctx.draft.current={};ctx.go(ctx.link('incidents',r.id||item.id))})
+ }}>
+ <div onInput={e=>{if(!item&&e.target.name!=='logs')ctx.draft.current[e.target.name]=e.target.value}} className="stack">
+ <label>Report template<select value={template} onChange={e=>set(e.target.value)}><option value="">Quick report</option>{Object.keys(hints).map(x=><option key={x}>{x}</option>)}</select></label>
+ <ReportField label="Incident title" name="title" required minLength={3} maxLength={160} hint={hints[template]||'Checkout returns 502'} defaultValue={item?.title||item?.description.slice(0,160)||ctx.draft.current.title}/>
+ <ReportField label="Description" name="description" area required minLength={3} maxLength={1500} hint={template?hints[template]+' · add observed timing and impact':'Describe what changed and when'} defaultValue={item?.description||ctx.draft.current.description}/>
+ <div className="pair"><ReportField label="Service" name="service" list="services" required maxLength={160} hint="payments-api" defaultValue={item?.service||ctx.draft.current.service}/><datalist id="services">{ctx.data.service.map(s=><option key={s.id}>{s.name}</option>)}</datalist>
+ <ReportField label="Severity" name="severity" hint="P1 for critical impact, P4 for minor issues" options={['P1','P2','P3','P4']} defaultValue={item?.severity||ctx.draft.current.severity||'P2'}/></div>
+ <details><summary>Additional context & logs</summary><div className="stack">
+ {!item&&<ReportField label="Incident ID" name="id" required pattern="[A-Za-z0-9][A-Za-z0-9_\-]{0,47}" defaultValue={'INC-'+crypto.randomUUID().slice(0,6).toUpperCase()} hint="INC-123"/>}
+ <ReportField label="Logs · remove secrets" name="logs" area maxLength={4000} hint="connection acquisition timeout" defaultValue={item?.logs}/>
+ {Object.entries({...optional,deployment:'v2.0.1',tags:'checkout, database'}).map(([name,hint])=><ReportField key={name} label={name[0].toUpperCase()+name.slice(1).replace(/[A-Z]/g,x=>' '+x.toLowerCase())} name={name} type={name==='monitoring'?'url':'text'} maxLength={300} hint={hint} defaultValue={item?.context?.[name]??item?.[name]??ctx.draft.current[name]}/>)}
+ <label>Assigned responder<select name="owner" defaultValue={item?.owner}><option value="">Unassigned</option>{ctx.data.members.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
+ <ReportField label="Future evidence retrieval" name="retrieval" hint="Exclude to omit this report from future recall" options={['Include','Exclude']} defaultValue={item?.retrieval}/></div></details>
+ <small>Quick draft in memory only · Logs excluded · {ctx.demo?'Use synthetic inputs only':'Do not enter secrets'}</small></div>
+ </Editor>
 }
 export function List({ ctx, items }) {
   return (
@@ -121,7 +68,7 @@ export function List({ ctx, items }) {
           <Link key={i.id} to={ctx.link('incidents', i.id)}>
             <span className={'tag ' + i.severity}>{i.severity}</span>
             <div>
-              <b>{i.description}</b>
+              <b>{i.title||i.description}</b>
               <p>
                 {i.id} · {i.service} · {date(i.created)}
               </p>
@@ -208,7 +155,7 @@ function Browse({ ctx }) {
     <div className="stack">
       {memory && (
         <div className="box">
-          <h2>Resolution memory</h2>
+          <h2>Resolution memory</h2><div className="timeline">{rows.slice(0,5).map(i=><Link key={i.id} to={ctx.link('incidents',i.id)}><small>{i.id} / {i.service}</small> {i.rootCause} → {i.resolution}</Link>)}</div>
           <p>
             Workspace history · Retrieval{' '}
             {ctx.space.memory ? 'enabled' : 'disabled'} · External memory off
@@ -440,7 +387,8 @@ function Detail({ ctx, item: i }) {
         <small>
           {i.id} / {i.service}
         </small>
-        <h2>{i.description}</h2>
+        <h2>{i.title||i.description}</h2>{i.title&&<p>{i.description}</p>}
+ {i.context&&Object.values(i.context).some(Boolean)&&<details><summary>Reported context</summary>{Object.entries(i.context).map(([k,v])=>v&&<p key={k}>{k} · {v}</p>)}</details>}
         <span className={'tag ' + i.severity}>{i.severity}</span>
         <span className="tag">{i.status}</span>
         <p>
@@ -494,7 +442,7 @@ function Detail({ ctx, item: i }) {
           </div>
         )}
       </section>
-      {panel === 'Edit' && <IncidentForm ctx={ctx} item={i} />}
+      <Assistant item={i} run={runs[0]}/> {panel === 'Edit' && <IncidentForm ctx={ctx} item={i} />}
       {panel === 'Resolve' && (
         <Editor
           ctx={ctx}
@@ -571,7 +519,7 @@ export default function Pages(ctx) {
         </p>
       )}
       {panel === 'New incident' && <IncidentForm ctx={ctx} />}
-      {page === 'incidents' && id ? (
+      {!page||page==='lesson'?<Atlas ctx={ctx}/>:page === 'incidents' && id ? (
         <Detail ctx={ctx} item={data.incident.find((i) => i.id === id)} />
       ) : page === 'incidents' || page === 'memory' ? (
         <Browse ctx={ctx} />
@@ -592,7 +540,7 @@ export default function Pages(ctx) {
             </details>
           ))}
         </div>
-      ) : !page || page === 'analytics' ? (
+      ) : page==='overview' || page === 'analytics' ? (
         <Dashboard ctx={ctx} />
       ) : (
         <Extras ctx={ctx} />

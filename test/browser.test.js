@@ -68,6 +68,8 @@ test('Chromium workflows', async (t) => {
     await visible('Interactive demo');
     await inspect('home');
     await link('Interactive demo');
+    await p.getByRole('heading',{name:'Incident Atlas'}).waitFor();
+    if(width<=900)await button('Navigation');await link('Overview');
     await visible('Recent incidents');
     await inspect('overview');
     await p.locator('.list a').first().click();
@@ -85,6 +87,8 @@ test('Chromium workflows', async (t) => {
     await p.reload();
     await visible('Investigation history · 2');
     await button('Reset demo');
+    await p.getByRole('heading',{name:'Incident Atlas'}).waitFor();
+    if(width<=900)await button('Navigation');await link('Overview');
     await visible('Recent incidents');
     const nav = async (name) => {
       if (width <= 900) await button('Navigation');
@@ -109,8 +113,11 @@ test('Chromium workflows', async (t) => {
     await fill('Email', email);
     await fill('Password', pass);
     await button('Create workspace');
+    await p.getByRole('heading',{name:'Incident Atlas'}).waitFor();
+    if(width<=900)await button('Navigation');await link('Overview');
     await visible('Recent incidents');
     await button('New incident');
+    await fill('Incident title','Synthetic test outage');
     await fill('Description', 'Synthetic test outage');
     await fill('Service', 'payments-api');
     await button('Create incident');
@@ -143,7 +150,7 @@ test('Chromium workflows', async (t) => {
     await fill('Email', email);
     await fill('Password', pass);
     await button('Sign in');
-    await visible('Synthetic test outage');
+    await p.getByRole('heading',{name:'Incident Atlas'}).waitFor();await visible('Synthetic test outage');
     await p.keyboard.press('Control+k');
     await p.getByRole('dialog').waitFor();
     await p.keyboard.press('Escape');

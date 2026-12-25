@@ -1,3 +1,4 @@
+import {learning} from './learning.js'
 import { googleEnabled } from './google.js';
 import { reports } from './queries.js';
 import { timingSafeEqual, createHash } from 'node:crypto';
@@ -35,7 +36,7 @@ const version =
 app.get('/healthz', (_, res) => res.json({ ok: true, version }));
 app.get('/readyz', async (_, res) => {
   const result = await q(
-    "select 1 from platform_migrations where version='002-google'",
+    "select 1 from platform_migrations where version='003-atlas'",
   );
   res.status(result.length ? 200 : 503).json({ ok: !!result.length, version });
 });
@@ -78,6 +79,7 @@ app.get('/api/config', (_, res) =>
     version,
   }),
 );
+app.use('/api/learning',identify,learning)
 app.use('/api/demo', demo);
 app.post('/api/hook', limit(30, 60000, 'hook'), hook);
 app.use('/api/w/:wid', identify, membership, settings, reports, resources);
