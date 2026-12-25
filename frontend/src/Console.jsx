@@ -1,3 +1,4 @@
+import { GoogleLink } from './Google';
 import { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -455,6 +456,7 @@ export default function Console({ demo }) {
                     </label>
                     <button>Update account</button>
                   </form>
+                  <GoogleLink user={user} />
                   <details>
                     <summary>Data and privacy</summary>
                     <div className="stack">

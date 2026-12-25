@@ -1,3 +1,4 @@
+import { startGoogle } from './Google';
 import { Verification } from './Verification';
 import { useEffect, useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -409,6 +410,38 @@ export function Access({ signup = false }) {
     go = useNavigate();
   const [verified, ready] = useState(false),
     [attempt, retry] = useState(0);
+  const [google, enable] = useState(false);
+  useEffect(() => {
+    if (preview) return;
+    api('/config')
+      .then((config) => enable(config.google === true))
+      .catch(() => enable(false));
+    const result = new URLSearchParams(location.search).get('google');
+    if (result === 'failed')
+      fail(
+        'Google sign-in could not be verified. Try again or sign in with your password.',
+      );
+    if (result === 'unlinked')
+      fail(
+        'To link Google, sign in with your password and open Profile. New here? Create an account with Google.',
+      );
+  }, []);
+  async function googleStart(e) {
+    wait(true);
+    try {
+      const challenge = new FormData(e.currentTarget.form).get(
+        'cf-turnstile-response',
+      );
+      await startGoogle(signup ? 'register' : 'login', {
+        'cf-turnstile-response': challenge,
+      });
+    } catch (e) {
+      fail(e.message);
+      wait(false);
+      ready(false);
+      retry((v) => v + 1);
+    }
+  }
   if (preview)
     return (
       <main className="skeleton">
@@ -486,6 +519,15 @@ export function Access({ signup = false }) {
             </p>
           )}
           {signup && <Verification key={attempt} ready={ready} />}
+          {google && (
+            <button
+              type="button"
+              onClick={googleStart}
+              disabled={busy || (signup && !verified)}
+            >
+              {signup ? 'Sign up with Google' : 'Sign in with Google'}
+            </button>
+          )}
           {error && <p role="alert">{error}</p>}
           <button className="primary" disabled={busy || (signup && !verified)}>
             {busy ? 'Please wait…' : signup ? 'Create workspace' : 'Sign in'}

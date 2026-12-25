@@ -40,3 +40,20 @@ Disable deployment gates during rollback. Inspect `npx wrangler deployments list
 | [Hyperdrive Free](https://developers.cloudflare.com/hyperdrive/platform/pricing/) | 100,000 queries/day. Not provisioned because the Worker opens no database connections. |
 
 No artificial keep-alives. Retry safe reads after a 503. Check state before retrying writes. Respect quota responses. Only opt into Groq with a free account and provider limits. Budget reservations can count failed attempts.
+
+## Google sign-in
+
+Create a Google OAuth **Web application** client. Configure these exact values in the Google Cloud console. The production address is the planned full Worker. The synthetic preview and the backend origin must stay out of the OAuth redirect list.
+
+| Environment | Authorized JavaScript origin | Authorized redirect URI |
+|---|---|---|
+| Development | `http://localhost:5173` | `http://localhost:5173/api/auth/google/callback` |
+| Production | `https://opsmind-portfolio.nemurisrikargoud.workers.dev` | `https://opsmind-portfolio.nemurisrikargoud.workers.dev/api/auth/google/callback` |
+
+Use the origin column as APP_ORIGIN without a trailing slash. The backend generates the redirect from this fixed value. Vite forwards /api to Express during npm run dev. Use localhost consistently. The full production Worker forwards the callback and allows only fixed same-origin return paths. Keep callback query strings out of access logs.
+
+Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET only in the root ignored .env for local Express and the private Node service environment for hosting. Rotate any client secret shared through chat or source control. Restart Express after configuration. Avoid VITE_ prefixes. No client credentials belong in Workers Static Assets or Worker variables. Without both settings the UI hides Google and the endpoints return 503.
+
+Run npm run migrate with MIGRATION_DATABASE_URL before updating a hosted server. Grant the runtime role access to google_accounts and google_flows. Local PGlite applies the additive tables on startup. Leave Turnstile enabled for registration. If Google consent is in testing mode, add test users in the Google console.
+
+New users choose **Sign up with Google** on /register. This creates a separate private workspace using the verified Google identity. Existing password users sign in normally and open **Profile → Link Google account**. Confirm the password, then select the Google account with the same verified email. Future logins use **Sign in with Google**. Revoking an OpsMind session does not sign the browser out of Google.

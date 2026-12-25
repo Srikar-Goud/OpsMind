@@ -1,39 +1,30 @@
 import { eraseAccount, eraseSpace, purgeLogs } from './privacy.js';
-import { randomBytes, scrypt, createHash, timingSafeEqual } from 'node:crypto';
-import { promisify } from 'node:util';
 import { z } from 'zod';
 import { Router } from 'express';
 import { limit, verifyChallenge } from './abuse.js';
 export { limit };
 import { q, tx, uid, check, audit, allowedAI } from './db.js';
-export const token = () => randomBytes(32).toString('hex');
-export const hash = (s) => createHash('sha256').update(s).digest('hex');
-const derive = (p, s) =>
-  promisify(scrypt)(p, s, 64, { N: 32768, r: 8, p: 3, maxmem: 67108864 });
+import {
+  token,
+  hash,
+  digest,
+  workspace,
+  cookie,
+  options,
+  rotate,
+  setSession,
+  derive,
+  matches,
+} from './session.js';
+import { google, googleEnabled } from './google.js';
+export { token, hash };
 const name = z.string().trim().min(2).max(70);
 const login = z.object({
   email: z.email().max(250).toLowerCase(),
   password: z.string().min(12).max(128),
 });
-const secure = process.env.NODE_ENV === 'production';
-const cookie = secure ? '__Host-ops' : 'ops';
-const ttl = 86400000;
-const options = { httpOnly: true, secure, sameSite: 'lax', path: '/' };
 export const auth = Router();
-async function workspace(sql, user, label) {
-  const wid = uid();
-  await sql('insert into spaces(id,name) values($1,$2)', wid, label);
-  await sql("insert into members values($1,$2,'owner')", wid, user);
-  await audit(sql, wid, user, 'Created workspace');
-  return wid;
-}
-const digest = (req) =>
-  hash(
-    (req.headers.cookie || '')
-      .split('; ')
-      .find((v) => v.startsWith(cookie + '='))
-      ?.split('=')[1] || '',
-  );
+auth.use('/auth/google', google);
 auth.post(
   ['/login', '/register'],
   limit(12, 900000, 'identity'),
@@ -48,8 +39,10 @@ auth.post(
         process.env.EDGE_SECRET ? req.get('X-Ops-Client-IP') : req.ip,
       );
     const [user] = await q('select * from users where email=$1', input.email);
-    const [salt, expected] = user?.password.split(':') || [token(), ''];
-    const key = await derive(input.password, salt);
+    const salt = token();
+    const key = register
+      ? await derive(input.password, salt)
+      : await matches(input.password, user?.password);
     const secret = token();
     const id = user?.id || uid();
     const deny =
@@ -65,25 +58,10 @@ auth.post(
           salt + ':' + key.toString('hex'),
         );
         await workspace(sql, id, input.workspace);
-      } else
-        check(
-          user && timingSafeEqual(key, Buffer.from(expected, 'hex')),
-          400,
-          deny,
-        );
-      await sql(
-        'delete from sessions where digest=$1 or expires<=$2',
-        digest(req),
-        Date.now(),
-      );
-      await sql(
-        'insert into sessions values($1,$2,$3)',
-        hash(secret),
-        id,
-        Date.now() + ttl,
-      );
+      } else check(user && key, 400, deny);
+      await rotate(sql, req, id, secret);
     });
-    res.cookie(cookie, secret, { ...options, maxAge: ttl }).json({ ok: true });
+    setSession(res, secret).json({ ok: true });
   },
 );
 auth.post('/logout', async (req, res) => {
@@ -104,6 +82,11 @@ auth.use(identify);
 auth.get('/me', async ({ user }, res) =>
   res.json({
     ...user,
+    google: googleEnabled,
+    googleLinked:
+      googleEnabled &&
+      !!(await q('select uid from google_accounts where uid=$1', user.id))
+        .length,
     spaces: await q(
       'select id,name,role,memory,ai from spaces join members on wid=id where uid=$1 order by name',
       user.id,

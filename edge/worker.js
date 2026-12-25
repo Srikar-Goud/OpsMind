@@ -50,7 +50,15 @@ export default {
         !upstream.headers.get('Content-Type')?.includes('application/json')
       )
         return unavailable();
-      if (upstream.status >= 300 && upstream.status < 400) return unavailable();
+      if (upstream.status >= 300 && upstream.status < 400) {
+        const oauthReturn =
+          pathname === '/api/auth/google/callback' &&
+          upstream.status === 303 &&
+          ['/app', '/login?google=failed', '/login?google=unlinked'].includes(
+            upstream.headers.get('location'),
+          );
+        if (!oauthReturn) return unavailable();
+      }
       const out = new Response(upstream.body, upstream);
       out.headers.set('Cache-Control', 'no-store');
       out.headers.set('X-Ops-Edge-Version', env.VERSION?.id || 'local');

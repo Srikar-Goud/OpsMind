@@ -15,7 +15,11 @@ try {
   const rollback = process.argv.includes('--rollback');
   for (const file of rollback
     ? ['migrations/001-rollback.sql']
-    : ['schema.sql', 'migrations/001-platform.sql']) {
+    : [
+        'schema.sql',
+        'migrations/001-platform.sql',
+        'migrations/002-google.sql',
+      ]) {
     await client.query(readFileSync(new URL(file, import.meta.url), 'utf8'));
   }
   await client.query(

@@ -18,7 +18,11 @@ const db = url
 if (url) {
   db.on('error', (e) => console.error('Idle connection lost', e.code));
 } else {
-  for (const file of ['./schema.sql', './migrations/001-platform.sql'])
+  for (const file of [
+    './schema.sql',
+    './migrations/001-platform.sql',
+    './migrations/002-google.sql',
+  ])
     await db.exec(readFileSync(new URL(file, import.meta.url), 'utf8'));
 }
 const query =

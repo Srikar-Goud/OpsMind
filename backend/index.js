@@ -1,3 +1,4 @@
+import { googleEnabled } from './google.js';
 import { reports } from './queries.js';
 import { timingSafeEqual, createHash } from 'node:crypto';
 import { demo } from './demo.js';
@@ -34,7 +35,7 @@ const version =
 app.get('/healthz', (_, res) => res.json({ ok: true, version }));
 app.get('/readyz', async (_, res) => {
   const result = await q(
-    "select 1 from platform_migrations where version='001-platform'",
+    "select 1 from platform_migrations where version='002-google'",
   );
   res.status(result.length ? 200 : 503).json({ ok: !!result.length, version });
 });
@@ -69,6 +70,7 @@ app.use(
 );
 app.get('/api/config', (_, res) =>
   res.json({
+    google: googleEnabled,
     siteKey: process.env.TURNSTILE_SITE_KEY || null,
     registration:
       !prod ||

@@ -56,3 +56,7 @@ Production POST /register also requires cf-turnstile-response. GET /config retur
 | POST /delete-workspace | Owner-only, confirm equal to exact workspace name |
 
 The temporary Cloudflare preview accepts only health, configuration and synthetic demo requests.
+
+## Google authentication
+
+GET /api/config includes a boolean google flag. POST /api/auth/google/start accepts intent login, register or link. Registration uses the usual Turnstile field. Linking also requires the existing session and password. The response contains a Google authorization URL. GET /api/auth/google/callback consumes the returned state and authorization code, then redirects to /app or a fixed /login error path. GET /api/me reports googleLinked for the signed-in user.
