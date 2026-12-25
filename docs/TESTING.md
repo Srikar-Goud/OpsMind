@@ -24,4 +24,13 @@ The verified Linux run used CHROMIUM_PATH=/usr/bin/chromium and CAPTURES pointin
 
 Use a fresh Chromium context per load, the built same-origin server and a 900 px viewport height. Observe largest-contentful-paint and unexpected layout-shift entries for about three seconds after the hero appears. Repeat three times per width. The reported shift sum covers this observation window. It is not a full-session field measurement. Inspect animation-frame intervals independently. No lab metric here establishes real-user INP.
 
-The dashboard filters on incident creation date. Active excludes resolved records. Critical means active P1. MTTA averages time from creation to first acknowledgment for records with an acknowledgment. MTTR averages time from creation to latest resolution for currently resolved records. Both round to minutes. Missing samples display a dash. Trends use UTC, omit days without a recorded incident and show up to fourteen active dates. Root causes group exact strings. Category bars display up to eight groups. The snapshot limit applies to all these calculations.
+The dashboard filters on incident creation date. Active excludes resolved records. Critical means active P1. MTTA averages time from creation to first acknowledgment for records with an acknowledgment. MTTR averages time from creation to latest resolution for currently resolved records. Both round to minutes. Missing samples display a dash. Trends use UTC, omit days without a recorded incident and show up to fourteen active dates. Root causes group exact strings. Category bars display up to eight groups. Authenticated metrics are aggregated in PostgreSQL over all matching incidents. Demo metrics use its bounded dataset.
+
+## 2.1 focused checks
+
+- test/access.test.js also checks pagination over 510 archived records, deep links, concurrent edits, owner export and deletion, read receipts and service IDs.
+- test/platform.test.js covers migration, rollback, synthetic import failure, quota transaction boundaries and mocked Turnstile verdicts.
+- tooling/check-provider.mjs sends a synthetic request using a privately supplied GROQ_API_KEY only when run explicitly. Never include it in ordinary CI or public demo traffic.
+- tooling/edge-smoke.mjs defaults to the full local Worker on port 8799 and checks direct origin denial on port 18920. Use QA_EDGE with the synthetic preview to test its smaller surface. The remote path creates no account.
+
+The 2.0 release review is historical. See the [current deployment notes](DEPLOYMENT.md) for active boundaries.

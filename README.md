@@ -1,8 +1,8 @@
-# OpsMind 2.0
+# OpsMind 2.1
 
-OpsMind helps responders investigate an incident, compare it with resolved history and record the human decision. It cannot run remediation commands. This branch is a staging build. Use synthetic data only.
+OpsMind helps responders investigate an incident, compare it with resolved history and record the human decision. It cannot run remediation commands. The Cloudflare preview exposes only a synthetic simulation. Account features require the separate PostgreSQL deployment. Use synthetic data only.
 
-[Staging](https://opsmind-v2-staging-cb51.onrender.com/) · [Public simulation](https://opsmind-v2-staging-cb51.onrender.com/demo) · [Release review](RELEASE_REVIEW.md)
+[Cloudflare portfolio preview](https://opsmind-portfolio-preview.nemurisrikargoud.workers.dev/) · [2.0 staging](https://opsmind-v2-staging-cb51.onrender.com/) · [Public simulation](https://opsmind-v2-staging-cb51.onrender.com/demo) · [Release review](docs/RELEASE_REVIEW.md)
 
 ## Run it
 
@@ -33,10 +33,10 @@ Open http://127.0.0.1:8787. A single local process owns the embedded PostgreSQL 
 
 ## Engineering guide
 
-- [Architecture and data flow](ARCHITECTURE.md)
-- [Security model and permission matrix](SECURITY.md)
-- [API contract](API.md)
-- [Local and staging deployment](DEPLOYMENT.md)
-- [Reproduce the checks](TESTING.md)
-- [Learning guide and interview exercises](LEARNING_GUIDE.md)
-- [Implementation checkpoints](IMPLEMENTATION.md)
+- [Architecture and data flow](docs/ARCHITECTURE.md)
+- [Security model and permission matrix](docs/SECURITY.md)
+- [API contract](docs/API.md)
+- [Local and staging deployment](docs/DEPLOYMENT.md)
+- [Reproduce the checks](docs/TESTING.md)
+- [Learning guide and interview exercises](docs/LEARNING_GUIDE.md)
+- [Implementation checkpoints](docs/IMPLEMENTATION.md)

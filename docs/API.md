@@ -40,3 +40,19 @@ POST /api/hook with Authorization using the Bearer scheme and an Idempotency-Key
 ```
 
 Success returns 200. A duplicate delivery or ID returns 409. A failed insert rolls back its delivery marker. Accepted deliveries appear under Integrations. Rejected attempts are not persisted. Other responses include 400 invalid input, 401 missing session or credential, 403 authorization or origin failure, 404 unavailable record, 413 oversized body, 429 throttling and 500 unexpected service error.
+
+## 2.1 additions
+
+Production POST /register also requires cf-turnstile-response. GET /config returns the public site key and whether registration is open. POST /delete-account accepts confirm equal to the email and rejects owners of remaining workspaces. The following paths follow /api/w/:wid.
+
+| Path | Contract |
+|---|---|
+| GET /incidents | Zero-based page, limit 1–100, term, service, owner, severity, status, days and sort (Newest, Oldest, Severity). Returns items, total and page |
+| GET /state?focus=ID | Adds the requested incident and associated history to recent records |
+| GET /analytics?days=30 | Totals, response times in minutes and grouped counts by UTC dates, services, causes and severity |
+| POST /read | ids array of up to 100 visible event IDs, scoped to current member |
+| GET /export | Owner-only workspace records in JSON without credential tables or delivery keys |
+| POST /purge-logs | Owner-only, days between 1 and 3650 since resolution |
+| POST /delete-workspace | Owner-only, confirm equal to exact workspace name |
+
+The temporary Cloudflare preview accepts only health, configuration and synthetic demo requests.

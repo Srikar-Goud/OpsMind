@@ -1,11 +1,12 @@
 # System design
 
-A single Express service serves the compiled Vite application, routes nested paths and terminates the application session. Render terminates TLS. This avoids cross-site cookie and CORS dependencies. The original project stored arrays in JSON. There was no Atlas installation. PostgreSQL provides unique constraints, transactions and row locks for the invariants that matter here. Local PGlite runs the same DDL without an external service.
+Workers Static Assets serves Vite with SPA navigation fallback. The full Worker routes API traffic to a separate Express origin. The synthetic preview uses an explicit subset of the older staging demo API. See [deployment](DEPLOYMENT.md) for cutover status. This avoids cross-site cookie and CORS dependencies. The original project stored arrays in JSON. There was no Atlas installation. PostgreSQL provides unique constraints, transactions and row locks for the invariants that matter here. Local PGlite runs the same DDL without an external service.
 
 ```mermaid
 flowchart LR
-  B[React and Router] -->|same origin| E[Express]
-  E -->|demo cookie| D[Bounded synthetic memory]
+  B[React and Router] -->|same origin| C[Cloudflare Worker]
+  C -->|authenticated proxy| E[Express]
+  E -->|demo cookie| D[Bounded PostgreSQL simulations]
   E -->|session digest| A[Authentication]
   A --> M[Membership and role]
   M --> R[Workspace repository]
@@ -24,7 +25,7 @@ See backend/schema.sql and backend/db.js. Users have unique normalized emails. S
 
 Records use (wid, kind, id) as a primary key and JSONB for validated per-kind payloads. One index supports recent reads and another supports incident-linked lookup. Incident records carry status, timestamps, revision, service, responder, description, deployment, tags, logs and outcomes. A run embeds its recommendation array, canonical evidence snapshots, retrieval mode and timestamp. Separate decisions preserve reviewer and outcome. Events drive replay, the activity feed and in-app notifications. Service records embed dependency IDs. Runbooks embed steps. Version and completion records preserve the procedure and revision used. Delivery records deduplicate webhook events.
 
-The repository serializes mutations per workspace with a row lock and checks revisions for edits. Calls to AI are outside the lock. The incident revision is rechecked before the run commits. Demo code uses the same handlers against an isolated transient store, with no SQL or provider calls for its requests.
+The repository serializes mutations per workspace with a row lock and checks revisions for edits. Calls to AI are outside the lock. The incident revision is rechecked before the run commits. Demo code uses the same handlers against a separate, expiring simulation row. Each update locks the row before applying a local copy. The demo cannot call an AI provider.
 
 ## Investigation flow
 
@@ -50,4 +51,4 @@ Local ranking adds four for an exact service match and one per distinct shared t
 
 ## UI and trade-offs
 
-src/Public.jsx owns marketing, the story and access forms. src/Console.jsx lazy-loads the authenticated or simulated workspace. Dashboard, Pages and Operations separate analytics, incident workflows and operational tools. Native dialogs provide focus containment. Small SVG charts and a configured dependency map avoid a graph runtime for the current data size. The recent snapshot is capped at 500 entries per kind. The browser pages incidents ten at a time and refreshes after mutations. Beyond that cap older records may be inaccessible and metrics partial. A larger system needs cursor APIs, server-side aggregates, targeted reads and a reliable notification stream. Current reads across kinds are not one point-in-time snapshot.
+frontend/src/Public.jsx owns marketing, the story and access forms. frontend/src/Console.jsx lazy-loads the authenticated or simulated workspace. Dashboard, Pages and Operations separate analytics, incident workflows and operational tools. Native dialogs provide focus containment. Small SVG charts and a configured dependency map avoid a graph runtime for the current data size. The recent snapshot is capped at 500 entries per kind. The incident list, command palette and CSV use paginated queries. Detail links request focused history and dashboard aggregates cover the full workspace. Other collections and investigation candidates still use a recent window. Offset pages can shift during writes. Multi-query reads are not point-in-time snapshots.
