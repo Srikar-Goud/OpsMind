@@ -308,7 +308,7 @@ const Cells = memo(
     a.color === b.color &&
     a.state.pool &&
     a.state.used === b.state.used &&
-    a.t >= 10 === b.t >= 10 &&
+    (a.t >= 10) === (b.t >= 10) &&
     (a.t < 3
       ? Math.floor(a.t * 4) === Math.floor(b.t * 4)
       : a.t < 10 || a.t >= 10.5),

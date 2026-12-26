@@ -14,7 +14,7 @@ try {
       reducedMotion: width === 768 ? 'reduce' : 'no-preference',
       bypassCSP: true,
     });
-    p.setDefaultTimeout(15000);
+    p.setDefaultTimeout(30000);
     const errors = [];
     p.on('pageerror', (e) => errors.push(e.message));
     p.on('request', (r) => {

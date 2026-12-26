@@ -14,3 +14,7 @@ Premium refinement from 5cc7aa5. Verified all six comparison areas. Home and das
 ### Operational refinement
 - Grouped navigation, added an accessible missing-route view, real counts, workspace and profile context, investigation queue, integration states, settings guidance, form examples and semantic dependency edges.
 - Added scoped analytics reuse and layout-shaped placeholders. Browser check caught stale story offsets after lazy content loaded. Refresh the scroll bounds on content resize.
+
+### Player review
+- Compared the scene clock, diagram renderer and preview implementation byte for byte against 5cc7aa5. Shared data and backend remain unchanged. Moved hover controls out of the diagram after inspecting the 390px screenshot.
+- Static checks passed at 320 and 390 including demo request isolation. The first concurrent run timed out in Chromium, so repeat focused workflows and measure frame pacing without parallel builds.

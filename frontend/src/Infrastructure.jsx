@@ -287,7 +287,7 @@ export default function Infrastructure() {
             fill="none"
             stroke="white"
             strokeWidth="4"
-            strokeDasharray="7 19"
+            strokeDasharray="7 27"
             className="flowPipe"
           />
         </g>
