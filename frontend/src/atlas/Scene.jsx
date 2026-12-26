@@ -1,13 +1,5 @@
 import { memo, useEffect, useState, useRef } from 'react';
-import {
-  Play,
-  Pause,
-  Repeat,
-  RotateCcw,
-  Maximize,
-  SkipBack,
-  SkipForward,
-} from 'lucide-react';
+import {Play,Pause,Maximize} from 'lucide-react'
 import { library } from '../../../shared/library.js';
 
 export const reduced = () =>
@@ -535,13 +527,13 @@ export function Player({ c }) {
   const ref = useRef(),
     [play, set] = useState(!reduced()),
     [speed, rate] = useState(1),
-    [loop, repeat] = useState(false),
+
     [wide, expand] = useState(false);
   const [t, jump] = useClock(
     ref,
     play,
     speed,
-    loop,
+    true,
     c.duration,
     undefined,
     true,
@@ -610,13 +602,13 @@ export function Player({ c }) {
           </button>
         ))}
       </div>
-      <div
-        className="storyFrame"
-        style={{
-          opacity: loop ? 0.15 + 0.85 * clamp(Math.min(t, 13 - t) * 2) : 1,
-        }}
-      >
-        <Diagram c={c} t={t} />
+      <div className="storyFrame">
+        <div className="sceneWindow">
+          {t>12.5&&<div className="underFrame" aria-hidden="true" style={{opacity:(t-12.5)*2}}><Diagram c={c} t={0}/></div>}
+          <div style={{opacity:Math.min(1,(13-t)*2)}}><Diagram c={c} t={t}/></div>
+          <button className="frameToggle" aria-label={play?'Pause':'Play'} onClick={toggle}><span>{play?<Pause/>:<Play/>}</span></button>
+          <button className="frameFull" aria-label="Fullscreen" onClick={full}><Maximize/></button>
+        </div>
         <div className="caption" aria-live="polite">
           <strong>
             {stage === 2
@@ -630,8 +622,8 @@ export function Player({ c }) {
           <p className={stage === 2 ? 'mono' : ''}>{caption}</p>
         </div>
       </div>
-      <input
-        aria-label="Playback position"
+      <div className="playStrip"><input style={{'--played':(100*t/c.duration)+'%'}}
+        aria-label="Playback position" 
         type="range"
         min="0"
         max={c.duration}
@@ -642,32 +634,6 @@ export function Player({ c }) {
           jump(+e.target.value);
         }}
       />
-      <div className="tools">
-        {[
-          [play ? 'Pause' : 'Play', play ? Pause : Play, toggle],
-          [
-            'Replay',
-            RotateCcw,
-            () => {
-              jump(0);
-              set(true);
-            },
-          ],
-          ['Previous stage', SkipBack, () => move(-1)],
-          ['Next stage', SkipForward, () => move(1)],
-          ['Loop', Repeat, () => repeat(!loop)],
-          ['Fullscreen', Maximize, full],
-        ].map(([name, Icon, fn]) => (
-          <button
-            key={name}
-            aria-label={name}
-            title={name}
-            aria-pressed={name === 'Loop' ? loop : undefined}
-            onClick={fn}
-          >
-            <Icon />
-          </button>
-        ))}
         <select
           aria-label="Playback speed"
           value={speed}
@@ -679,7 +645,7 @@ export function Player({ c }) {
             </option>
           ))}
         </select>
-        <small>{t.toFixed(1)} / 13 s</small>
+
       </div>
       <small>
         Illustrative replay · Synthetic values · Space to play, arrows for

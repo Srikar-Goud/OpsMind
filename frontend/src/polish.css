@@ -1,0 +1,12 @@
+.sceneWindow{position:relative;display:grid;isolation:isolate}
+.sceneWindow>div{grid-area:1/1}
+.sceneWindow .frameToggle,.sceneWindow .frameFull{position:absolute;opacity:0;transition:opacity .18s}
+.sceneWindow .frameToggle{inset:0;width:100%;height:100%;background:none;border:0}
+.frameToggle span,.frameFull{background:var(--panel);border:1px solid var(--line);padding:10px;border-radius:50%}
+.sceneWindow .frameFull{right:0;bottom:0}
+.sceneWindow:hover button,.sceneWindow:focus-within button,.sceneWindow button[aria-label=Play]{opacity:1}
+.playStrip{display:flex;align-items:center;gap:18px;margin:8px 0}
+.playStrip select{width:auto;padding:7px;border-radius:7px;font-size:13px}
+.player .playStrip input{appearance:none;cursor:pointer;background:linear-gradient(to right,var(--accent) var(--played),var(--line) var(--played)) center/100% 3px no-repeat;height:36px;border:0}
+.playStrip input::-webkit-slider-thumb{appearance:none;background:var(--accent);width:10px;height:10px;border-radius:50%}
+@media(hover:none){.sceneWindow .frameToggle span{position:absolute;right:0;top:-28px;padding:5px}.sceneWindow .frameToggle{opacity:1}}

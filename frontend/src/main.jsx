@@ -6,6 +6,7 @@ import { lazy, Suspense } from 'react';
 import { Home, Access, Recovery } from './Public';
 import './styles.css';
 import './editorial.css';
+import './polish.css';
 const system = matchMedia('(prefers-color-scheme: light)');
 function apply() {
   document.documentElement.dataset.theme =
