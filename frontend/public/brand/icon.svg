@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -22 128 128" role="img" aria-label="OpsMind">
-<style>@media(prefers-color-scheme:dark){[fill="#202A36"]{fill:#fffdf9}}</style><path fill="#202A36" d="M1 28 16 21V51L39 64 63 51V40Q63 37 66 39L76 45Q78 46 78 49V59Q78 63 74 65L43 83Q39 85 35 83L4 65Q1 63 1 59Z"/>
+<rect x="-5" y="-22" width="128" height="128" rx="20" fill="#FFFDF9"/><path fill="#202A36" d="M1 28 16 21V51L39 64 63 51V40Q63 37 66 39L76 45Q78 46 78 49V59Q78 63 74 65L43 83Q39 85 35 83L4 65Q1 63 1 59Z"/>
 <path fill="#202A36" d="M46 1Q48 1 50 2L89 25 105 16Q108 14 111 16L115 19Q117 21 117 24V33L92 47Q89 49 86 47L46 20Z"/>
 <path fill="#E46D35" d="M1 44V29Q1 26 5 24L42 2Q46 0 50 2L64 10 46 20 16 37Z M102 42 117 33V61Q117 64 114 66L104 72Q102 73 102 71Z"/>
 <path fill="#E46D35" d="m23 40 16-8 17 8-17 9Z"/>

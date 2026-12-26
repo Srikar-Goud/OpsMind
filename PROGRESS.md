@@ -44,3 +44,6 @@ Started from PR 4 at 7c8e709. Captured the baseline production build, homepage a
 ### Review checks
 - Confirmed by Git comparison with 7c8e709 that frontend/src/atlas, shared, backend and edge are unchanged. Six-width local browser pass including reduced motion at 768, mouse drag at 1440, touch swipe at 390 and both themes. No axe findings on the sampled home or overview in either theme at 390 or 1440.
 - Tightened the scatter distance and sticky header, paused infrastructure motion in hidden tabs, and clamped the visible gallery range for overscroll. Added regression checks for keyboard and drag snapping, accidental navigation, and unexpected cross-origin or API requests in static mode.
+
+### Visual review handoff
+All four required jobs passed on ec01dd9 in Actions run 51968057477. The recording reached Learn. Benchmark methodology, results, reference limitations and local instructions are in docs/SIGNAL_UI.md. Backed the compact OM icon with light neutral so dark OS preference cannot make the charcoal paths disappear on the collapsed sidebar. No deploy or merge.
