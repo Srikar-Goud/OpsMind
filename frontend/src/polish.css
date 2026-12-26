@@ -1603,7 +1603,7 @@ dialog[open] {
 }
 .nodeInspectorSteps button[aria-pressed='true'] {
   background: var(--signal);
-  color: #121b24;
+  color: #000;
   border-color: var(--signal);
 }
 @media (max-width: 800px) {
