@@ -1458,3 +1458,177 @@ dialog[open] {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Final motion acceptance: recognisable headline masking and directional nav. */
+.siteShell .intro .heroLine {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow: clip;
+  padding-bottom: .09em;
+  margin-bottom: -.09em;
+}
+.siteShell .intro .heroLineText { display: block; width: max-content; max-width: 100%; }
+.siteShell .intro .heroLine em { font-style: normal; }
+@media (min-width: 1081px) {
+  .siteShell .mast nav { position: relative; }
+  .siteShell .mast .navCursor {
+    position: absolute;
+    left: 0;
+    bottom: -5px;
+    height: 3px;
+    width: var(--nav-w, 0px);
+    border-radius: 99px;
+    transform: translateX(var(--nav-x, 0px));
+    background: var(--signal);
+    opacity: var(--nav-visible, 0);
+    transition: transform .25s cubic-bezier(.18,.8,.2,1),width .25s cubic-bezier(.18,.8,.2,1),opacity .18s;
+    pointer-events: none;
+  }
+  .siteShell .mast nav a { background: none !important; }
+  .siteShell .mast nav a:focus-visible { text-decoration: underline; text-decoration-color: var(--signal); text-underline-offset: 8px; }
+}
+@media (max-width: 1080px) {
+  .siteShell .mast .navCursor { display: none; }
+}
+/* Scroll-linked workflow line. Each real step remains keyboard selectable. */
+@media (min-width: 801px) {
+  .siteShell .beatButtons {
+    position: relative;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+    padding-left: 2px;
+    margin-top: 23px;
+  }
+  .siteShell .beatButtons::before,
+  .siteShell .beatButtons::after {
+    content: '';
+    position: absolute;
+    top: 19px;
+    left: 17px;
+    width: 2px;
+    background: var(--line);
+    pointer-events: none;
+    border-radius: 8px;
+  }
+  .siteShell .beatButtons::before { height: calc(100% - 39px); }
+  .siteShell .beatButtons::after {
+    background: var(--signal);
+    height: min(var(--beat-progress, 0%), calc(100% - 39px));
+    transition: height .23s ease-out;
+  }
+  .siteShell .beatButtons button {
+    position: relative;
+    text-align: left;
+    padding: 9px 11px 9px 38px;
+    width: 100%;
+    border-radius: 8px;
+    font: 600 14px var(--ui);
+    border-color: transparent;
+    background: transparent;
+  }
+  .siteShell .beatButtons button::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--panel);
+    border: 2px solid var(--soft);
+    transform: translateY(-50%);
+    z-index: 1;
+    transition: background .22s,border-color .22s,box-shadow .22s;
+  }
+  .siteShell .beatButtons button[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--signal) 10%, transparent);
+    color: var(--ink);
+  }
+  .siteShell .beatButtons button[aria-pressed='true']::before {
+    border-color: var(--signal);
+    background: var(--signal);
+    box-shadow: 0 0 0 4px color-mix(in srgb,var(--signal) 18%, transparent);
+  }
+}
+/* Actual exploration, not just five-pixel hover shifts. */
+.machine { position: relative; }
+.machine .focusNode[role='button'] { cursor: pointer; outline: none; }
+.machine .focusNode[role='button']:focus-visible { filter: drop-shadow(0 0 12px var(--signal)); }
+.machine .nodeInspector {
+  position: absolute;
+  right: 0;
+  bottom: -10px;
+  width: min(295px, 45%);
+  padding: 15px 17px;
+  border-radius: 14px;
+  color: #fffdf9;
+  background: #202a36f2;
+  border: 1px solid #697a8b;
+  box-shadow: 0 20px 55px #0004;
+  backdrop-filter: blur(12px);
+  z-index: 3;
+}
+.nodeInspector > small {
+  color: #eeb68c;
+  font: 600 10px 'IBM Plex Mono',monospace;
+  letter-spacing: .04em;
+}
+.nodeInspector > strong {
+  display: block;
+  font: 650 19px/1.2 var(--display);
+  margin: 6px 0;
+}
+.nodeInspector > p {
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 0 0 12px;
+  color: #dde3ea;
+}
+.nodeInspectorSteps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.nodeInspectorSteps button {
+  border-radius: 5px;
+  min-height: 31px;
+  border: 1px solid #697a8b;
+  color: #edf1f4;
+  background: #303b49;
+  padding: 5px 8px;
+  font: 500 10px var(--ui);
+}
+.nodeInspectorSteps button[aria-pressed='true'] {
+  background: var(--signal);
+  color: #121b24;
+  border-color: var(--signal);
+}
+@media (max-width: 800px) {
+  .machine .nodeInspector { position: relative; right: auto; bottom: auto; width: 100%; padding: 14px; }
+  .nodeInspectorSteps button { min-height: 36px; }
+}
+/* Gallery cards move in depth as the scroll position changes; no new dependency. */
+.siteShell .lessonRail [data-slide] {
+  transform: translateY(var(--rail-depth-y, 0px));
+  transition: transform .24s ease-out;
+}
+.siteShell .lessonRail [data-slide] .poster > div {
+  transform: translateX(var(--rail-parallax, 0px));
+  transition: transform .16s ease-out;
+  will-change: transform;
+}
+.siteShell .lessonRail [data-slide]:hover {
+  box-shadow: 0 12px 34px #0001;
+}
+@media (prefers-reduced-motion: reduce) {
+  .siteShell .lessonRail [data-slide],
+  .siteShell .lessonRail [data-slide] .poster > div {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+.reduce .siteShell .lessonRail [data-slide],
+.reduce .siteShell .lessonRail [data-slide] .poster > div { transform: none !important; transition: none !important; }
