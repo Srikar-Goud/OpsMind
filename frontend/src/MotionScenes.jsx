@@ -161,13 +161,15 @@ export function EvidenceDeck() {
     if (!scene || !canMove()) return;
     const ctx = gsap.context(() => {
       const cards = gsap.utils.toArray('.evidenceCard');
+      // Keep every card opaque while it moves. Scrubbing opacity caused
+      // multiple layers of body text to become illegible at mid-scroll.
       gsap.fromTo(cards[1],
-        { x: 110, y: 150, rotation: 11, opacity: 0 },
-        { x: 18, y: 30, rotation: -3, opacity: 1, ease: 'none',
+        { x: 80, y: 420, rotation: 7 },
+        { x: 18, y: 30, rotation: -2, ease: 'none',
           scrollTrigger: { trigger: scene, start: 'top 80%', end: 'top 18%', scrub: 0.5 } });
       gsap.fromTo(cards[2],
-        { x: -85, y: 195, rotation: -12, opacity: 0 },
-        { x: 38, y: 60, rotation: 2, opacity: 1, ease: 'none',
+        { x: -70, y: 440, rotation: -8 },
+        { x: 38, y: 60, rotation: 2, ease: 'none',
           scrollTrigger: { trigger: scene, start: 'top 35%', end: 'bottom 42%', scrub: 0.5 } });
     }, ref);
     return () => ctx.revert();
