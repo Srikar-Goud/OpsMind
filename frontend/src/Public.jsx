@@ -4,12 +4,34 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import { api, Brand, Field } from './common';
-import Infrastructure from './Infrastructure'
-const preview = import.meta.env.VITE_DEMO_ONLY === 'true'
-export function Missing(){
-return <main className="missing"><Brand/><section><small>404 / Page not found</small><h1>There’s nothing at this address.</h1><p>Check the link or start again from the homepage.</p><Link className="btn primary" to="/">Go to home</Link> <Link className="btn" to="/demo">Open the demo</Link></section></main>
+import Infrastructure from './Infrastructure';
+const preview = import.meta.env.VITE_DEMO_ONLY === 'true';
+export function Missing() {
+  return (
+    <main className="missing">
+      <Brand />
+      <section>
+        <small>404 / Page not found</small>
+        <h1>There’s nothing at this address.</h1>
+        <p>Check the link or start again from the homepage.</p>
+        <Link className="btn primary" to="/">
+          Go to home
+        </Link>{' '}
+        <Link className="btn" to="/demo">
+          Open the demo
+        </Link>
+      </section>
+    </main>
+  );
 }
-function AuthArt(){return <aside><Infrastructure/><h2>Every incident teaches the next.</h2></aside>}
+function AuthArt() {
+  return (
+    <aside>
+      <Infrastructure />
+      <h2>Every incident teaches the next.</h2>
+    </aside>
+  );
+}
 export function Access({ signup = false }) {
   const [show, toggle] = useState(false),
     [pw, password] = useState(''),
@@ -56,7 +78,26 @@ export function Access({ signup = false }) {
   }
   if (preview)
     return (
-      <main className="access"><section><Brand/><div className="unavailable"><small>Browser preview</small><h1>Sign-in is not configured for this preview.</h1><p>Explore a synthetic workspace in this tab. You won’t need an account or send data to an AI provider.</p><Link className="btn primary" to="/demo">Open the live demo</Link> <Link className="btn" to="/">Back to home</Link></div></section><AuthArt/></main>
+      <main className="access">
+        <section>
+          <Brand />
+          <div className="unavailable">
+            <small>Browser preview</small>
+            <h1>Sign-in is not configured for this preview.</h1>
+            <p>
+              Explore a synthetic workspace in this tab. You won’t need an
+              account or send data to an AI provider.
+            </p>
+            <Link className="btn primary" to="/demo">
+              Open the live demo
+            </Link>{' '}
+            <Link className="btn" to="/">
+              Back to home
+            </Link>
+          </div>
+        </section>
+        <AuthArt />
+      </main>
     );
   async function submit(e) {
     e.preventDefault();
@@ -156,7 +197,7 @@ export function Access({ signup = false }) {
           </Link>
         </form>
       </section>
-      <AuthArt/>
+      <AuthArt />
     </main>
   );
 }

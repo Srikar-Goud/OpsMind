@@ -1,3 +1,4 @@
+import { library } from '../../shared/library.js';
 import { workspaceCache } from './workspaceCache';
 import { Theatre } from './Theatre';
 import { GoogleLink } from './Google';
@@ -53,7 +54,10 @@ export default function Console({ demo }) {
     [query, search] = useState(''),
     [theme, color] = useState(localStorage.theme || 'system');
   const root = demo ? '/demo' : '/app',
-    [page = '', id] = useLocation().pathname.split('/').slice(2);
+    [page = '', id, ...extra] = useLocation()
+      .pathname.replace(/\/+$/, '')
+      .split('/')
+      .slice(2);
   const space = user?.spaces.find((s) => s.id === wid) || user?.spaces[0];
   const base = demo ? '/demo' : '/w/' + space?.id;
   const statePath =
@@ -249,7 +253,7 @@ export default function Console({ demo }) {
       </div>
     );
   const link = (p = '', i) => root + (p ? '/' + p : '') + (i ? '/' + i : '');
-  const links = nav.map(([p, t, Icon]) => (
+  const entries = nav.map(([p, t, Icon]) => (
     <Link
       key={p}
       title={t}
@@ -260,12 +264,52 @@ export default function Console({ demo }) {
     >
       <Icon />
       <span>{t}</span>
+      {p === 'incidents' && (
+        <span className="navCount">
+          {data.incident.length}
+          {data.limited ? '+' : ''}
+        </span>
+      )}
     </Link>
   ));
+  const missing =
+    extra.length > 0 ||
+    (page === 'lesson'
+      ? !library.some((x) => x.id === id)
+      : !nav.some(([p]) => p === page) ||
+        (id && !['services', 'runbooks', 'incidents'].includes(page)));
+  const title = missing
+    ? 'Page not found'
+    : nav.find(([p]) => p === page)?.[1] || 'Walkthrough';
+  const links = (
+    <>
+      <small>Workspace</small>
+      {entries.slice(0, 5)}
+      <small>Knowledge</small>
+      {entries.slice(5, 7)}
+      <small>Management</small>
+      {entries.slice(7)}
+    </>
+  );
+  const picker = (
+    <select
+      aria-label="Workspace"
+      value={space.id}
+      disabled={busy || demo}
+      onChange={(e) => switchTo(e.target.value)}
+    >
+      {user.spaces.map((s) => (
+        <option value={s.id} key={s.id}>
+          {s.name}
+        </option>
+      ))}
+    </select>
+  );
   const viewer = space.role === 'viewer',
     admin = ['admin', 'owner'].includes(space.role);
   const unread = demo ? [] : data.event.slice(0, 20).filter((e) => !e.read);
   const ctx = {
+    cache,
     prefetch: (key) => {
       if (!demo)
         cache
@@ -297,10 +341,28 @@ export default function Console({ demo }) {
       <Theatre ctx={ctx} queue={queue} setQueue={setQueue} />
       <aside>
         <Brand />
+        <div className="picker">
+          {picker}
+          <small>{demo ? 'Synthetic data · Local' : space.role}</small>
+        </div>
         <div className="links">{links}</div>
         <Link to="/" className="home">
           ← Home
         </Link>
+        <div className="identity">
+          <span>
+            {demo
+              ? 'Browser demo'
+              : data.provider && space.ai
+                ? 'AI enabled'
+                : 'Local rules'}
+          </span>
+          <button onClick={() => setPanel('Profile')}>
+            <UserRound />
+            {user.name}
+          </button>
+          <small>{space.role}</small>
+        </div>
       </aside>
       <div className="body">
         <div className="top">
@@ -314,25 +376,17 @@ export default function Console({ demo }) {
           >
             <Menu />
           </button>
-          <select
-            aria-label="Workspace"
-            value={space.id}
-            disabled={busy || demo}
-            onChange={(e) => switchTo(e.target.value)}
-          >
-            {user.spaces.map((s) => (
-              <option value={s.id} key={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
+          <div className="miniSpace">{picker}</div>
+          <div className="crumb">
+            <Link to="/">Home</Link> / {title}
+          </div>{' '}
           <button
             className="search"
             aria-label="Search ⌘ K"
             onClick={() => setPanel('Search')}
           >
             <Search />
-            <span>Search ⌘ K</span>
+            <span>Search incidents and services ⌘ K</span>
           </button>
           <button
             aria-label="Notifications"
@@ -372,26 +426,49 @@ export default function Console({ demo }) {
           </div>
         )}
         <div className="content enter" key={base + page + id}>
-          {page !== 'lesson' && (
+          {missing ? (
+            <section className="box absent">
+              <small>404</small>
+              <h1>Page not found</h1>
+              <p>Check the link or return to your workspace.</p>
+              <Link to={root} className="btn primary">
+                Back to Incident Atlas
+              </Link>
+            </section>
+          ) : (
             <>
-              <small>
-                <Link to={root}>{space.name}</Link> / {space.role}
-              </small>
-              <div className="row title">
-                <h1>{nav.find(([p]) => p === page)?.[1] || 'Walkthrough'}</h1>
-                {!viewer && (
-                  <button
-                    className="primary"
-                    onClick={() => setPanel('New incident')}
-                  >
-                    <Plus />
-                    New incident
-                  </button>
-                )}
-              </div>
+              {' '}
+              {page !== 'lesson' && (
+                <>
+                  <div className="row title">
+                    <div>
+                      <h1>
+                        {page === 'overview'
+                          ? 'Team incident intelligence'
+                          : title}
+                      </h1>
+                      {page === 'overview' && (
+                        <p>
+                          Investigate, resolve and learn from operational
+                          incidents.
+                        </p>
+                      )}
+                    </div>
+                    {!viewer && (
+                      <button
+                        className="primary"
+                        onClick={() => setPanel('New incident')}
+                      >
+                        <Plus />
+                        New incident
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
+              <Pages {...ctx} panel={panel} />
             </>
           )}
-          <Pages {...ctx} panel={panel} />
         </div>
       </div>
       {['Profile', 'Search', 'Notifications', 'Navigation'].includes(panel) && (

@@ -54,6 +54,18 @@ export function Modal({ title, close, children }) {
   );
 }
 export function Field({ label, name, options, area, ...props }) {
+  const example = {
+    name: 'Alex Morgan',
+    workspace: 'Platform engineering',
+    email: 'alex@example.com',
+    service: 'payments-api',
+    title: 'Pool saturation response',
+    steps: 'Check pool usage against the configured limit',
+    rootCause: 'What caused the failure?',
+    resolution: 'What did you change?',
+    outcome: 'How did you confirm recovery?',
+    lesson: 'What will prevent a recurrence?',
+  }[name];
   return (
     <label>
       {label}
@@ -66,9 +78,9 @@ export function Field({ label, name, options, area, ...props }) {
           ))}
         </select>
       ) : area ? (
-        <textarea name={name} rows="3" {...props} />
+        <textarea placeholder={example} name={name} rows="3" {...props} />
       ) : (
-        <input name={name} {...props} />
+        <input placeholder={example} name={name} {...props} />
       )}
     </label>
   );

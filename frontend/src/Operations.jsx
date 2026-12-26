@@ -119,6 +119,12 @@ function MapView({ ctx }) {
     new DOMPoint(e.clientX, e.clientY).matrixTransform(
       e.currentTarget.getScreenCTM().inverse(),
     );
+  const healthColor = (s) =>
+    ({
+      Degraded: 'var(--warn)',
+      Offline: 'var(--bad)',
+      Healthy: 'var(--good)',
+    })[s.health] || 'var(--soft)';
   const coords = (i) =>
     items.length === 1
       ? [360, 215]
@@ -203,15 +209,20 @@ function MapView({ ctx }) {
             >
               {items.map((s, i) =>
                 s.dependencies.map((id) => {
+                  const target = items.findIndex((v) => v.id === id);
+                  if (target === -1 || target === i) return null;
                   const [x, y] = coords(i),
-                    [a, b] = coords(items.findIndex((v) => v.id === id));
+                    [a, b] = coords(target);
+                  // Intersect the ray from target to source with the node's padded bounds.
+                  const k =
+                    1 / Math.max(Math.abs(x - a) / 101, Math.abs(y - b) / 38);
                   return (
                     <line
                       key={s.id + id}
                       x1={x}
                       y1={y}
-                      x2={(x + 2 * a) / 3}
-                      y2={(y + 2 * b) / 3}
+                      x2={a + (x - a) * k}
+                      y2={b + (y - b) * k}
                       markerEnd="url(#arrow)"
                       stroke="var(--soft)"
                       strokeWidth="3"
@@ -244,7 +255,8 @@ function MapView({ ctx }) {
                     height="70"
                     rx="10"
                     fill="var(--panel)"
-                    stroke={s.id === chosen ? 'var(--good)' : 'var(--accent)'}
+                    stroke={healthColor(s)}
+                    strokeWidth={s.id === chosen ? 4 : 2}
                   />
                   <text textAnchor="middle" fill="currentColor">
                     {s.name.slice(0, 20)}
@@ -252,7 +264,7 @@ function MapView({ ctx }) {
                   <text
                     y="21"
                     textAnchor="middle"
-                    fill="var(--soft)"
+                    fill={healthColor(s)}
                     fontSize="13"
                   >
                     {s.health} ·{' '}
@@ -385,6 +397,12 @@ export function Books({ ctx, incident }) {
           />
         </>
       )}
+      {!items.length && (
+        <p>
+          No matching runbooks. Clear the filter or ask a responder to add a
+          procedure.
+        </p>
+      )}
       {items.map((b) => (
         <details key={b.id} open={b.id === ctx.id}>
           <summary>
@@ -481,6 +499,11 @@ export function Extras({ ctx }) {
   if (page === 'activity')
     return (
       <div className="box">
+        {!data.event.length && (
+          <p>
+            Workspace activity appears when an incident is reported or updated.
+          </p>
+        )}
         {data.event.map((e) => (
           <p key={e.id}>
             {date(e.created)} ·{' '}
@@ -493,45 +516,67 @@ export function Extras({ ctx }) {
     );
   if (page === 'integrations')
     return (
-      <div className="box">
-        <h2>Investigation provider</h2>
-        <p>
-          {demo
-            ? 'Simulated · No external requests'
-            : data.provider
-              ? ctx.space.ai
-                ? 'Enabled · Local fallback on errors'
-                : 'Configured · Opt-in required'
-              : 'Local rules · Provider unavailable or restricted'}{' '}
-          · External memory off
-        </p>
-        <h2>Incoming webhook</h2>
-        <p>
-          {demo
-            ? 'Disabled in demo'
-            : data.connected
-              ? 'Credential configured'
-              : 'Not configured'}{' '}
-          · POST /api/hook
-        </p>
-        {admin && !demo && (
-          <>
-            <p>
-              Use Bearer authentication and an Idempotency-Key for each unique
-              incident. Rotation immediately invalidates the old key.
-            </p>
-            <button onClick={() => act('/rotate', {}, reveal)}>
-              {data.connected ? 'Rotate credential' : 'Generate credential'}
-            </button>
-            {secret && <pre>{secret}</pre>}
-            <h3>Accepted deliveries</h3>
-            {data.delivery.map((d) => (
-              <p key={d.id}>
-                {d.incidentId} · {date(d.created)}
+      <div className="integrationGrid">
+        <section className="box">
+          <small>
+            {demo ? 'Simulated' : data.provider ? 'Configured' : 'Local only'}
+          </small>
+          <h2>Investigation provider</h2>
+          <p>
+            {demo
+              ? 'Simulated · No external requests'
+              : data.provider
+                ? ctx.space.ai
+                  ? 'Enabled · Local fallback on errors'
+                  : 'Configured · Opt-in required'
+                : 'Local rules · Provider unavailable or restricted'}{' '}
+          </p>
+        </section>
+        <section className="box">
+          <small>
+            {demo ? 'Off in demo' : data.connected ? 'Key issued' : 'Inactive'}
+          </small>
+          <h2>Incoming webhook</h2>
+          <p>Receive a new incident from your monitoring service.</p>
+          <p>
+            {demo
+              ? 'Disabled in demo'
+              : data.connected
+                ? 'Credential configured'
+                : 'Not configured'}{' '}
+            · POST /api/hook
+          </p>
+          {admin && !demo && (
+            <>
+              <p>
+                Use Bearer authentication and an Idempotency-Key for each unique
+                incident. Rotation immediately invalidates the old key.
               </p>
-            ))}
-          </>
-        )}
+              <button onClick={() => act('/rotate', {}, reveal)}>
+                {data.connected ? 'Rotate credential' : 'Generate credential'}
+              </button>
+              {secret && <pre>{secret}</pre>}
+              <h3>Accepted deliveries</h3>
+              {data.delivery.map((d) => (
+                <p key={d.id}>
+                  {d.incidentId} · {date(d.created)}
+                </p>
+              ))}
+            </>
+          )}
+        </section>
+        <section className="box">
+          <small>Off</small>
+          <h2>External memory</h2>
+          <p>
+            Hindsight sync is disabled.{' '}
+            {demo
+              ? 'The simulation uses synthetic records in this tab.'
+              : space.memory
+                ? 'Retrieval uses eligible resolutions from this workspace.'
+                : 'Historical retrieval is disabled for this workspace.'}
+          </p>
+        </section>
       </div>
     );
   const send = (path, fn) => (e) => {
@@ -576,7 +621,33 @@ export function Extras({ ctx }) {
         ))}
       </section>
       {demo ? (
-        <p>Team and provider settings are disabled in the demo.</p>
+        <section className="box">
+          <h2>Available in a private workspace</h2>
+          <p>
+            Team and provider settings are disabled in the demo. Changes to
+            simulated incidents stay in this tab. Reset demo restores the sample
+            records.
+          </p>
+          <div className="pair">
+            {[
+              ['Invitations', 'Invite teammates with a code.'],
+              [
+                'Roles',
+                'Choose who can investigate or administer the workspace.',
+              ],
+              ['Workspaces', 'Keep each team’s history separate.'],
+              [
+                'Retrieval',
+                'Control whether eligible resolutions inform investigations.',
+              ],
+            ].map(([title, text]) => (
+              <div key={title}>
+                <b>{title}</b>
+                <p>{text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
       ) : (
         <>
           {admin && (

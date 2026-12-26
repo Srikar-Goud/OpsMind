@@ -1,5 +1,5 @@
-import Pulse from './Pulse'
-import {Zap,AlertTriangle,CircleCheck,Clock,Timer} from 'lucide-react'
+import Pulse from './Pulse';
+import { Zap, AlertTriangle, CircleCheck, Clock, Timer } from 'lucide-react';
 import { api } from './common';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
@@ -73,14 +73,16 @@ function exportCSV(items) {
 export default function Dashboard({ ctx }) {
   const [days, set] = useState(0),
     { data, link } = ctx;
-  const [stats, setStats] = useState(null),
+  const metricsPath = ctx.base + '/analytics?days=' + days;
+  const [stats, setStats] = useState(() => ctx.cache?.peek(metricsPath)),
     [retry, again] = useState(0),
     [saving, save] = useState(false);
   useEffect(() => {
     if (ctx.demo) return;
     let active = true;
-    setStats(null);
-    api(ctx.base + '/analytics?days=' + days)
+    setStats(ctx.cache.peek(metricsPath));
+    ctx.cache
+      .read(metricsPath, retry > 0)
       .then((v) => {
         if (active) setStats(v);
       })
@@ -90,7 +92,7 @@ export default function Dashboard({ ctx }) {
     return () => {
       active = false;
     };
-  }, [days, ctx.base, ctx.demo, data, retry]);
+  }, [metricsPath, ctx.cache, ctx.demo, data, retry]);
   async function download() {
     if (ctx.demo) return exportCSV(items);
     save(true);
@@ -110,7 +112,17 @@ export default function Dashboard({ ctx }) {
       save(false);
     }
   }
-  if (!ctx.demo && !stats) return <div className="bones" role="status" aria-label="Loading metrics"/>;
+  if (!ctx.demo && !stats)
+    return (
+      <div className="metricBones" role="status" aria-label="Loading metrics">
+        <div className="stats">
+          {Array.from({ length: 5 }, (_, i) => (
+            <div key={i} className="bones" />
+          ))}
+        </div>
+        <div className="bones" />
+      </div>
+    );
   if (stats?.error)
     return (
       <p role="alert">
@@ -174,103 +186,120 @@ export default function Dashboard({ ctx }) {
                 : stats.mttr + ' min'
               : avg(done, 'resolvedAt'),
           ],
-        ].map(([label,v],index)=>{const Icon=[Zap,AlertTriangle,CircleCheck,Timer,Clock][index];return (
-          <div className="box" key={label}>
-            <p><Icon/> {label}</p>
-            <strong>{v}</strong>
-          </div>
-        )})}
-      </div>
-      {ctx.page==="overview"&&<Pulse ctx={ctx} active={active}/>}{ctx.sample?null:<>
-      <div className="pair">
-        <section className="box">
-          <h2>Incident volume</h2>
-          <p>Latest active dates · UTC</p>
-          {trend.length ? (
-            <div className="trend">
-              {trend.map(([d, v]) => (
-                <div key={d} title={d}>
-                  <b>{v.length}</b>
-                  <i
-                    style={{
-                      height:
-                        (110 * v.length) /
-                        Math.max(...trend.map((a) => a[1].length)),
-                    }}
-                  />
-                  <small>{d.slice(5)}</small>
-                </div>
-              ))}
+        ].map(([label, v], index) => {
+          const Icon = [Zap, AlertTriangle, CircleCheck, Timer, Clock][index];
+          return (
+            <div className="box" key={label}>
+              <p>
+                <Icon /> {label}
+              </p>
+              <strong>{v}</strong>
             </div>
-          ) : (
-            <p>Create an incident to start your timeline.</p>
-          )}
-        </section>
-        <Bars
-          title="Severity"
-          groups={groups('severity')}
-          total={stats?.total}
-          items={items}
-          by={(i) => i.severity}
-        />
+          );
+        })}
       </div>
-      <div className="box">
-        <h2>Recent incidents</h2>
-        <List ctx={ctx} items={items.slice(0, 5)} />
-        <Link to={link('incidents')}>View all incidents →</Link>
-      </div>
-      <div className="three">
-        <Bars
-          title="Service frequency"
-          groups={groups('services')}
-          total={stats?.total}
-          items={items}
-          by={(i) => i.service}
-        />
-        <Bars
-          title="Root causes"
-          groups={groups('causes')}
-          total={stats?.resolved}
-          items={done}
-          by={(i) => i.rootCause}
-        />
-        <Bars
-          title="Resolution dates · UTC"
-          groups={groups('resolutions')}
-          total={stats?.resolved}
-          items={done}
-          by={(i) => new Date(i.resolvedAt).toISOString().slice(0, 10)}
-        />
-      </div>
-      <div className="pair">
-        <section className="box">
-          <h2>Latest recommendations</h2>
-          {!data.run.length && <p>No saved investigations.</p>}
-          {data.run.slice(0, 3).map((r) => (
-            <p key={r.id}>
-              <Link to={link('incidents', r.incidentId)}>{r.incidentId}</Link> ·{' '}
-              {r.suggestions[0].title}
-            </p>
-          ))}
-        </section>
-        <section className="box">
-          <h2>Recent activity</h2>
-          {data.event.slice(0, 5).map((e) => (
-            <p key={e.id}>
-              {e.action} {e.incidentId}
-            </p>
-          ))}
-        </section>
-      </div>
-      <div className="box">
-        <h2>Configured service health</h2>
-        {data.service.map((i) => (
-          <p key={i.id}>
-            {i.name} · {i.health}
-          </p>
-        ))}
-        <Link to={link('services')}>Service map →</Link>
-      </div>
-    </>}</div>
+      {ctx.page === 'overview' && <Pulse ctx={ctx} active={active} />}
+      {ctx.sample ? null : (
+        <>
+          <div className="pair">
+            <section className="box">
+              <h2>Incident volume</h2>
+              <p>Latest active dates · UTC</p>
+              {trend.length ? (
+                <div className="trend">
+                  {trend.map(([d, v]) => (
+                    <div key={d} title={d}>
+                      <b>{v.length}</b>
+                      <i
+                        style={{
+                          height:
+                            (110 * v.length) /
+                            Math.max(...trend.map((a) => a[1].length)),
+                        }}
+                      />
+                      <small>{d.slice(5)}</small>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p>Create an incident to start your timeline.</p>
+              )}
+            </section>
+            <Bars
+              title="Severity"
+              groups={groups('severity')}
+              total={stats?.total}
+              items={items}
+              by={(i) => i.severity}
+            />
+          </div>
+          <div className="box">
+            <h2>Recent incidents</h2>
+            <List ctx={ctx} items={items.slice(0, 5)} />
+            <Link to={link('incidents')}>View all incidents →</Link>
+          </div>
+          <div className="three">
+            <Bars
+              title="Service frequency"
+              groups={groups('services')}
+              total={stats?.total}
+              items={items}
+              by={(i) => i.service}
+            />
+            <Bars
+              title="Root causes"
+              groups={groups('causes')}
+              total={stats?.resolved}
+              items={done}
+              by={(i) => i.rootCause}
+            />
+            <Bars
+              title="Resolution dates · UTC"
+              groups={groups('resolutions')}
+              total={stats?.resolved}
+              items={done}
+              by={(i) => new Date(i.resolvedAt).toISOString().slice(0, 10)}
+            />
+          </div>
+          <div className="pair">
+            <section className="box">
+              <h2>Latest recommendations</h2>
+              {!data.run.length && <p>No saved investigations.</p>}
+              {data.run.slice(0, 3).map((r) => (
+                <p key={r.id}>
+                  <Link to={link('incidents', r.incidentId)}>
+                    {r.incidentId}
+                  </Link>{' '}
+                  · {r.suggestions[0].title}
+                </p>
+              ))}
+            </section>
+            <section className="box">
+              <h2>Recent activity</h2>
+              {!data.event.length && (
+                <p>New reports and changes will appear here.</p>
+              )}
+              {data.event.slice(0, 5).map((e) => (
+                <p key={e.id}>
+                  {e.action} {e.incidentId}
+                </p>
+              ))}
+            </section>
+          </div>
+          <div className="box">
+            <h2>Configured service health</h2>
+            {!data.service.length && (
+              <p>Add your first dependency on the service map.</p>
+            )}
+            {data.service.map((i) => (
+              <p key={i.id}>
+                {i.name} · {i.health}
+              </p>
+            ))}
+            <Link to={link('services')}>Service map →</Link>
+          </div>
+        </>
+      )}
+    </div>
   );
 }

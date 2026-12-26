@@ -33,7 +33,9 @@ test('console cache coalesces requests and aborts on identity change', async () 
     [1, 1],
   );
   assert.equal(await cache.read('a'), 1);
+  assert.equal(cache.peek('a'), 1);
   cache.clear();
+  assert.equal(cache.peek('a'), undefined);
   assert.equal(signal.aborted, true);
   assert.equal(await cache.read('a'), 2);
 });

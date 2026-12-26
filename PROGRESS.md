@@ -10,3 +10,7 @@ Premium refinement from 5cc7aa5. Verified all six comparison areas. Home and das
 ### Homepage and dashboard preview
 - Built an original layered SVG infrastructure illustration, scroll-linked guided story, Atlas carousel and shared overview panels. Showcase seeds an independent synthetic snapshot and never reads saved workspace data.
 - Replaced static access and public missing-route dead ends. Checked local 1440 and 390 hero renders. Next verify navigation, map, operations, static and server builds.
+
+### Operational refinement
+- Grouped navigation, added an accessible missing-route view, real counts, workspace and profile context, investigation queue, integration states, settings guidance, form examples and semantic dependency edges.
+- Added scoped analytics reuse and layout-shaped placeholders. Browser check caught stale story offsets after lazy content loaded. Refresh the scroll bounds on content resize.

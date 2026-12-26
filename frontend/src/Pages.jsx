@@ -577,7 +577,8 @@ function Detail({ ctx, item: i }) {
     return (
       <p>
         Checking this incident in the current workspace. If it remains
-        unavailable, check the ID and membership.
+        unavailable, check the ID and membership.{' '}
+        <Link to={ctx.link('incidents')}>Back to incidents</Link>
       </p>
     );
   const runs = data.run.filter((r) => r.incidentId === i.id);
@@ -743,6 +744,23 @@ export default function Pages(ctx) {
         <Browse ctx={ctx} />
       ) : page === 'investigations' ? (
         <div className="stack">
+          <section className="box">
+            <h2>Ready to investigate</h2>
+            <p>
+              Open an active report and choose Investigate incident. Each run
+              keeps its own evidence.
+            </p>
+            <List
+              ctx={ctx}
+              items={data.incident.filter(
+                (i) =>
+                  i.status !== 'resolved' &&
+                  !data.run.some((r) => r.incidentId === i.id),
+              )}
+            />
+            <Link to={ctx.link('incidents')}>Browse all incidents →</Link>
+          </section>
+          <h2>Saved runs</h2>
           {!data.run.length && (
             <p>Investigate an incident to see saved runs here.</p>
           )}

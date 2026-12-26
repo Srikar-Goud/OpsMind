@@ -1,5 +1,5 @@
 import { memo, useEffect, useState, useRef } from 'react';
-import {Play,Pause,Maximize} from 'lucide-react'
+import { Play, Pause, Maximize } from 'lucide-react';
 import { library } from '../../../shared/library.js';
 
 export const reduced = () =>
@@ -308,7 +308,7 @@ const Cells = memo(
     a.color === b.color &&
     a.state.pool &&
     a.state.used === b.state.used &&
-    (a.t >= 10) === (b.t >= 10) &&
+    a.t >= 10 === b.t >= 10 &&
     (a.t < 3
       ? Math.floor(a.t * 4) === Math.floor(b.t * 4)
       : a.t < 10 || a.t >= 10.5),
@@ -527,7 +527,6 @@ export function Player({ c }) {
   const ref = useRef(),
     [play, set] = useState(!reduced()),
     [speed, rate] = useState(1),
-
     [wide, expand] = useState(false);
   const [t, jump] = useClock(
     ref,
@@ -604,10 +603,28 @@ export function Player({ c }) {
       </div>
       <div className="storyFrame">
         <div className="sceneWindow">
-          {t>12.5&&<div className="underFrame" aria-hidden="true" style={{opacity:(t-12.5)*2}}><Diagram c={c} t={0}/></div>}
-          <div style={{opacity:Math.min(1,(13-t)*2)}}><Diagram c={c} t={t}/></div>
-          <button className="frameToggle" aria-label={play?'Pause':'Play'} onClick={toggle}><span>{play?<Pause/>:<Play/>}</span></button>
-          <button className="frameFull" aria-label="Fullscreen" onClick={full}><Maximize/></button>
+          {t > 12.5 && (
+            <div
+              className="underFrame"
+              aria-hidden="true"
+              style={{ opacity: (t - 12.5) * 2 }}
+            >
+              <Diagram c={c} t={0} />
+            </div>
+          )}
+          <div style={{ opacity: Math.min(1, (13 - t) * 2) }}>
+            <Diagram c={c} t={t} />
+          </div>
+          <button
+            className="frameToggle"
+            aria-label={play ? 'Pause' : 'Play'}
+            onClick={toggle}
+          >
+            <span>{play ? <Pause /> : <Play />}</span>
+          </button>
+          <button className="frameFull" aria-label="Fullscreen" onClick={full}>
+            <Maximize />
+          </button>
         </div>
         <div className="caption" aria-live="polite">
           <strong>
@@ -622,18 +639,20 @@ export function Player({ c }) {
           <p className={stage === 2 ? 'mono' : ''}>{caption}</p>
         </div>
       </div>
-      <div className="playStrip"><input style={{'--played':(100*t/c.duration)+'%'}}
-        aria-label="Playback position" 
-        type="range"
-        min="0"
-        max={c.duration}
-        step=".01"
-        value={t}
-        onChange={(e) => {
-          set(false);
-          jump(+e.target.value);
-        }}
-      />
+      <div className="playStrip">
+        <input
+          style={{ '--played': (100 * t) / c.duration + '%' }}
+          aria-label="Playback position"
+          type="range"
+          min="0"
+          max={c.duration}
+          step=".01"
+          value={t}
+          onChange={(e) => {
+            set(false);
+            jump(+e.target.value);
+          }}
+        />
         <select
           aria-label="Playback speed"
           value={speed}
@@ -645,7 +664,6 @@ export function Player({ c }) {
             </option>
           ))}
         </select>
-
       </div>
       <small>
         Illustrative replay · Synthetic values · Space to play, arrows for

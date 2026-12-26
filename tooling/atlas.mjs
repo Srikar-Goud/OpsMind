@@ -79,7 +79,8 @@ try {
     assert.match(await p.locator('.player svg.diagram').textContent(), /\/50/);
     await button('Explain the log').click();
     await p.getByLabel('Playback speed').selectOption('2');
-    await p.getByLabel('Playback position').fill('0');await button('Play').click();
+    await p.getByLabel('Playback position').fill('0');
+    await button('Play').click();
     await p.waitForTimeout(250);
     await button('Pause').click();
     await p.getByLabel('Playback position').fill('5');
@@ -89,7 +90,8 @@ try {
     );
     if (width === 390 || width === 1440) {
       await p.locator('.player').scrollIntoViewIfNeeded();
-      await p.getByLabel('Playback position').fill('0');await button('Play').click();
+      await p.getByLabel('Playback position').fill('0');
+      await button('Play').click();
       const metrics = await p.evaluate(async () => {
         const gaps = [],
           tasks = [];
@@ -135,7 +137,12 @@ try {
       for (const lesson of library) {
         await p.goto(url + '/demo/lesson/' + lesson.id);
         await p.locator('.code pre').waitFor();
-        assert.equal(await p.getByLabel('Playback position').inputValue(),'0');for(const t of ['1','5','8','12']){await p.getByLabel('Playback position').fill(t);assert.equal(await p.locator('.storyFrame svg.diagram').count(),1);assert.ok(await p.locator('.caption p').textContent())}
+        assert.equal(await p.getByLabel('Playback position').inputValue(), '0');
+        for (const t of ['1', '5', '8', '12']) {
+          await p.getByLabel('Playback position').fill(t);
+          assert.equal(await p.locator('.storyFrame svg.diagram').count(), 1);
+          assert.ok(await p.locator('.caption p').textContent());
+        }
       }
     assert.deepEqual(errors, []);
     console.log(width, 'passed');

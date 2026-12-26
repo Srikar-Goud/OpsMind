@@ -30,5 +30,9 @@ export function workspaceCache(request) {
       });
     return row.pending;
   }
-  return { read, clear };
+  function peek(path) {
+    const row = entries.get(path);
+    return row && Date.now() - row.at < 15000 ? row.data : undefined;
+  }
+  return { read, clear, peek };
 }

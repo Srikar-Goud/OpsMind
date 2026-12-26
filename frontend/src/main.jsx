@@ -41,7 +41,7 @@ createRoot(document.getElementById('root')).render(
             )
           }
         />
-        <Route path="*" element={<Missing/>} />
+        <Route path="*" element={<Missing />} />
       </Routes>
     </Suspense>
   </BrowserRouter>,
