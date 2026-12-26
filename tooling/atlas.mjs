@@ -57,7 +57,7 @@ try {
     await p.locator('.feature').waitFor();
     await inspect('atlas');
     await p
-      .getByLabel('Search incidents')
+      .getByRole('searchbox', { name: 'Search incidents', exact: true })
       .fill('connection acquisition timeout');
     await p.locator('.feature').waitFor({ state: 'detached' });
     await p.locator('.tile a').first().click();

@@ -1026,7 +1026,7 @@ dialog[open] {
   .miniSpace {
     min-width: 0;
   }
-  .miniSpace select {
+  .console .miniSpace select {
     width: 100%;
     max-width: 210px;
     font-size: 13px;
@@ -1084,4 +1084,9 @@ dialog[open] {
 }
 .navCount::after {
   content: attr(data-count);
+}
+@media (min-width: 901px) {
+  .console.compact .miniSpace select {
+    width: min(190px, 18vw);
+  }
 }

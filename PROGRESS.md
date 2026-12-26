@@ -28,3 +28,7 @@ Premium refinement from 5cc7aa5. Verified all six comparison areas. Home and das
 
 ### Full-page review
 - The recording exposed a collision between homepage section styles and the app’s card grid on desktop. Scoped the homepage layout separately and matched the search control’s accessible label to its full text. Report every affected element in accessibility test failures.
+
+### Final browser evidence
+- GitHub's server workflow passed after the accessibility changes. Static verification identified an ambiguous partial search label. Target the Atlas searchbox by role and exact name. Corrected width precedence for the mobile and collapsed workspace selector.
+- Verified the real dashboard sample, gallery and all five sticky beats in the screen recording. On local headless Chromium (1280×800, WebGL disabled, 5 seconds), the revised hero recorded 223 frames, p50 16.7 ms, p95 33.4 ms and zero long tasks. The player at 2× recorded 238 frames, p50 16.7 ms, p95 49.9 ms and four long tasks. This does not establish sustained 60 FPS.
