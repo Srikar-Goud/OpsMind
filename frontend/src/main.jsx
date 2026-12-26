@@ -1,4 +1,4 @@
-import '@fontsource-variable/inter/latin.css';
+import {WorkspaceSkeleton} from './WorkspaceSkeleton'
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
@@ -24,7 +24,7 @@ if (localStorage.motion === 'reduce')
   document.documentElement.classList.add('reduce');
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
-    <Suspense fallback={<div className="skeleton">Loading OpsMind…</div>}>
+    <Suspense fallback={<WorkspaceSkeleton/>}>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Access />} />

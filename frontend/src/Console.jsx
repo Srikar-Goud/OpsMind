@@ -1,3 +1,4 @@
+import {WorkspaceSkeleton} from './WorkspaceSkeleton'
 import { library } from '../../shared/library.js';
 import { workspaceCache } from './workspaceCache';
 import { Theatre } from './Theatre';
@@ -238,20 +239,7 @@ export default function Console({ demo }) {
       </main>
     );
   if (!data || !space)
-    return (
-      <div className="skeleton" role="status">
-        {notice ? (
-          <>
-            {notice} <button onClick={() => location.reload()}>Retry</button>
-          </>
-        ) : (
-          <>
-            <span>Loading workspace…</span>
-            <div className="bones" />
-          </>
-        )}
-      </div>
-    );
+    return notice ? <div className="skeleton" role="alert">{notice} <button onClick={()=>location.reload()}>Retry</button></div>:<WorkspaceSkeleton page={page}/>
   const link = (p = '', i) => root + (p ? '/' + p : '') + (i ? '/' + i : '');
   const incidentCount =
     String(data.incident.length) + (data.limited ? '+' : '');

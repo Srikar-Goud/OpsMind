@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  ArrowLeft,
+
   Menu,
   X,
   Moon,
@@ -20,7 +20,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Brand } from './common';
 import Infrastructure from './Infrastructure';
 import { Diagram, reduced } from './atlas/Scene';
-import { Tile, Assistant } from './atlas/Atlas';
+import Gallery from './Gallery'
+import { Assistant } from './atlas/Atlas';
 gsap.registerPlugin(ScrollTrigger);
 const Showcase = lazy(() => import('./Showcase'));
 import { library } from '../../shared/library.js';
@@ -82,7 +83,7 @@ function Story() {
       <div className="workflowInner">
         <div>
           <small>From failure to verified solution</small>
-          <h2>{beats[step][1]}</h2>
+          <h2 key={step}>{beats[step][1]}</h2>
           <p>{beats[step][2]}</p>
           <div className="beatButtons">
             {beats.map(([name], i) => (
@@ -111,43 +112,6 @@ function Story() {
     </section>
   );
 }
-function Gallery() {
-  const [first, set] = useState(0);
-  return (
-    <section className="siteSection" id="atlas">
-      <div className="shelfHead">
-        <div>
-          <small>Incident Atlas</small>
-          <h2>See how systems fail.</h2>
-        </div>
-        <div>
-          <button
-            aria-label="Previous incidents"
-            onClick={() => set((first + library.length - 3) % library.length)}
-          >
-            <ArrowLeft />
-          </button>{' '}
-          <button
-            aria-label="Next incidents"
-            onClick={() => set((first + 3) % library.length)}
-          >
-            <ArrowRight />
-          </button>
-        </div>
-      </div>
-      <div className="walkGrid">
-        {[0, 1, 2]
-          .map((i) => library[(i + first) % library.length])
-          .map((c) => (
-            <Tile key={c.id} c={c} to={'/demo/lesson/' + c.id} />
-          ))}
-      </div>
-      <Link className="btn" to="/demo">
-        Explore all {library.length} walkthroughs <ArrowRight />
-      </Link>
-    </section>
-  );
-}
 function Stage() {
   const ref = useRef(),
     [ready, mount] = useState(false),
@@ -155,6 +119,11 @@ function Stage() {
   useEffect(() => {
     if (!rendered || reduced() || innerWidth < 900) return;
     const group = gsap.context(() => {
+      gsap.from('.signalStack>div', {
+        xPercent:i=>[18,-16,12][i], y:i=>[36,6,-48][i], rotation:i=>[5,-4,3][i],
+        stagger:.12, ease:'power2.out',
+        scrollTrigger:{trigger:ref.current,start:'top 92%',end:'top 22%',scrub:.45}
+      })
       gsap.from('.consoleSample', {
         rotateX: 5,
         y: 32,
@@ -197,7 +166,7 @@ function Stage() {
       <p>
         Filter active incidents and follow the evidence behind a previous fix.
       </p>
-      <div className="consoleSample">
+      <div className="sampleSlot">
         {ready && (
           <Suspense fallback={<div className="bones" />}>
             <Showcase onReady={markRendered} />
@@ -233,6 +202,7 @@ export function Home() {
       mm.add(
         '(prefers-reduced-motion: no-preference)',
         () => {
+          gsap.from('.transitionBand i',{scaleX:0,stagger:.12,transformOrigin:'left',scrollTrigger:{trigger:'.transitionBand',start:'top 96%',end:'top 62%',scrub:.25}})
           gsap.from('.intro h1 > *',{clipPath:'inset(0 0 18% 0)', y:10,duration:.55,stagger:.09,ease:'power3.out'})
           gsap.from('.intro>strong,.intro>p,.heroActions,.perks,.heroArt', {
             y: 22,
@@ -377,7 +347,7 @@ export function Home() {
           ))}
         </div>
         <Gallery />
-        <div className="night">
+        <div className="transitionBand" aria-hidden="true"><i/><i/><i/></div><div className="night">
           <Stage />
           <Story />
           <section className="siteSection recallShow" id="memory">

@@ -36,3 +36,7 @@ Premium refinement from 5cc7aa5. Verified all six comparison areas. Home and das
 ## Limestone and signal orange refinement
 
 Started from PR 4 at 7c8e709. Captured the baseline production build, homepage and overview at 390 and 1440. Added self-hosted Latin font files with SIL OFL notices, standalone OM vectors and separate brand tokens. The technical SVG palette is scoped independently to preserve the approved lessons. No backend or dependency manifest changes.
+
+### Motion and navigation
+- Added a native scroll-snap gallery with touch momentum, desktop dragging and keyboard navigation. Render only a window of adjacent lesson components, keeping the underlying player and timing unmodified.
+- Added scroll-linked synthetic evidence cards, a section wipe, responsive skeletons and hover/focus feedback. Corrected the Inter import to the package's available Latin WOFF2 file. Production build succeeds locally.
