@@ -25,3 +25,6 @@ Premium refinement from 5cc7aa5. Verified all six comparison areas. Home and das
 ### Frame pacing and accessible count
 - Confirmed the five scroll positions progress through Observe, Recall, Reflect, Reason and Learn after loading the sample. Wait for actual panels before attaching their parallax.
 - Replaced large animated SVG Gaussian filters with bounded radial fills after measuring slow headless frames. Moved the count into an accessible description with a visual badge to keep the name stable when the sidebar collapses.
+
+### Full-page review
+- The recording exposed a collision between homepage section styles and the app’s card grid on desktop. Scoped the homepage layout separately and matched the search control’s accessible label to its full text. Report every affected element in accessibility test failures.

@@ -114,7 +114,7 @@ function Story() {
 function Gallery() {
   const [first, set] = useState(0);
   return (
-    <section className="shelf" id="atlas">
+    <section className="siteSection" id="atlas">
       <div className="shelfHead">
         <div>
           <small>Incident Atlas</small>
@@ -191,7 +191,7 @@ function Stage() {
     return () => watch.disconnect();
   }, []);
   return (
-    <section ref={ref} id="workspace" className="shelf">
+    <section ref={ref} id="workspace" className="siteSection">
       <small>Inside the workspace</small>
       <h2>One view of what needs you.</h2>
       <p>
@@ -241,7 +241,7 @@ export function Home() {
             ease: 'power3.out',
           });
           gsap.utils
-            .toArray('.shelf,.highlights')
+            .toArray('.siteSection,.highlights')
             .forEach((el) =>
               gsap.from(el, {
                 y: 36,
@@ -380,7 +380,7 @@ export function Home() {
         <div className="night">
           <Stage />
           <Story />
-          <section className="shelf recallShow" id="memory">
+          <section className="siteSection recallShow" id="memory">
             <div>
               <small>Intelligence & memory</small>
               <h2>What worked last time?</h2>
@@ -395,14 +395,14 @@ export function Home() {
             </div>
             <Assistant c={c} />
           </section>
-          <section id="solutions" className="shelf">
+          <section id="solutions" className="siteSection">
             <h2>Check the fix before rollout.</h2>
             <Suspense fallback={<div className="bones" />}>
               <Code c={c} />
             </Suspense>
           </section>
         </div>
-        <section id="privacy" className="shelf">
+        <section id="privacy" className="siteSection">
           <h2>Security & privacy</h2>
           {[
             [

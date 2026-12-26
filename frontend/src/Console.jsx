@@ -388,7 +388,7 @@ export default function Console({ demo }) {
           </div>{' '}
           <button
             className="search"
-            aria-label="Search ⌘ K"
+            aria-label="Search incidents and services ⌘ K" aria-keyshortcuts="Control+k Meta+k"
             onClick={() => setPanel('Search')}
           >
             <Search />

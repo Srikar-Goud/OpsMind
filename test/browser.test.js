@@ -53,7 +53,7 @@ test('Chromium workflows', async (t) => {
         const violations = await p.evaluate(async () =>
           (await window.axe.run()).violations.map((v) => [
             v.id,
-            v.nodes[0].target,
+            v.nodes.map((node) => node.target),
             v.nodes[0].failureSummary,
           ]),
         );

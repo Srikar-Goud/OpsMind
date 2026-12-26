@@ -134,7 +134,7 @@
 .mast,
 .siteHero,
 .highlights,
-.shelf,
+.siteSection,
 .workflowInner,
 .siteShell footer {
   width: min(92%, 1540px);
@@ -364,10 +364,10 @@
 .siteShell [id] {
   scroll-margin-top: 85px;
 }
-.shelf {
+.siteSection {
   padding: clamp(64px, 8vw, 136px) 1%;
 }
-.shelf > h2,
+.siteSection > h2,
 .shelfHead h2,
 .workflowInner h2,
 .recallShow > div > h2,
@@ -378,7 +378,7 @@
   line-height: 1.05;
   margin: 18px 0 25px;
 }
-.shelf > small,
+.siteSection > small,
 .workflowInner small,
 .recallShow > div > small {
   color: var(--green);
@@ -451,7 +451,7 @@
   min-height: 100svh;
 }
 .workflowInner p,
-.shelf > p,
+.siteSection > p,
 .recallShow > div > p {
   font-size: clamp(16px, 1.35vw, 21px);
 }
