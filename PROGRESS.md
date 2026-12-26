@@ -47,3 +47,13 @@ Started from PR 4 at 7c8e709. Captured the baseline production build, homepage a
 
 ### Visual review handoff
 All four required jobs passed on ec01dd9 in Actions run 51968057477. The recording reached Learn. Benchmark methodology, results, reference limitations and local instructions are in docs/SIGNAL_UI.md. Backed the compact OM icon with light neutral so dark OS preference cannot make the charcoal paths disappear on the collapsed sidebar. No deploy or merge.
+
+
+## Public motion acceptance refinement (2026-12-26)
+
+- Preserved the approved limestone/slate/orange identity, dashboard layout, all 24 incident educational scenes, and backend/authentication contracts.
+- Added original, visibly distinct frontend-only signal assembly, full-panel handoff wipe and historical evidence depth stack in `frontend/src/MotionScenes.jsx`. Existing GSAP and CSS are reused; no new npm dependencies or paid snippets.
+- Added masked hero headline, interactive infrastructure context inspector (with external keyboard-accessible controls), moving desktop navigation indicator, active five-stage workflow rail and scroll-relative carousel illustration parallax.
+- The first browser run exposed an axe contrast problem in the ivory wipe and an accessibility violation from keyboard-focusable controls nested inside an SVG image. Both were corrected; the subsequent pre-capture branch checks succeeded.
+- Added `docs/MOTION_ACCEPTANCE.md` with explicit visual review gates and a Playwright/Actions capture workflow for real browser screenshots and a recording. CI screenshot evidence is a review aid, not human acceptance.
+- PR #4 remains draft. No merge, deployment, backend/database/authentication changes, or scene clock modifications. A human must review actual desktop/mobile motion before release.
