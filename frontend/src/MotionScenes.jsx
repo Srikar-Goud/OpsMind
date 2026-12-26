@@ -64,7 +64,7 @@ export function SignalAssembly() {
   return (
     <section className="motionScene signalAssembly" ref={ref} aria-label="Incident evidence assembly">
       <div className="motionHeading">
-        <small>01 / SIGNAL ASSEMBLY · SYNTHETIC EXAMPLE</small>
+        <small>SIGNAL ASSEMBLY · SYNTHETIC EXAMPLE</small>
         <h2>Three scattered alerts. One investigation.</h2>
         <p>As you scroll, independent service signals align into evidence a responder can verify. This is an illustration, not a live incident.</p>
       </div>
@@ -122,7 +122,7 @@ export function HandoffWipe() {
   return (
     <section className="handoffScene" ref={ref} aria-label="From incident noise to organized investigation">
       <div className="motionHeading">
-        <small>02 / CONTEXT HANDOFF</small>
+        <small>CONTEXT HANDOFF · SCROLL TO COMPARE</small>
         <h2>From alert noise to an actionable investigation.</h2>
       </div>
       <div className="handoffBoard">
@@ -175,7 +175,7 @@ export function EvidenceDeck() {
   return (
     <section className="motionScene evidenceScene" ref={ref} aria-label="Historical evidence stack">
       <div className="motionHeading">
-        <small>04 / HISTORICAL EVIDENCE · SYNTHETIC</small>
+        <small>HISTORICAL EVIDENCE · SYNTHETIC</small>
         <h2>Each conclusion has a source.</h2>
         <p>Logs, historical incidents and verified learnings remain separate. Scroll to see the evidence stack come together.</p>
       </div>
