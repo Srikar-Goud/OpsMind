@@ -18,3 +18,6 @@ Premium refinement from 5cc7aa5. Verified all six comparison areas. Home and das
 ### Player review
 - Compared the scene clock, diagram renderer and preview implementation byte for byte against 5cc7aa5. Shared data and backend remain unchanged. Moved hover controls out of the diagram after inspecting the 390px screenshot.
 - Static checks passed at 320 and 390 including demo request isolation. The first concurrent run timed out in Chromium, so repeat focused workflows and measure frame pacing without parallel builds.
+
+### Accessibility follow-up
+- GitHub's 1440px overview scan detected two issues missed by smaller viewports. Included the incident count in the navigation link's accessible name and underlined the breadcrumb link. Static CI passed all six widths and sampled all 24 scenes at four positions each.

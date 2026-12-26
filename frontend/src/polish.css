@@ -1072,3 +1072,7 @@ dialog[open] {
     animation: pulse 1.2s ease-in-out infinite alternate;
   }
 }
+.crumb a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
