@@ -20,6 +20,7 @@ import { Brand } from './common';
 import Infrastructure from './Infrastructure';
 import { Diagram, reduced } from './atlas/Scene';
 import Gallery from './Gallery';
+import { SignalAssembly, HandoffWipe, EvidenceDeck } from './MotionScenes';
 import { Assistant } from './atlas/Atlas';
 gsap.registerPlugin(ScrollTrigger);
 const Showcase = lazy(() => import('./Showcase'));
@@ -84,7 +85,7 @@ function Story() {
           <small>From failure to verified solution</small>
           <h2 key={step}>{beats[step][1]}</h2>
           <p>{beats[step][2]}</p>
-          <div className="beatButtons">
+          <div className="beatButtons" style={{ '--beat-progress': `${(step / (beats.length - 1)) * 100}%` }}>
             {beats.map(([name], i) => (
               <button
                 key={name}
@@ -192,7 +193,20 @@ export function Home() {
     ),
     [open, toggle] = useState(false);
   const root = useRef(),
-    menu = useRef();
+    menu = useRef(),
+    nav = useRef();
+  function moveNav(e) {
+    const link = e.target.closest('a');
+    if (!link || !nav.current?.contains(link)) return;
+    const bounds = nav.current.getBoundingClientRect();
+    const item = link.getBoundingClientRect();
+    nav.current.style.setProperty('--nav-x', (item.left - bounds.left) + 'px');
+    nav.current.style.setProperty('--nav-w', item.width + 'px');
+    nav.current.style.setProperty('--nav-visible', '1');
+  }
+  function clearNav() {
+    nav.current?.style.setProperty('--nav-visible', '0');
+  }
   useEffect(() => {
     function close(e) {
       if (e.key === 'Escape') {
@@ -209,22 +223,11 @@ export function Home() {
       mm.add(
         '(prefers-reduced-motion: no-preference)',
         () => {
-          gsap.from('.transitionBand i', {
-            scaleX: 0,
-            stagger: 0.12,
-            transformOrigin: 'left',
-            scrollTrigger: {
-              trigger: '.transitionBand',
-              start: 'top 96%',
-              end: 'top 62%',
-              scrub: 0.25,
-            },
-          });
-          gsap.from('.intro h1 > *', {
-            clipPath: 'inset(0 0 18% 0)',
-            y: 10,
-            duration: 0.55,
-            stagger: 0.09,
+          gsap.from('.intro .heroLineText', {
+            yPercent: 110,
+            duration: 1.02,
+            stagger: 0.17,
+            delay: 0.12,
             ease: 'power3.out',
           });
           gsap.from('.intro>strong,.intro>p,.heroActions,.perks,.heroArt', {
@@ -266,11 +269,12 @@ export function Home() {
     <div className="siteShell" ref={root}>
       <header className="mast">
         <Brand />
-        <nav className={open ? 'opened' : ''} onClick={() => toggle(false)}>
+        <nav ref={nav} className={open ? 'opened' : ''} onClick={() => toggle(false)} onPointerOver={moveNav} onPointerLeave={clearNav}>
           <a href="#workspace">Workspace</a>
           <a href="#atlas">Incident Atlas</a>
           <a href="#workflow">Workflow</a>
           <a href="#privacy">Security</a>
+          <span className="navCursor" aria-hidden="true" />
         </nav>
         <button
           aria-label="Switch theme"
@@ -310,10 +314,8 @@ export function Home() {
               <Activity /> AI Incident Platform
             </strong>
             <h1>
-              <span>Every failure.</span>{' '}
-              <em>
-                A smarter system<span>.</span>
-              </em>
+              <span className="heroLine"><span className="heroLineText">Every failure.</span></span>
+              <span className="heroLine"><em className="heroLineText">A smarter system<span>.</span></em></span>
             </h1>
             <p>
               Understand incidents. Discover proven solutions.
@@ -369,15 +371,13 @@ export function Home() {
             </a>
           ))}
         </div>
+        <SignalAssembly />
         <Gallery />
-        <div className="transitionBand" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </div>
+        <HandoffWipe />
         <div className="night">
           <Stage />
           <Story />
+          <EvidenceDeck />
           <section className="siteSection recallShow" id="memory">
             <div>
               <small>Intelligence & memory</small>
