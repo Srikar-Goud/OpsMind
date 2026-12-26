@@ -275,3 +275,6 @@
 .reduce .handoffAfter { clip-path: none !important; }
 .reduce .evidenceViewport { height: auto; display: grid; gap: 12px; }
 .reduce .evidenceCard { position: relative; inset: auto; width: 100%; min-height: 0; }
+
+/* Text in the ivory wipe panel must never inherit dark-scene accent colors. */
+.siteShell .handoffAfter > small, .siteShell .handoffColumns p { color: #263340; }
