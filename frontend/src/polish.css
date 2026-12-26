@@ -86,24 +86,13 @@
     opacity: 1;
   }
 }
-.brand svg {
-  color: #0db77f;
-}
-.siteShell {
-  --green: var(--good);
-  overflow: clip;
-  background: var(--bg);
-  color: var(--ink);
-}
-[data-theme='light'] .siteShell {
-  --bg: #fdfcf8;
-  --well: #edf4ee;
-  --ink: #0c151a;
-  --green: #007954;
-  --soft: #394641;
-  --line: #cedbd5;
-  --accent: #006c50;
-}
+.brand img {width:166px;height:auto}
+.brand .compactMark,.brand .wordLight,[data-theme=light] .brand .wordDark {display:none}
+[data-theme=light] .brand .wordLight {display:block}
+.console .brand img {width:150px}
+.compact>aside .brand img {display:none}
+.compact>aside .brand .compactMark{display:block;width:38px}
+.siteShell {overflow:clip;background:var(--bg);color:var(--ink)}
 .siteShell .btn,
 .access .btn {
   padding: 14px 22px;
@@ -117,15 +106,12 @@
 .siteShell .primary,
 .access .primary,
 .console .primary {
-  background: #007353;
-  color: white;
-  border-color: #007353;
+  background:var(--signal);color:#101922;border-color:var(--signal);
 }
 .siteShell .primary:hover,
 .access .primary:hover,
 .console .primary:hover {
-  background: #00563e;
-  color: white;
+  background:#f0834d;color:#101922;
   transform: translateY(-2px);
 }
 .siteShell .brand {
@@ -164,7 +150,7 @@
 }
 .mast nav a:hover,
 .siteShell footer a:not(.btn):hover {
-  color: var(--green);
+  color: var(--accent);
 }
 .mast button {
   border: 0;
@@ -190,15 +176,15 @@
   display: inline-flex;
   gap: 9px;
   align-items: center;
-  color: var(--green);
-  background: color-mix(in srgb, var(--green) 7%, transparent);
-  border: 1px solid color-mix(in srgb, var(--green) 24%, transparent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
   border-radius: 32px;
   padding: 8px 16px;
   font-size: clamp(14px, 1.1vw, 18px);
 }
 .intro h1 {
-  font-size: min(5.7vw, 95px);
+  font-family:var(--display);font-size:min(5.85vw,98px);
   letter-spacing: -0.069em;
   line-height: 1.04;
   font-weight: 770;
@@ -206,7 +192,7 @@
 }
 .intro em {
   font-size: 0.845em;
-  color: var(--green);
+  color: var(--ink);
   font-style: normal;
   white-space: nowrap;
   letter-spacing: -0.067em;
@@ -249,8 +235,8 @@
   max-height: 58px;
   padding: 0.8vw;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--green) 9%, transparent);
-  color: var(--green);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  color: var(--accent);
 }
 .heroArt {
   margin-right: -3vw;
@@ -327,29 +313,30 @@
 .highlights {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
+  gap: 0; border-block:1px solid var(--line);padding:12px 0;
 }
+.highlights a:first-child{border:0}
 .highlights a {
-  background: color-mix(in srgb, var(--tone) 7%, var(--panel));
+  background:transparent;border-left:1px solid var(--line);
   padding: 1.55vw;
-  border-radius: 17px;
+  border-radius:0;
   color: var(--ink);
   font-size: clamp(14px, 1.1vw, 18px);
   transition: transform 0.25s;
-  --tone: var(--green);
+  --tone: var(--accent);
 }
 .highlights a:hover,
 .walkGrid .tile:hover {
   transform: translateY(-5px);
 }
 .highlights a:nth-child(2) {
-  --tone: #8057ce;
+  --tone:var(--cyan);
 }
 .highlights a:nth-child(3) {
-  --tone: #d47020;
+  --tone:var(--ink);
 }
 .highlights a:nth-child(4) {
-  --tone: #407fd6;
+  --tone:var(--cyan);
 }
 .highlights svg {
   background: color-mix(in srgb, var(--tone) 12%, transparent);
@@ -373,7 +360,7 @@
 .recallShow > div > h2,
 .missing h1,
 .unavailable h1 {
-  font-size: clamp(34px, 4.2vw, 70px);
+  font-family:var(--display);font-size: clamp(34px, 4.2vw, 70px);
   letter-spacing: -0.058em;
   line-height: 1.05;
   margin: 18px 0 25px;
@@ -381,7 +368,7 @@
 .siteSection > small,
 .workflowInner small,
 .recallShow > div > small {
-  color: var(--green);
+  color: var(--accent);
   font:
     650 16px 'Inter Variable',
     sans-serif;
@@ -403,18 +390,6 @@
 .night,
 .access aside,
 .sampleBody {
-  --bg: #0b1211;
-  --ink: #f1f3ef;
-  --soft: #b5c5be;
-  --panel: #111c19;
-  --line: #31433d;
-  --well: #1b2b26;
-  --good: #72d8a6;
-  --accent: #c1d9cc;
-  --green: var(--good);
-  --cyan: #bdccc4;
-  --warn: #efb664;
-  --bad: #ff806d;
   background: var(--bg);
   color: var(--ink);
   color-scheme: dark;
@@ -541,6 +516,7 @@
   .perks {
     gap: 6px;
   }
+  .highlights a:nth-child(odd){border:0}
   .highlights {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -583,9 +559,7 @@
     font-size: 20px;
     gap: 3px;
   }
-  .brand svg {
-    width: 28px;
-  }
+  .brand img {width:clamp(103px,31vw,150px)}
   .mast nav.opened {
     top: 60px;
   }
@@ -769,7 +743,7 @@ a.pulseRow:hover {
 .insight h2 svg,
 .insight a,
 .stats svg {
-  color: var(--good);
+  color: var(--accent);
 }
 .insight h3 {
   font-size: 16px;
@@ -833,13 +807,6 @@ a.pulseRow:hover {
     padding: 12px;
   }
 }
-[data-theme='dark'] .console {
-  --bg: #0a100f;
-  --panel: #101917;
-  --well: #192522;
-  --line: #293c37;
-  --soft: #b2c1bd;
-}
 .console .box,
 .console .top button,
 .console select,
@@ -871,7 +838,7 @@ dialog {
   padding: 5px 2.5%;
   justify-content: flex-end;
   gap: 8px;
-  background: color-mix(in srgb, var(--good) 7%, var(--bg));
+  background: color-mix(in srgb, var(--accent) 7%, var(--bg));
   border-bottom: 1px solid var(--line);
 }
 .demo strong {
@@ -902,11 +869,11 @@ dialog {
 }
 .console .links a:hover,
 .console .links a[aria-current] {
-  background: color-mix(in srgb, var(--good) 11%, transparent);
-  color: var(--good);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  color: var(--accent);
 }
 .console .links a[aria-current] {
-  box-shadow: inset 3px 0 var(--good);
+  box-shadow: inset 3px 0 var(--accent);
   font-weight: 680;
 }
 .links small,
@@ -955,7 +922,7 @@ dialog {
 }
 .identity span {
   font-size: 13px;
-  color: var(--good);
+  color: var(--cyan);
 }
 .identity span:before {
   content: '●';
@@ -1089,4 +1056,24 @@ dialog[open] {
   .console.compact .miniSpace select {
     width: min(190px, 18vw);
   }
+}
+.intro h1>* {display:block;width:max-content;max-width:100%}
+.intro h1 em span {color:var(--signal)}
+.intro h1 {line-height:1.055;letter-spacing:-.072em}
+.intro>strong{padding:0;background:none;border:none;font:600 13px 'IBM Plex Mono',monospace;letter-spacing:.05em;text-transform:uppercase}
+.heroActions .btn:not(.primary),.mast .sign{border-color:color-mix(in srgb,var(--ink) 45%,transparent)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .focusNode{transition:opacity .24s ease,translate .32s ease}
+ .machine:has(.focusNode:hover) .focusNode:not(:hover){opacity:.6}
+ .machine .focusNode:hover{translate:0 -5px;animation-play-state:paused}
+ .siteShell .btn:hover svg{translate:3px}
+ .siteShell .btn svg{transition:translate .2s}
+}
+.brand .compactMark{background:#fffdf9;border-radius:6px}
+.access h1,.access aside h2,.missing h1{font-family:var(--display)}
+@media(max-width:360px){
+ .siteShell .mast{gap:4px}
+ .siteShell .mast button{padding:6px}
+ .mast .btn{padding:10px 8px}
+ .heroActions .btn{font-size:14px}
 }

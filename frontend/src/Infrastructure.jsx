@@ -11,7 +11,7 @@ import { reduced } from './atlas/Scene';
 
 function Pod({ x, y, label, alert = false, children }) {
   return (
-    <g transform={'translate(' + x + ' ' + y + ')'}>
+    <g className="focusNode" transform={'translate(' + x + ' ' + y + ')'}>
       <ellipse
         cy="56"
         rx="105"
@@ -40,7 +40,7 @@ function Pod({ x, y, label, alert = false, children }) {
         fontSize="13.5"
         fontWeight="720"
         textAnchor="middle"
-        fill={alert ? '#752d24' : '#092f29'}
+        fill={alert ? '#752d24' : '#202a36'}
       >
         {label}
       </text>
@@ -87,13 +87,13 @@ export default function Infrastructure() {
       >
         <defs>
           {Object.entries({
-            wall: ['#c1ebe0', '#fbfffc', '#d7f3eb', '#60ae95'],
-            porcelain: ['white', '#eafff9', '#c3ebdf'],
+            wall: ['#96a3b1', '#e8e9e6', '#c3cbd1', '#5b6a7c'],
+            porcelain: ['#526171', '#303b49', '#202a36'],
             errorWall: ['#f9907b', '#fff6f3', '#ffdcd6', '#ed856d'],
-            metal: ['#004634', '#00c084', '#007959', '#003c30'],
-            edge: ['#b8f8dc', '#009765', '#64fec6', '#028057'],
-            ground: ['#e1f8ed', '#fafffc', '#abd9cc'],
-            panel: ['#032f28', '#125445', '#00694c'],
+            metal: ['#101923', '#46586b', '#283646', '#111923'],
+            edge: ['#ffcca7', '#e46d35', '#ff9d6f', '#c55322'],
+            ground: ['#d1d6da', '#fffdf9', '#a4b2bd'],
+            panel: ['#18212b', '#263443', '#202a36'],
           }).map(([id, colors]) => (
             <linearGradient
               id={id}
@@ -110,11 +110,11 @@ export default function Infrastructure() {
             <radialGradient key={id} id={id}>
               <stop
                 offset="0"
-                stopColor={id === 'shade' ? '#004732' : '#f4674a'}
+                stopColor={id === 'shade' ? '#152231' : '#f4674a'}
               />
               <stop
                 offset="1"
-                stopColor={id === 'shade' ? '#004732' : '#f4674a'}
+                stopColor={id === 'shade' ? '#152231' : '#f4674a'}
                 stopOpacity="0"
               />
             </radialGradient>
@@ -135,9 +135,9 @@ export default function Infrastructure() {
               cx="421"
               cy="306"
               r={r}
-              stroke="#a8dbca"
+              stroke="#8595a6" strokeDasharray={r===232?"2 6":undefined}
               strokeWidth="1"
-              fill="#6edfb9"
+              fill="#6c839a"
               fillOpacity=".055"
               strokeOpacity=".35"
             />
@@ -160,7 +160,7 @@ export default function Infrastructure() {
             />
           </g>
           <g className="hoverB" transform="translate(685 158) skewY(-18)">
-            <rect width="103" height="71" rx="12" fill="#56b697" opacity=".3" />
+            <rect width="103" height="71" rx="12" fill="#536a81" opacity=".3" />
             {[0, 1, 2, 3].map((i) => (
               <rect
                 key={i}
@@ -188,7 +188,7 @@ export default function Infrastructure() {
               key={y}
               href="#slab"
               y={y}
-              stroke={i === 2 ? '#55ffc5' : '#fff'}
+              stroke={i === 2 ? '#fda273' : '#fff'}
               strokeWidth={i === 2 ? 6 : 1}
               fill={
                 [
@@ -204,10 +204,10 @@ export default function Infrastructure() {
           ))}
           <path
             d="M194 278L604 366M340 426L605 287M130 316L531 405"
-            stroke="#addbcd"
+            stroke="#9ca7b1"
             fill="none"
           />
-          <use href="#pipe" stroke="#1a986e" strokeWidth="10" fill="none" />
+          <use href="#pipe" stroke="#e46d35" strokeWidth="10" fill="none" />
           <use
             href="#pipe"
             stroke="white"
@@ -217,7 +217,7 @@ export default function Infrastructure() {
             strokeDasharray="7 27"
             className="flowPipe"
           />
-          <g transform="translate(38 203) skewY(-12)">
+          <g className="focusNode" transform="translate(38 203) skewY(-12)">
             <rect
               x="-8"
               y="-6"
@@ -234,13 +234,13 @@ export default function Infrastructure() {
               strokeWidth="2"
               fill="url(#porcelain)"
             />
-            <UserRound x="34" y="14" width="39" height="39" stroke="#05865d" />
+            <UserRound x="34" y="14" width="39" height="39" stroke="#ff975d" />
             <text
               x="53"
               y="78"
               textAnchor="middle"
               fontWeight="700"
-              fill="#092f29"
+              fill="#fffdf9"
             >
               Client
             </text>
@@ -251,7 +251,7 @@ export default function Infrastructure() {
               y="-24"
               width="44"
               height="44"
-              stroke="#00a574"
+              stroke="#ff975d"
               transform="scale(1 .66)"
             />
           </Pod>
@@ -272,8 +272,8 @@ export default function Infrastructure() {
                 <ellipse
                   rx="39"
                   ry="14"
-                  fill={i === 2 ? '#9af0d8' : '#00855d'}
-                  stroke="#e9fff7"
+                  fill={i === 2 ? '#aab7c4' : '#35485e'}
+                  stroke="#e9f1f7"
                   strokeWidth="2"
                 />
               </g>
@@ -289,7 +289,7 @@ export default function Infrastructure() {
           <path
             d="M451 287Q451 335 396 325T334 375"
             fill="none"
-            stroke="#0cb783"
+            stroke="#e46d35"
             strokeWidth="8"
           />
           <path
@@ -303,7 +303,7 @@ export default function Infrastructure() {
         </g>
         <g className="nearLayer">
           <g transform="translate(401 38) skewY(9)">
-            <g className="hoverB">
+            <g className="hoverB focusNode">
               <ellipse
                 cx="122"
                 cy="47"
@@ -339,7 +339,7 @@ export default function Infrastructure() {
             </g>
           </g>
           <g transform="translate(148 308) rotate(6)">
-            <g className="hoverA">
+            <g className="hoverA focusNode">
               <ellipse
                 cx="206"
                 cy="144"
@@ -352,15 +352,15 @@ export default function Infrastructure() {
                 width="400"
                 height="204"
                 rx="18"
-                fill="url(#wall)"
-                stroke="white"
+                fill="#303b49"
+                stroke="#536375"
                 strokeWidth="2"
               />
               <path
                 d="M18 0H140V204H18Q0 204 0 186V18Q0 0 18 0"
                 fill="url(#panel)"
               />
-              <Activity stroke="#7effd5" x="16" y="13" />
+              <Activity stroke="#ff945d" x="16" y="13" />
               <text x="48" y="30" fontWeight="700" fill="white">
                 OpsMind
               </text>
@@ -372,7 +372,7 @@ export default function Infrastructure() {
                       y="-14"
                       width="16"
                       height="16"
-                      stroke="#69ffbf"
+                      stroke="#c6d0dc"
                     />
                     <text x="46" fill="white" fontSize="14">
                       {v}
@@ -390,7 +390,7 @@ export default function Infrastructure() {
                 opacity=".9"
               />
               <ShieldCheck
-                stroke="#02795b"
+                stroke="#344960"
                 x="167"
                 y="33"
                 width="28"
@@ -399,18 +399,18 @@ export default function Infrastructure() {
               <text
                 x="205"
                 y="42"
-                fill="#163e37"
+                fill="#202a36"
                 fontWeight="700"
                 fontSize="15"
               >
                 Historical match
               </text>
-              <text x="205" y="62" fill="#345c50" fontSize="14">
+              <text x="205" y="62" fill="#435369" fontSize="14">
                 INC-001 · Demo
               </text>
               <path
                 d="M166 99H270M289 99H364M166 110H249M289 110H340"
-                stroke="#93cbbb"
+                stroke="#91a1b1"
                 strokeWidth="6"
                 strokeLinecap="round"
               />
@@ -418,9 +418,9 @@ export default function Infrastructure() {
                 x="156"
                 y="127"
                 rx="11"
-                width="225"
+                className="recoverySignal" width="225"
                 height="62"
-                fill="#c1ffe1"
+                fill="#d8efdf"
               />
               <Check x="166" y="144" stroke="#006c46" width="28" height="28" />
               <text

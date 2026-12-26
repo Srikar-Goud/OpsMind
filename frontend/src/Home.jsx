@@ -233,7 +233,8 @@ export function Home() {
       mm.add(
         '(prefers-reduced-motion: no-preference)',
         () => {
-          gsap.from('.intro>* , .heroArt', {
+          gsap.from('.intro h1 > *',{clipPath:'inset(0 0 18% 0)', y:10,duration:.55,stagger:.09,ease:'power3.out'})
+          gsap.from('.intro>strong,.intro>p,.heroActions,.perks,.heroArt', {
             y: 22,
             opacity: 0.5,
             stagger: 0.075,
@@ -254,7 +255,7 @@ export function Home() {
             '.heroArt .machine',
             { y: 0 },
             {
-              y: 65,
+              y: innerWidth < 800 ? 14 : 44,
               ease: 'none',
               scrollTrigger: {
                 trigger: '.siteHero',
@@ -318,9 +319,8 @@ export function Home() {
               <Activity /> AI Incident Platform
             </strong>
             <h1>
-              Every failure.
-              <br />
-              <em>A smarter system.</em>
+              <span>Every failure.</span>{' '}
+              <em>A smarter system<span>.</span></em>
             </h1>
             <p>
               Understand incidents. Discover proven solutions.

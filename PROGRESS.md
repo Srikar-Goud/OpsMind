@@ -32,3 +32,7 @@ Premium refinement from 5cc7aa5. Verified all six comparison areas. Home and das
 ### Final browser evidence
 - GitHub's server workflow passed after the accessibility changes. Static verification identified an ambiguous partial search label. Target the Atlas searchbox by role and exact name. Corrected width precedence for the mobile and collapsed workspace selector.
 - Verified the real dashboard sample, gallery and all five sticky beats in the screen recording. On local headless Chromium (1280×800, WebGL disabled, 5 seconds), the revised hero recorded 223 frames, p50 16.7 ms, p95 33.4 ms and zero long tasks. The player at 2× recorded 238 frames, p50 16.7 ms, p95 49.9 ms and four long tasks. This does not establish sustained 60 FPS.
+
+## Limestone and signal orange refinement
+
+Started from PR 4 at 7c8e709. Captured the baseline production build, homepage and overview at 390 and 1440. Added self-hosted Latin font files with SIL OFL notices, standalone OM vectors and separate brand tokens. The technical SVG palette is scoped independently to preserve the approved lessons. No backend or dependency manifest changes.

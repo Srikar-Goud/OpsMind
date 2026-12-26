@@ -18,19 +18,10 @@ export async function api(path, body, signal) {
 }
 export function Brand() {
   return (
-    <Link className="brand" to="/">
-      <svg
-        width="36"
-        height="36"
-        viewBox="0 0 36 36"
-        fill="none"
-        strokeWidth="4"
-        strokeLinecap="round"
-      >
-        <path d="M3 19 10 7l7 12 7-12 9 15" stroke="currentColor" />
-        <path d="M3 19l6 10 8-10 6 10 10-7" stroke="var(--good)" />
-      </svg>
-      OpsMind
+    <Link className="brand" to="/" aria-label="OpsMind">
+      <img className="wordLight" width="166" height="34" alt="" src="/brand/light.svg" />
+      <img className="wordDark" width="166" height="34" alt="" src="/brand/dark.svg" />
+      <img className="compactMark" width="38" height="38" alt="" src="/brand/icon.svg" />
     </Link>
   );
 }
