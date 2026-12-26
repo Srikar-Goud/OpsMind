@@ -199,7 +199,8 @@
 .evidenceScene .motionHeading h2,
 .evidenceScene .motionHeading p { margin-left: 0; }
 .evidenceViewport {
-  height: 395px;
+  /* Allow entering opaque cards to stay legible during mid-scroll capture. */
+  height: 540px;
   position: relative;
   perspective: 900px;
   overflow: clip;
