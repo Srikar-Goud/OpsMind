@@ -1,0 +1,277 @@
+/* Public motion storytelling, original OpsMind-specific effects.
+ * All sections use synthetic examples and do not touch the incident player.
+ */
+.siteShell .motionScene,
+.siteShell .handoffScene {
+  width: min(92%, 1540px);
+  margin-inline: auto;
+  padding: clamp(72px, 10vw, 150px) 1%;
+  position: relative;
+  isolation: isolate;
+}
+.motionHeading {
+  max-width: 850px;
+  margin: 0 auto clamp(28px, 4vw, 66px);
+  text-align: center;
+}
+.motionHeading small {
+  color: var(--accent);
+  font: 600 12px/1.5 'IBM Plex Mono', monospace;
+  letter-spacing: .055em;
+}
+.motionHeading h2 {
+  font: 650 clamp(36px, 5vw, 76px)/1.045 var(--display);
+  letter-spacing: -.064em;
+  margin: 14px auto 20px;
+  text-wrap: balance;
+}
+.motionHeading p {
+  font: 400 clamp(16px, 1.28vw, 21px)/1.62 var(--ui);
+  max-width: 62ch;
+  margin: auto;
+  color: var(--soft);
+}
+.signalAssembly {
+  min-height: 690px;
+}
+.signalAssembly .scatterField {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 30px);
+  align-items: stretch;
+  padding: clamp(35px, 5vw, 78px) 1.5%;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--signal) 9%, transparent), transparent 66%);
+  position: relative;
+}
+.signalAssembly .scatterField::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px dashed color-mix(in srgb, var(--soft) 18%, transparent);
+  border-radius: 22px;
+  pointer-events: none;
+}
+.scatterCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 225px;
+  padding: clamp(18px, 2vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--panel);
+  box-shadow: 0 24px 50px #0002;
+  will-change: transform;
+  gap: 10px;
+}
+.scatterCard:nth-child(2) { z-index: 2; }
+.scatterCard strong {
+  font: 650 clamp(27px, 2.7vw, 44px)/1.08 var(--display);
+  letter-spacing: -.05em;
+}
+.scatterCard p {
+  color: var(--ink);
+  margin: 2px 0 10px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.scatterCard code {
+  font: 12px/1.5 'IBM Plex Mono', monospace;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+  margin-top: auto;
+}
+.scatterFlag {
+  align-self: start;
+  padding: 7px 10px;
+  font: 600 11px/1.1 'IBM Plex Mono', monospace;
+  border: 1px solid currentColor;
+  border-radius: 99px;
+}
+.scatterFlag.danger { color: var(--bad); }
+.scatterFlag.amber { color: var(--warn); }
+.scatterFlag.blue { color: var(--cyan); }
+.scatterOutcome {
+  margin: 20px auto 0;
+  max-width: 670px;
+  padding: 20px 27px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: var(--well);
+  border: 1px solid var(--line);
+  box-shadow: 0 15px 45px #0001;
+}
+.scatterOutcome p { margin: 0; color: var(--soft); font-size: 14px; line-height: 1.65; }
+.scatterOutcome strong { color: var(--ink); font: 650 18px var(--display); }
+.outcomePulse {
+  flex: none;
+  width: 12px; height: 12px;
+  background: var(--good);
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--good) 15%, transparent);
+}
+.handoffScene { padding-top: 32px !important; padding-bottom: 32px !important; }
+.handoffBoard {
+  height: clamp(280px, 32vw, 450px);
+  border-radius: 26px;
+  overflow: clip;
+  position: relative;
+  border: 1px solid var(--line);
+  box-shadow: 0 30px 80px #0002;
+}
+.handoffBefore,
+.handoffAfter {
+  position: absolute;
+  inset: 0;
+  padding: clamp(20px, 4vw, 54px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+.handoffBefore { background: #202a36; color: #fffdf9; }
+.handoffAfter { background: #f3efe6; color: #202a36; }
+.handoffBoard small {
+  font: 600 12px 'IBM Plex Mono', monospace;
+  letter-spacing: .075em;
+}
+.noiseCards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(680px, 100%);
+  align-self: center;
+  gap: 12px;
+}
+.noiseCards span {
+  padding: 18px 22px;
+  background: #303b49;
+  border: 1px solid #586778;
+  border-radius: 10px;
+  color: #e5e9ee;
+  font: 500 clamp(13px, 1.3vw, 18px) var(--ui);
+}
+.noiseCards span:nth-child(2) { translate: 14px -16px; rotate: 3deg; }
+.noiseCards span:nth-child(3) { translate: -12px 12px; rotate: -4deg; }
+.handoffColumns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 2vw, 24px);
+  align-self: stretch;
+}
+.handoffColumns > div {
+  padding: clamp(12px, 2vw, 28px);
+  border-radius: 12px;
+  border: 1px solid #b5b7b6;
+  background: #fffdf9;
+  box-shadow: 0 20px 40px #202a360e;
+  min-width: 0;
+}
+.handoffColumns span {
+  color: #ad572e;
+  font: 600 11px 'IBM Plex Mono', monospace;
+}
+.handoffColumns strong {
+  display: block;
+  font: 650 clamp(17px, 2.1vw, 31px)/1.1 var(--display);
+  letter-spacing: -.04em;
+  margin: 10px 0;
+}
+.handoffColumns p {
+  margin: 0;
+  font-size: clamp(12px, 1.15vw, 16px);
+  line-height: 1.5;
+}
+.evidenceScene {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  gap: clamp(30px, 5vw, 85px);
+  align-items: center;
+  min-height: 660px;
+}
+.evidenceScene .motionHeading {
+  text-align: left;
+  margin: 0;
+}
+.evidenceScene .motionHeading h2,
+.evidenceScene .motionHeading p { margin-left: 0; }
+.evidenceViewport {
+  height: 395px;
+  position: relative;
+  perspective: 900px;
+}
+.evidenceCard {
+  position: absolute;
+  inset: 16px auto auto 0;
+  width: min(88%, 520px);
+  min-height: 280px;
+  padding: clamp(22px, 3vw, 36px);
+  background: #303b49;
+  color: #fffdf9;
+  border: 1px solid #718093;
+  border-radius: 19px;
+  box-shadow: 0 35px 70px #0005;
+  transform-origin: center bottom;
+  display: flex;
+  flex-direction: column;
+}
+.evidenceCard:nth-child(1) { z-index: 1; }
+.evidenceCard:nth-child(2) { z-index: 2; border-color: #e2b363; }
+.evidenceCard:nth-child(3) { z-index: 3; border-color: #82cba9; }
+.evidenceCard small,
+.evidenceCard > span {
+  color: #d5a17d;
+  font: 600 11px 'IBM Plex Mono', monospace;
+}
+.evidenceCard.warn small { color: #efd49a; }
+.evidenceCard.safe small { color: #a9e4c5; }
+.evidenceCard h3 {
+  font: 650 clamp(22px, 3vw, 42px)/1.1 var(--display);
+  letter-spacing: -.05em;
+  margin: 20px 0 13px;
+}
+.evidenceCard p { font-size: 14px; line-height: 1.55; color: #e4e9ef; margin: 0; }
+.evidenceRule { height: 1px; background: #66778a; margin: auto 0 15px; }
+@media (max-width: 900px) {
+  .signalAssembly { min-height: 0; }
+  .motionScene.signalAssembly .scatterField { gap: 10px; }
+  .scatterCard { min-height: 190px; padding: 16px; }
+  .scatterCard strong { font-size: 24px; }
+  .evidenceScene { grid-template-columns: 1fr; min-height: 0; }
+  .evidenceScene .motionHeading { text-align: center; margin-inline: auto; }
+  .evidenceScene .motionHeading h2, .evidenceScene .motionHeading p { margin-inline: auto; }
+  .evidenceViewport { max-width: 610px; width: 100%; margin-inline: auto; }
+}
+@media (max-width: 690px) {
+  .siteShell .motionScene, .siteShell .handoffScene { padding-block: 65px; }
+  .signalAssembly .scatterField { grid-template-columns: 1fr; padding: 25px 6px; }
+  .scatterCard { min-height: 140px; }
+  .scatterCard p { margin: 0; }
+  .scatterCard strong { font-size: 25px; }
+  .scatterOutcome { margin-top: 8px; padding: 14px; }
+  .handoffBoard { height: 300px; border-radius: 14px; }
+  .handoffBefore,.handoffAfter { padding: 20px 14px; }
+  .noiseCards { gap: 8px; }
+  .noiseCards span { padding: 12px; font-size: 12px; }
+  .handoffColumns { grid-template-columns: 1fr; gap: 7px; }
+  .handoffColumns > div { padding: 10px 14px; }
+  .handoffColumns strong { margin: 3px 0; font-size: 17px; }
+  .handoffColumns p { font-size: 11px; }
+  .evidenceViewport { height: 370px; }
+  .evidenceCard { min-height: 262px; padding: 19px; }
+}
+/* Motion settings must leave educational content readable and usable. */
+@media (prefers-reduced-motion: reduce) {
+  .scatterCard,.scatterOutcome,.handoffAfter,.evidenceCard { transform: none !important; opacity: 1 !important; visibility: visible !important; }
+  .handoffAfter { clip-path: none !important; }
+  .evidenceViewport { height: auto; display: grid; gap: 12px; }
+  .evidenceCard { position: relative; inset: auto; width: 100%; min-height: 0; }
+  .evidenceRule { margin: 20px 0 14px; }
+}
+.reduce .scatterCard,.reduce .scatterOutcome,.reduce .handoffAfter,.reduce .evidenceCard { transform: none !important; opacity: 1 !important; visibility: visible !important; }
+.reduce .handoffAfter { clip-path: none !important; }
+.reduce .evidenceViewport { height: auto; display: grid; gap: 12px; }
+.reduce .evidenceCard { position: relative; inset: auto; width: 100%; min-height: 0; }
