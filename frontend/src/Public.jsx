@@ -1,224 +1,15 @@
 import { startGoogle } from './Google';
 import { Verification } from './Verification';
-import { useEffect, useState, useRef, lazy, Suspense } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Eye, EyeOff, Sun, Moon } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { api, Brand, Field } from './common';
-import { Diagram, Preview, Player, reduced } from './atlas/Scene';
-import { Tile, Assistant } from './atlas/Atlas';
-import { library } from '../../shared/library.js';
-const Code = lazy(() => import('./atlas/Code'));
-const preview = import.meta.env.VITE_DEMO_ONLY === 'true';
-const beats = [
-  [
-    'Observe',
-    'Follow a payment request.',
-    'The API checks out a connection for each query. Watch the last free slot disappear.',
-  ],
-  [
-    'Recall',
-    'Trace the 502 upstream.',
-    'A checkout times out. A previous report on payments-api mentions the same error.',
-  ],
-  [
-    'Reflect',
-    'Separate evidence from guesses.',
-    'The log shows 20 active connections out of 20. A restart failed to fix this in the earlier case.',
-  ],
-  [
-    'Reason',
-    'Check the budget first.',
-    'Look for leaks and slow transactions. Count every replica and leave capacity for maintenance.',
-  ],
-  [
-    'Learn',
-    'Keep the verified fix.',
-    'In this exercise, a responder verified capacity and raised the pool to 50. Save the outcome for the next investigation.',
-  ],
-];
-export function Home() {
-  const [time, seek] = useState(0),
-    [light, theme] = useState(
-      document.documentElement.dataset.theme === 'light',
-    );
-  const story = useRef();
-  useEffect(() => {
-    if (reduced()) {
-      seek(7);
-      return;
-    }
-    let id;
-    function scroll() {
-      cancelAnimationFrame(id);
-      id = requestAnimationFrame(() => {
-        const rect = story.current?.getBoundingClientRect();
-        if (rect)
-          seek(
-            Math.min(
-              12.99,
-              Math.max(0, (-rect.top / (rect.height - innerHeight)) * 13),
-            ),
-          );
-      });
-    }
-    scroll();
-    window.addEventListener('scroll', scroll);
-    return () => {
-      window.removeEventListener('scroll', scroll);
-      cancelAnimationFrame(id);
-    };
-  }, []);
-  const step = [0, 3.4, 5.7, 7.7, 9.6].filter((t) => t <= time).length - 1;
-  const c = library[0];
-  return (
-    <main className="publication">
-      <header>
-        <Brand />
-        <nav>
-          <a href="#story">Workflow</a>
-          <a href="#atlas">Incident Atlas</a>
-          <a href="#faq">FAQ</a>
-        </nav>
-        <div>
-          <button
-            aria-label="Switch theme"
-            onClick={() => {
-              localStorage.theme = document.documentElement.dataset.theme =
-                light ? 'dark' : 'light';
-              theme(!light);
-            }}
-          >
-            {light ? <Moon /> : <Sun />}
-          </button>
-          {!preview && <Link to="/login">Sign in</Link>}
-          <Link className="btn primary" to="/demo">
-            Try live demo <ArrowRight />
-          </Link>
-        </div>
-      </header>
-      <div className="cover">
-        <div className="eyebrow">
-          <span /> INCIDENT INTELLIGENCE &nbsp; / &nbsp; FIELD GUIDE 01
-        </div>
-        <h1>
-          Make every production failure <em>useful the next time.</em>
-        </h1>
-        <p>
-          See how systems fail. Investigate with evidence.
-          <br />
-          Turn verified fixes into shared operational memory.
-        </p>
-        <Link className="lead" to="/demo/lesson/pool">
-          <div className="line">
-            <small>01 / PAYMENTS-API</small>
-            <strong>Payment requests return 502</strong>
-            <small>PLAY WALKTHROUGH ↗</small>
-          </div>
-          <Preview compact={false} />
-          <small>Illustrative replay · Synthetic incident</small>
-        </Link>
-      </div>
-      <div ref={story} className="scrollStory" id="story">
-        <div>
-          <div>
-            <small>
-              0{step + 1} / 05 &nbsp; — &nbsp; {beats[step][0]}
-            </small>
-            <h2>{beats[step][1]}</h2>
-            <p>{beats[step][2]}</p>
-            <div className="segments">
-              {beats.map(([name], i) => (
-                <button
-                  key={name}
-                  aria-pressed={step === i}
-                  onClick={() => {
-                    const t = [1, 4, 6, 8, 11][i];
-                    if (reduced()) seek(t);
-                    else
-                      window.scrollTo({
-                        top:
-                          scrollY +
-                          story.current.getBoundingClientRect().top +
-                          ((story.current.offsetHeight - innerHeight) * t) / 13,
-                        behavior: 'smooth',
-                      });
-                  }}
-                >
-                  {name}
-                </button>
-              ))}
-            </div>
-          </div>
-          <Diagram t={time} />
-        </div>
-      </div>
-      <section id="atlas">
-        <small>INCIDENT ATLAS / 24 WALKTHROUGHS</small>
-        <h2>Learn the failure modes.</h2>
-        <div className="shelf">
-          {[1, 2, 7].map((i) => (
-            <Tile key={i} c={library[i]} to={'/demo/lesson/' + library[i].id} />
-          ))}
-        </div>
-        <Link className="btn primary" to="/demo">
-          Interactive demo
-        </Link>
-      </section>
-      <section>
-        <small>CASE STUDY / SYNTHETIC</small>
-        <h2>Inspect the evidence.</h2>
-        <div className="spread">
-          <Player c={c} />
-          <Assistant c={c} />
-        </div>
-        <div className="spread">
-          <Suspense fallback={<div className="bones" />}>
-            <Code c={c} />
-          </Suspense>
-          <div>
-            <h3>Operational memory</h3>
-            <p>
-              Workspace AI can suggest a cause and cite a prior resolution.
-              Inspect the matched signals, challenge the hypothesis and record
-              what actually worked. Only people authorize changes.
-            </p>
-            <small>INC-001 · DEMO MEMORY</small>
-            <blockquote>
-              Restarting pods did not help. Check connection headroom before
-              changing the pool.
-            </blockquote>
-          </div>
-        </div>
-      </section>
-      <section id="faq">
-        <h2>Security & privacy</h2>
-        {[
-          [
-            'Who sees my reports?',
-            'Workspace membership controls access. Atlas lessons use synthetic data. External Hindsight banks are disabled.',
-          ],
-          [
-            'Does the demo use AI credits?',
-            'No. The simulation runs in your tab with local rules. Use only synthetic inputs.',
-          ],
-          [
-            'Can OpsMind deploy a fix?',
-            'No. Suggestions are advisory. Engineers verify changes and record outcomes.',
-          ],
-        ].map(([q, a]) => (
-          <details key={q}>
-            <summary>{q}</summary>
-            <p>{a}</p>
-          </details>
-        ))}
-      </section>
-      <footer>
-        <Brand />
-        <Link to="/demo">Try live demo ↗</Link>
-      </footer>
-    </main>
-  );
+import Infrastructure from './Infrastructure'
+const preview = import.meta.env.VITE_DEMO_ONLY === 'true'
+export function Missing(){
+return <main className="missing"><Brand/><section><small>404 / Page not found</small><h1>There’s nothing at this address.</h1><p>Check the link or start again from the homepage.</p><Link className="btn primary" to="/">Go to home</Link> <Link className="btn" to="/demo">Open the demo</Link></section></main>
 }
+function AuthArt(){return <aside><Infrastructure/><h2>Every incident teaches the next.</h2></aside>}
 export function Access({ signup = false }) {
   const [show, toggle] = useState(false),
     [pw, password] = useState(''),
@@ -265,10 +56,7 @@ export function Access({ signup = false }) {
   }
   if (preview)
     return (
-      <main className="skeleton">
-        Sign-in is not configured for this preview.
-        <Link to="/demo">Explore the synthetic preview</Link>
-      </main>
+      <main className="access"><section><Brand/><div className="unavailable"><small>Browser preview</small><h1>Sign-in is not configured for this preview.</h1><p>Explore a synthetic workspace in this tab. You won’t need an account or send data to an AI provider.</p><Link className="btn primary" to="/demo">Open the live demo</Link> <Link className="btn" to="/">Back to home</Link></div></section><AuthArt/></main>
     );
   async function submit(e) {
     e.preventDefault();
@@ -368,22 +156,7 @@ export function Access({ signup = false }) {
           </Link>
         </form>
       </section>
-      <aside
-        onPointerMove={(e) => {
-          if (!reduced())
-            e.currentTarget.style.setProperty(
-              '--drift',
-              (e.clientX / innerWidth - 0.75) * 30 + 'px',
-            );
-        }}
-      >
-        <Preview compact={false} />
-        <h2>
-          Every incident
-          <br />
-          teaches the next.
-        </h2>
-      </aside>
+      <AuthArt/>
     </main>
   );
 }

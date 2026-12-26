@@ -121,3 +121,4 @@ export async function simulate(path, b) {
   );
   return { id };
 }
+export const sampleState=()=>seed(kinds,analyze)

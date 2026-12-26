@@ -1,3 +1,5 @@
+import Pulse from './Pulse'
+import {Zap,AlertTriangle,CircleCheck,Clock,Timer} from 'lucide-react'
 import { api } from './common';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
@@ -108,7 +110,7 @@ export default function Dashboard({ ctx }) {
       save(false);
     }
   }
-  if (!ctx.demo && !stats) return <p role="status">Loading metrics…</p>;
+  if (!ctx.demo && !stats) return <div className="bones" role="status" aria-label="Loading metrics"/>;
   if (stats?.error)
     return (
       <p role="alert">
@@ -172,13 +174,14 @@ export default function Dashboard({ ctx }) {
                 : stats.mttr + ' min'
               : avg(done, 'resolvedAt'),
           ],
-        ].map(([label, v]) => (
+        ].map(([label,v],index)=>{const Icon=[Zap,AlertTriangle,CircleCheck,Timer,Clock][index];return (
           <div className="box" key={label}>
-            <p>{label}</p>
+            <p><Icon/> {label}</p>
             <strong>{v}</strong>
           </div>
-        ))}
+        )})}
       </div>
+      {ctx.page==="overview"&&<Pulse ctx={ctx} active={active}/>}{ctx.sample?null:<>
       <div className="pair">
         <section className="box">
           <h2>Incident volume</h2>
@@ -268,6 +271,6 @@ export default function Dashboard({ ctx }) {
         ))}
         <Link to={link('services')}>Service map →</Link>
       </div>
-    </div>
+    </>}</div>
   );
 }

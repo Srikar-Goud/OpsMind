@@ -6,3 +6,7 @@ The original full run passed 13 tests before the stricter lesson enum. Its new u
 
 Final static validation passed at 320, 390, 768, 1024, 1440 and 1920 pixels with WebGL disabled. All 24 reduced-motion lesson routes opened. The 390px axe scans of home, Atlas, walkthrough and report returned no violations. Five-second Chromium player samples with parallel browser testing stopped showed 261 frames at 390px (16.8ms p95, four long tasks, maximum 241ms) and 298 at 1440px (16.7ms p95, no long tasks). Under parallel load earlier samples were slower. No universal frame-rate claim. The 79-second recording used synthetic data and no demo API requests. The last screenshot review found a wrapping Ask button, corrected with non-shrinking button sizing.
 Premium refinement from 5cc7aa5. Verified all six comparison areas. Home and dashboard will use shared synthetic records. Removed the persistent lesson transport row, retained stage keyboard navigation and added looping with a last-frame crossfade. No changes to clock, snapshots, diagram components or educational records.
+
+### Homepage and dashboard preview
+- Built an original layered SVG infrastructure illustration, scroll-linked guided story, Atlas carousel and shared overview panels. Showcase seeds an independent synthetic snapshot and never reads saved workspace data.
+- Replaced static access and public missing-route dead ends. Checked local 1440 and 390 hero renders. Next verify navigation, map, operations, static and server builds.

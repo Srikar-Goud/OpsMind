@@ -3,7 +3,8 @@ import '@fontsource/ibm-plex-mono/latin-400.css';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
-import { Home, Access, Recovery } from './Public';
+import { Home } from './Home';
+import { Missing, Access, Recovery } from './Public';
 import './styles.css';
 import './editorial.css';
 import './polish.css';
@@ -40,7 +41,7 @@ createRoot(document.getElementById('root')).render(
             )
           }
         />
-        <Route path="*" element={<a href="/">Return to OpsMind</a>} />
+        <Route path="*" element={<Missing/>} />
       </Routes>
     </Suspense>
   </BrowserRouter>,
