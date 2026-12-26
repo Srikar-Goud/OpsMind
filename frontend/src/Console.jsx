@@ -1,4 +1,4 @@
-import {WorkspaceSkeleton} from './WorkspaceSkeleton'
+import { WorkspaceSkeleton } from './WorkspaceSkeleton';
 import { library } from '../../shared/library.js';
 import { workspaceCache } from './workspaceCache';
 import { Theatre } from './Theatre';
@@ -239,7 +239,13 @@ export default function Console({ demo }) {
       </main>
     );
   if (!data || !space)
-    return notice ? <div className="skeleton" role="alert">{notice} <button onClick={()=>location.reload()}>Retry</button></div>:<WorkspaceSkeleton page={page}/>
+    return notice ? (
+      <div className="skeleton" role="alert">
+        {notice} <button onClick={() => location.reload()}>Retry</button>
+      </div>
+    ) : (
+      <WorkspaceSkeleton page={page} />
+    );
   const link = (p = '', i) => root + (p ? '/' + p : '') + (i ? '/' + i : '');
   const incidentCount =
     String(data.incident.length) + (data.limited ? '+' : '');
@@ -376,7 +382,8 @@ export default function Console({ demo }) {
           </div>{' '}
           <button
             className="search"
-            aria-label="Search incidents and services ⌘ K" aria-keyshortcuts="Control+k Meta+k"
+            aria-label="Search incidents and services ⌘ K"
+            aria-keyshortcuts="Control+k Meta+k"
             onClick={() => setPanel('Search')}
           >
             <Search />

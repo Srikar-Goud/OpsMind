@@ -19,9 +19,27 @@ export async function api(path, body, signal) {
 export function Brand() {
   return (
     <Link className="brand" to="/" aria-label="OpsMind">
-      <img className="wordLight" width="166" height="34" alt="" src="/brand/light.svg" />
-      <img className="wordDark" width="166" height="34" alt="" src="/brand/dark.svg" />
-      <img className="compactMark" width="38" height="38" alt="" src="/brand/icon.svg" />
+      <img
+        className="wordLight"
+        width="166"
+        height="34"
+        alt=""
+        src="/brand/light.svg"
+      />
+      <img
+        className="wordDark"
+        width="166"
+        height="34"
+        alt=""
+        src="/brand/dark.svg"
+      />
+      <img
+        className="compactMark"
+        width="38"
+        height="38"
+        alt=""
+        src="/brand/icon.svg"
+      />
     </Link>
   );
 }

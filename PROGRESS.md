@@ -40,3 +40,7 @@ Started from PR 4 at 7c8e709. Captured the baseline production build, homepage a
 ### Motion and navigation
 - Added a native scroll-snap gallery with touch momentum, desktop dragging and keyboard navigation. Render only a window of adjacent lesson components, keeping the underlying player and timing unmodified.
 - Added scroll-linked synthetic evidence cards, a section wipe, responsive skeletons and hover/focus feedback. Corrected the Inter import to the package's available Latin WOFF2 file. Production build succeeds locally.
+
+### Review checks
+- Confirmed by Git comparison with 7c8e709 that frontend/src/atlas, shared, backend and edge are unchanged. Six-width local browser pass including reduced motion at 768, mouse drag at 1440, touch swipe at 390 and both themes. No axe findings on the sampled home or overview in either theme at 390 or 1440.
+- Tightened the scatter distance and sticky header, paused infrastructure motion in hidden tabs, and clamped the visible gallery range for overscroll. Added regression checks for keyboard and drag snapping, accidental navigation, and unexpected cross-origin or API requests in static mode.

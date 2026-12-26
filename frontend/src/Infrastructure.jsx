@@ -51,9 +51,15 @@ export default function Infrastructure() {
   const holder = useRef();
   useEffect(() => {
     const el = holder.current;
-    const view = new IntersectionObserver(([e]) =>
-      el.classList.toggle('inSight', e.isIntersecting),
-    );
+    let visible = false;
+    function syncPlayback() {
+      el.classList.toggle('inSight', visible && !document.hidden);
+    }
+    const view = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncPlayback();
+    });
+    document.addEventListener('visibilitychange', syncPlayback);
     view.observe(el);
     let frame;
     function move(e) {
@@ -74,6 +80,7 @@ export default function Infrastructure() {
     window.addEventListener('pointermove', move);
     return () => {
       view.disconnect();
+      document.removeEventListener('visibilitychange', syncPlayback);
       cancelAnimationFrame(frame);
       window.removeEventListener('pointermove', move);
     };
@@ -135,7 +142,8 @@ export default function Infrastructure() {
               cx="421"
               cy="306"
               r={r}
-              stroke="#8595a6" strokeDasharray={r===232?"2 6":undefined}
+              stroke="#8595a6"
+              strokeDasharray={r === 232 ? '2 6' : undefined}
               strokeWidth="1"
               fill="#6c839a"
               fillOpacity=".055"
@@ -418,7 +426,8 @@ export default function Infrastructure() {
                 x="156"
                 y="127"
                 rx="11"
-                className="recoverySignal" width="225"
+                className="recoverySignal"
+                width="225"
                 height="62"
                 fill="#d8efdf"
               />

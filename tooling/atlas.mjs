@@ -18,7 +18,13 @@ try {
     const errors = [];
     p.on('pageerror', (e) => errors.push(e.message));
     p.on('request', (r) => {
-      if (new URL(r.url()).pathname.startsWith('/api/')) errors.push(r.url());
+      const request = new URL(r.url());
+      if (
+        request.pathname.startsWith('/api/') ||
+        (request.protocol.startsWith('http') &&
+          request.origin !== new URL(url).origin)
+      )
+        errors.push(request.origin + request.pathname);
     });
     const button = (name) =>
       p.getByRole('button', { name, exact: true }).first();
@@ -49,6 +55,35 @@ try {
     };
     await p.goto(url);
     await inspect('landing');
+    if ([390, 768, 1440].includes(width)) {
+      const rail = p.locator('.lessonRail');
+      await button('Next incidents').click();
+      const snapped = (index) =>
+        p.waitForFunction((i) => {
+          const el = document.querySelector('.lessonRail');
+          return (
+            Math.abs(
+              el.scrollLeft -
+                (el.children[i].offsetLeft - el.children[0].offsetLeft),
+            ) < 2
+          );
+        }, index);
+      await snapped(1);
+      await rail.focus();
+      await p.keyboard.press('ArrowLeft');
+      await snapped(0);
+      if (width === 1440) {
+        await rail.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+        const { x, y, width: w } = await rail.boundingBox();
+        await p.mouse.move(x + w * 0.8, y + 100);
+        await p.mouse.down();
+        await p.mouse.move(x + w * 0.47, y + 100, { steps: 12 });
+        await p.waitForTimeout(150);
+        await p.mouse.up();
+        await snapped(1);
+        assert.equal(new URL(p.url()).pathname, '/');
+      }
+    }
     await button('Switch theme').click();
     await p
       .getByRole('link', { name: /Try live demo/ })

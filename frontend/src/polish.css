@@ -86,13 +86,33 @@
     opacity: 1;
   }
 }
-.brand img {width:166px;height:auto}
-.brand .compactMark,.brand .wordLight,[data-theme=light] .brand .wordDark {display:none}
-[data-theme=light] .brand .wordLight {display:block}
-.console .brand img {width:150px}
-.compact>aside .brand img {display:none}
-.compact>aside .brand .compactMark{display:block;width:38px}
-.siteShell {overflow:clip;background:var(--bg);color:var(--ink)}
+.brand img {
+  width: 166px;
+  height: auto;
+}
+.brand .compactMark,
+.brand .wordLight,
+[data-theme='light'] .brand .wordDark {
+  display: none;
+}
+[data-theme='light'] .brand .wordLight {
+  display: block;
+}
+.console .brand img {
+  width: 150px;
+}
+.compact > aside .brand img {
+  display: none;
+}
+.compact > aside .brand .compactMark {
+  display: block;
+  width: 38px;
+}
+.siteShell {
+  overflow: clip;
+  background: var(--bg);
+  color: var(--ink);
+}
 .siteShell .btn,
 .access .btn {
   padding: 14px 22px;
@@ -106,12 +126,15 @@
 .siteShell .primary,
 .access .primary,
 .console .primary {
-  background:var(--signal);color:#101922;border-color:var(--signal);
+  background: var(--signal);
+  color: #101922;
+  border-color: var(--signal);
 }
 .siteShell .primary:hover,
 .access .primary:hover,
 .console .primary:hover {
-  background:#f0834d;color:#101922;
+  background: #f0834d;
+  color: #101922;
   transform: translateY(-2px);
 }
 .siteShell .brand {
@@ -130,7 +153,7 @@
 .siteShell .mast {
   position: sticky;
   top: 0;
-  background: color-mix(in srgb, var(--bg) 96%, transparent);
+  background: var(--bg);
   padding: 16px 0;
   z-index: 10;
   box-shadow: 0 0 0 5vw var(--bg);
@@ -184,7 +207,8 @@
   font-size: clamp(14px, 1.1vw, 18px);
 }
 .intro h1 {
-  font-family:var(--display);font-size:min(5.85vw,98px);
+  font-family: var(--display);
+  font-size: min(5.85vw, 98px);
   letter-spacing: -0.069em;
   line-height: 1.04;
   font-weight: 770;
@@ -313,13 +337,18 @@
 .highlights {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 0; border-block:1px solid var(--line);padding:12px 0;
+  gap: 0;
+  border-block: 1px solid var(--line);
+  padding: 12px 0;
 }
-.highlights a:first-child{border:0}
+.highlights a:first-child {
+  border: 0;
+}
 .highlights a {
-  background:transparent;border-left:1px solid var(--line);
+  background: transparent;
+  border-left: 1px solid var(--line);
   padding: 1.55vw;
-  border-radius:0;
+  border-radius: 0;
   color: var(--ink);
   font-size: clamp(14px, 1.1vw, 18px);
   transition: transform 0.25s;
@@ -330,13 +359,13 @@
   transform: translateY(-5px);
 }
 .highlights a:nth-child(2) {
-  --tone:var(--cyan);
+  --tone: var(--cyan);
 }
 .highlights a:nth-child(3) {
-  --tone:var(--ink);
+  --tone: var(--ink);
 }
 .highlights a:nth-child(4) {
-  --tone:var(--cyan);
+  --tone: var(--cyan);
 }
 .highlights svg {
   background: color-mix(in srgb, var(--tone) 12%, transparent);
@@ -360,7 +389,8 @@
 .recallShow > div > h2,
 .missing h1,
 .unavailable h1 {
-  font-family:var(--display);font-size: clamp(34px, 4.2vw, 70px);
+  font-family: var(--display);
+  font-size: clamp(34px, 4.2vw, 70px);
   letter-spacing: -0.058em;
   line-height: 1.05;
   margin: 18px 0 25px;
@@ -515,7 +545,9 @@
   .perks {
     gap: 6px;
   }
-  .highlights a:nth-child(odd){border:0}
+  .highlights a:nth-child(odd) {
+    border: 0;
+  }
   .highlights {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -557,7 +589,9 @@
     font-size: 20px;
     gap: 3px;
   }
-  .brand img {width:clamp(103px,31vw,150px)}
+  .brand img {
+    width: clamp(103px, 31vw, 150px);
+  }
   .mast nav.opened {
     top: 60px;
   }
@@ -1055,100 +1089,372 @@ dialog[open] {
     width: min(190px, 18vw);
   }
 }
-.intro h1>* {display:block;width:max-content;max-width:100%}
-.intro h1 em span {color:var(--signal)}
-.intro h1 {line-height:1.055;letter-spacing:-.072em}
-.intro>strong{padding:0;background:none;border:none;font:600 13px 'IBM Plex Mono',monospace;letter-spacing:.05em;text-transform:uppercase}
-.heroActions .btn:not(.primary),.mast .sign{border-color:color-mix(in srgb,var(--ink) 45%,transparent)}
-@media(hover:hover) and (prefers-reduced-motion:no-preference){
- .focusNode{transition:opacity .24s ease,translate .32s ease}
- .machine:has(.focusNode:hover) .focusNode:not(:hover){opacity:.6}
- .machine .focusNode:hover{translate:0 -5px;animation-play-state:paused}
- .siteShell .btn:hover svg{translate:3px}
- .siteShell .btn svg{transition:translate .2s}
+.intro h1 > * {
+  display: block;
+  width: max-content;
+  max-width: 100%;
 }
-.brand .compactMark{background:#fffdf9;border-radius:6px}
-.access h1,.access aside h2,.missing h1{font-family:var(--display)}
-@media(max-width:360px){
- .siteShell .mast{gap:4px}
- .siteShell .mast button{padding:6px}
- .mast .btn{padding:10px 8px}
- .heroActions .btn{font-size:14px}
+.intro h1 em span {
+  color: var(--signal);
+}
+.intro h1 {
+  line-height: 1.055;
+  letter-spacing: -0.072em;
+}
+.intro > strong {
+  padding: 0;
+  background: none;
+  border: none;
+  font:
+    600 13px 'IBM Plex Mono',
+    monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.heroActions .btn:not(.primary),
+.mast .sign {
+  border-color: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .focusNode {
+    transition:
+      opacity 0.24s ease,
+      translate 0.32s ease;
+  }
+  .machine:has(.focusNode:hover) .focusNode:not(:hover) {
+    opacity: 0.6;
+  }
+  .machine .focusNode:hover {
+    translate: 0 -5px;
+    animation-play-state: paused;
+  }
+  .siteShell .btn:hover svg {
+    translate: 3px;
+  }
+  .siteShell .btn svg {
+    transition: translate 0.2s;
+  }
+}
+.brand .compactMark {
+  background: #fffdf9;
+  border-radius: 6px;
+}
+.access h1,
+.access aside h2,
+.missing h1 {
+  font-family: var(--display);
+}
+@media (max-width: 360px) {
+  .siteShell .mast {
+    gap: 4px;
+  }
+  .siteShell .mast button {
+    padding: 6px;
+  }
+  .mast .btn {
+    padding: 10px 8px;
+  }
+  .heroActions .btn {
+    font-size: 14px;
+  }
 }
 .lessonRail {
- --visible:3;--gap:20px;position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% + var(--gap))/var(--visible) - var(--gap));gap:var(--gap);
- overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--line) transparent;
- padding:10px 0 26px;margin:14px 0 28px;user-select:none;
+  --visible: 3;
+  --gap: 20px;
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% + var(--gap)) / var(--visible) - var(--gap));
+  gap: var(--gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  padding: 10px 0 26px;
+  margin: 14px 0 28px;
+  user-select: none;
 }
-.lessonRail [data-slide]{scroll-snap-align:start;min-width:0}
-.lessonRail .tile a{cursor:grab}
-.lessonRail.pulling,.lessonRail.pulling *{scroll-snap-type:none;cursor:grabbing}
-.lessonRail .poster{overflow:clip}
-.lessonRail a:focus-visible{outline-offset:-3px}
-.srRail{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-@supports(animation-timeline:view()){
- @media(prefers-reduced-motion:no-preference){
- html:not(.reduce) .lessonRail .poster>div{animation:inside linear both;animation-timeline:view(inline)}
- }
+.lessonRail [data-slide] {
+  scroll-snap-align: start;
+  min-width: 0;
 }
-@keyframes inside{from{translate:-3% 0}50%{translate:0 0}to{translate:3% 0}}
-@media(max-width:1080px){.lessonRail{--visible:2}}
-@media(max-width:690px){.lessonRail{--visible:1;--gap:12px}}
-.transitionBand{display:grid;gap:3px}
-.transitionBand i{height:6px;background:#303b49}
-.transitionBand i:first-child{opacity:.26}
-.transitionBand i:nth-child(2){opacity:.55}
-.transitionBand i:last-child{height:14px}
-.sampleSlot{min-height:1070px}
-.traceShow{display:grid;grid-template-columns:1fr 1.3fr;gap:9%;align-items:center;padding:52px 6% 68px;background:var(--panel);margin-top:48px;border-radius:16px}
-.traceShow h3{font:600 clamp(30px,3vw,54px)/1.06 var(--display);letter-spacing:-.055em;margin:20px 0}
-.signalStack>div{position:relative;padding:17px 24px 26px;display:grid;gap:8px;background:var(--bg);border:1px solid #59687a;border-radius:10px;box-shadow:0 12px 18px #10182724}
-.signalStack>div+div{margin-top:-10px}
-.signalStack>div:nth-child(2){margin-left:5%;background:#25313e}
-.signalStack>div:last-child{margin-left:10%;background:var(--well)}
-.signalStack small{color:var(--accent)}
-.signalStack>div:first-child small{color:var(--bad)}
-.signalStack>div:last-child small{color:var(--good)}
-.signalStack code{font:14px/1.55 'IBM Plex Mono',monospace;overflow-wrap:anywhere}
-.traceShow>*{min-width:0}
-.workspaceBones{display:grid;grid-template-columns:236px 1fr;min-height:100svh}
-.workspaceBones .boneNav,.workspaceBones .boneTop,.workspaceBones .boneTitle,.boneGrid i{background:var(--well);border-radius:8px}
-.boneTop{height:60px;margin-left:2px}
-.boneTitle{width:30%;height:38px;margin:55px 3% 30px}
-.boneGrid{display:grid;gap:18px;margin:0 3%;grid-template-columns:repeat(3,1fr)}
-.boneGrid i{height:265px}
-.boneGrid i:first-child,.boneRows i{grid-column:1/-1}
-.boneRows i{height:80px}
-.boneRows i:first-child{height:140px}
-@media(max-width:900px){
- .workspaceBones,.traceShow{display:block}
- .traceShow{padding:25px 5%;margin-top:25px}
- .signalStack{margin-top:26px}
- .signalStack>div{padding:15px 13px 24px}
- .sampleSlot{min-height:1450px}
+.lessonRail .tile a {
+  cursor: grab;
 }
-.access section>form,.unavailable{margin-top:clamp(45px,9vh,150px)}
-.access form h1{font-size:clamp(34px,3.25vw,55px);letter-spacing:-.055em}
-.access form>small,.siteShell .siteSection>small{color:var(--accent)}
-.access input:focus,.console :is(select,input,textarea):focus{border-color:var(--accent)}
-.console .links a{position:relative}
-.console .links a[aria-current]{box-shadow:none}
-.console .links a[aria-current]:before{content:'';position:absolute;inset:6px auto 6px 0;background:var(--signal);border-radius:3px;width:3px}
-.console .picker:focus-within{border-color:var(--accent)}
-.console select option{background:var(--panel);color:var(--ink)}
-.console .stats .box:nth-child(3) svg{color:var(--good)}
-.console .stats .box:nth-child(n+4) svg{color:var(--cyan)}
-.console .top .search:hover{color:var(--ink);background:var(--well)}
-:root dialog::backdrop{background:#0d1521a3}
-:root button:active:not(:disabled),:root .btn:active{scale:.98}
-@media(prefers-reduced-motion:no-preference){
- html:not(.reduce) .console .links a svg,html:not(.reduce) .console .links a span{transition:translate .18s ease-out}
- html:not(.reduce) .console .links a:hover :is(svg,span){translate:3px 0}
- html:not(.reduce) .console .links a[aria-current]:before{animation:indicator .22s ease-out}
- html:not(.reduce) .workflowInner h2{animation:unfold .22s ease-out}
- html:not(.reduce) .workspaceBones .boneGrid{animation:pulse 1s ease-in-out infinite alternate}
- html:not(.reduce) .mast nav a{background:linear-gradient(var(--signal),var(--signal)) left bottom/0 2px no-repeat;transition:background-size .22s;padding-block:8px}
- html:not(.reduce) .mast nav a:hover{background-size:100% 2px}
+.lessonRail.pulling,
+.lessonRail.pulling * {
+  scroll-snap-type: none;
+  cursor: grabbing;
 }
-@keyframes indicator{from{scale:1 0}}
-@media(prefers-reduced-motion:reduce){.siteShell *,.console *,.access *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.lessonRail .poster {
+  overflow: clip;
+}
+.lessonRail a:focus-visible {
+  outline-offset: -3px;
+}
+.srRail {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.reduce) .lessonRail .poster > div {
+      animation: inside linear both;
+      animation-timeline: view(inline);
+    }
+  }
+}
+@keyframes inside {
+  from {
+    translate: -3% 0;
+  }
+  50% {
+    translate: 0 0;
+  }
+  to {
+    translate: 3% 0;
+  }
+}
+@media (max-width: 1080px) {
+  .lessonRail {
+    --visible: 2;
+  }
+}
+@media (max-width: 690px) {
+  .lessonRail {
+    --visible: 1;
+    --gap: 12px;
+  }
+}
+.transitionBand {
+  display: grid;
+  gap: 3px;
+}
+.transitionBand i {
+  height: 6px;
+  background: #303b49;
+}
+.transitionBand i:first-child {
+  opacity: 0.26;
+}
+.transitionBand i:nth-child(2) {
+  opacity: 0.55;
+}
+.transitionBand i:last-child {
+  height: 14px;
+}
+.sampleSlot {
+  min-height: 1070px;
+}
+.traceShow {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 9%;
+  align-items: center;
+  padding: 52px 6% 68px;
+  background: var(--panel);
+  margin-top: 48px;
+  border-radius: 16px;
+}
+.traceShow h3 {
+  font: 600 clamp(30px, 3vw, 54px)/1.06 var(--display);
+  letter-spacing: -0.055em;
+  margin: 20px 0;
+}
+.signalStack > div {
+  position: relative;
+  padding: 17px 24px 26px;
+  display: grid;
+  gap: 8px;
+  background: var(--bg);
+  border: 1px solid #59687a;
+  border-radius: 10px;
+  box-shadow: 0 12px 18px #10182724;
+}
+.signalStack > div + div {
+  margin-top: -10px;
+}
+.signalStack > div:nth-child(2) {
+  margin-left: 5%;
+  background: #25313e;
+}
+.signalStack > div:last-child {
+  margin-left: 10%;
+  background: var(--well);
+}
+.signalStack small {
+  color: var(--accent);
+}
+.signalStack > div:first-child small {
+  color: var(--bad);
+}
+.signalStack > div:last-child small {
+  color: var(--good);
+}
+.signalStack code {
+  font:
+    14px/1.55 'IBM Plex Mono',
+    monospace;
+  overflow-wrap: anywhere;
+}
+.traceShow > * {
+  min-width: 0;
+}
+.workspaceBones {
+  display: grid;
+  grid-template-columns: 236px 1fr;
+  min-height: 100svh;
+}
+.workspaceBones .boneNav,
+.workspaceBones .boneTop,
+.workspaceBones .boneTitle,
+.boneGrid i {
+  background: var(--well);
+  border-radius: 8px;
+}
+.boneTop {
+  height: 60px;
+  margin-left: 2px;
+}
+.boneTitle {
+  width: 30%;
+  height: 38px;
+  margin: 55px 3% 30px;
+}
+.boneGrid {
+  display: grid;
+  gap: 18px;
+  margin: 0 3%;
+  grid-template-columns: repeat(3, 1fr);
+}
+.boneGrid i {
+  height: 265px;
+}
+.boneGrid i:first-child,
+.boneRows i {
+  grid-column: 1/-1;
+}
+.boneRows i {
+  height: 80px;
+}
+.boneRows i:first-child {
+  height: 140px;
+}
+@media (max-width: 900px) {
+  .workspaceBones,
+  .traceShow {
+    display: block;
+  }
+  .traceShow {
+    padding: 25px 5%;
+    margin-top: 25px;
+  }
+  .signalStack {
+    margin-top: 26px;
+  }
+  .signalStack > div {
+    padding: 15px 13px 24px;
+  }
+  .sampleSlot {
+    min-height: 1450px;
+  }
+}
+.access section > form,
+.unavailable {
+  margin-top: clamp(45px, 9vh, 150px);
+}
+.access form h1 {
+  font-size: clamp(34px, 3.25vw, 55px);
+  letter-spacing: -0.055em;
+}
+.access form > small,
+.siteShell .siteSection > small {
+  color: var(--accent);
+}
+.access input:focus,
+.console :is(select, input, textarea):focus {
+  border-color: var(--accent);
+}
+.console .links a {
+  position: relative;
+}
+.console .links a[aria-current] {
+  box-shadow: none;
+}
+.console .links a[aria-current]:before {
+  content: '';
+  position: absolute;
+  inset: 6px auto 6px 0;
+  background: var(--signal);
+  border-radius: 3px;
+  width: 3px;
+}
+.console .picker:focus-within {
+  border-color: var(--accent);
+}
+.console select option {
+  background: var(--panel);
+  color: var(--ink);
+}
+.console .stats .box:nth-child(3) svg {
+  color: var(--good);
+}
+.console .stats .box:nth-child(n + 4) svg {
+  color: var(--cyan);
+}
+.console .top .search:hover {
+  color: var(--ink);
+  background: var(--well);
+}
+:root dialog::backdrop {
+  background: #0d1521a3;
+}
+:root button:active:not(:disabled),
+:root .btn:active {
+  scale: 0.98;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce) .console .links a svg,
+  html:not(.reduce) .console .links a span {
+    transition: translate 0.18s ease-out;
+  }
+  html:not(.reduce) .console .links a:hover :is(svg, span) {
+    translate: 3px 0;
+  }
+  html:not(.reduce) .console .links a[aria-current]:before {
+    animation: indicator 0.22s ease-out;
+  }
+  html:not(.reduce) .workflowInner h2 {
+    animation: unfold 0.22s ease-out;
+  }
+  html:not(.reduce) .workspaceBones .boneGrid {
+    animation: pulse 1s ease-in-out infinite alternate;
+  }
+  html:not(.reduce) .mast nav a {
+    background: linear-gradient(var(--signal), var(--signal)) left bottom/0 2px
+      no-repeat;
+    transition: background-size 0.22s;
+    padding-block: 8px;
+  }
+  html:not(.reduce) .mast nav a:hover {
+    background-size: 100% 2px;
+  }
+}
+@keyframes indicator {
+  from {
+    scale: 1 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .siteShell *,
+  .console *,
+  .access * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

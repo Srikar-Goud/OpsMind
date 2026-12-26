@@ -2,7 +2,6 @@ import { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-
   Menu,
   X,
   Moon,
@@ -20,7 +19,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Brand } from './common';
 import Infrastructure from './Infrastructure';
 import { Diagram, reduced } from './atlas/Scene';
-import Gallery from './Gallery'
+import Gallery from './Gallery';
 import { Assistant } from './atlas/Atlas';
 gsap.registerPlugin(ScrollTrigger);
 const Showcase = lazy(() => import('./Showcase'));
@@ -120,10 +119,18 @@ function Stage() {
     if (!rendered || reduced() || innerWidth < 900) return;
     const group = gsap.context(() => {
       gsap.from('.signalStack>div', {
-        xPercent:i=>[18,-16,12][i], y:i=>[36,6,-48][i], rotation:i=>[5,-4,3][i],
-        stagger:.12, ease:'power2.out',
-        scrollTrigger:{trigger:ref.current,start:'top 92%',end:'top 22%',scrub:.45}
-      })
+        xPercent: (i) => [10, -10, 7][i],
+        y: (i) => [28, 6, -32][i],
+        rotation: (i) => [5, -4, 3][i],
+        stagger: 0.12,
+        ease: 'power2.out',
+        scrollTrigger: {
+          trigger: ref.current,
+          start: 'top 92%',
+          end: 'top 22%',
+          scrub: 0.45,
+        },
+      });
       gsap.from('.consoleSample', {
         rotateX: 5,
         y: 32,
@@ -202,8 +209,24 @@ export function Home() {
       mm.add(
         '(prefers-reduced-motion: no-preference)',
         () => {
-          gsap.from('.transitionBand i',{scaleX:0,stagger:.12,transformOrigin:'left',scrollTrigger:{trigger:'.transitionBand',start:'top 96%',end:'top 62%',scrub:.25}})
-          gsap.from('.intro h1 > *',{clipPath:'inset(0 0 18% 0)', y:10,duration:.55,stagger:.09,ease:'power3.out'})
+          gsap.from('.transitionBand i', {
+            scaleX: 0,
+            stagger: 0.12,
+            transformOrigin: 'left',
+            scrollTrigger: {
+              trigger: '.transitionBand',
+              start: 'top 96%',
+              end: 'top 62%',
+              scrub: 0.25,
+            },
+          });
+          gsap.from('.intro h1 > *', {
+            clipPath: 'inset(0 0 18% 0)',
+            y: 10,
+            duration: 0.55,
+            stagger: 0.09,
+            ease: 'power3.out',
+          });
           gsap.from('.intro>strong,.intro>p,.heroActions,.perks,.heroArt', {
             y: 22,
             opacity: 0.5,
@@ -211,16 +234,14 @@ export function Home() {
             duration: 0.72,
             ease: 'power3.out',
           });
-          gsap.utils
-            .toArray('.siteSection,.highlights')
-            .forEach((el) =>
-              gsap.from(el, {
-                y: 36,
-                duration: 0.75,
-                ease: 'power2.out',
-                scrollTrigger: { trigger: el, start: 'top 92%', once: true },
-              }),
-            );
+          gsap.utils.toArray('.siteSection,.highlights').forEach((el) =>
+            gsap.from(el, {
+              y: 36,
+              duration: 0.75,
+              ease: 'power2.out',
+              scrollTrigger: { trigger: el, start: 'top 92%', once: true },
+            }),
+          );
           gsap.fromTo(
             '.heroArt .machine',
             { y: 0 },
@@ -290,7 +311,9 @@ export function Home() {
             </strong>
             <h1>
               <span>Every failure.</span>{' '}
-              <em>A smarter system<span>.</span></em>
+              <em>
+                A smarter system<span>.</span>
+              </em>
             </h1>
             <p>
               Understand incidents. Discover proven solutions.
@@ -347,7 +370,12 @@ export function Home() {
           ))}
         </div>
         <Gallery />
-        <div className="transitionBand" aria-hidden="true"><i/><i/><i/></div><div className="night">
+        <div className="transitionBand" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </div>
+        <div className="night">
           <Stage />
           <Story />
           <section className="siteSection recallShow" id="memory">
