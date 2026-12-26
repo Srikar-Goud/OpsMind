@@ -1,4 +1,4 @@
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import {
   AlertTriangle,
   Layers,
@@ -9,9 +9,15 @@ import {
 } from 'lucide-react';
 import { reduced } from './atlas/Scene';
 
-function Pod({ x, y, label, alert = false, children }) {
+const nodeDetails = {
+  Client: ['Incoming request', 'Follow the synthetic checkout request into the service graph.'],
+  Gateway: ['Request routing', 'Trace which upstream service receives the checkout request.'],
+  Payments: ['Incident detected', 'Payments API reports a connection acquisition timeout and HTTP 502.'],
+  Database: ['Database evidence', 'Compare connection usage and historical incidents before recommending a change.'],
+};
+function Pod({ x, y, label, alert = false, onInspect, children }) {
   return (
-    <g className="focusNode" transform={'translate(' + x + ' ' + y + ')'}>
+    <g className="focusNode" role="button" tabIndex={0} aria-label={'Inspect ' + label} onMouseEnter={() => onInspect(label)} onFocus={() => onInspect(label)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onInspect(label); } }} transform={'translate(' + x + ' ' + y + ')'}>
       <ellipse
         cy="56"
         rx="105"
@@ -49,6 +55,7 @@ function Pod({ x, y, label, alert = false, children }) {
 }
 export default function Infrastructure() {
   const holder = useRef();
+  const [focus, inspect] = useState('Payments');
   useEffect(() => {
     const el = holder.current;
     let visible = false;
@@ -225,7 +232,7 @@ export default function Infrastructure() {
             strokeDasharray="7 27"
             className="flowPipe"
           />
-          <g className="focusNode" transform="translate(38 203) skewY(-12)">
+          <g className="focusNode" role="button" tabIndex={0} aria-label="Inspect Client" onMouseEnter={() => inspect('Client')} onFocus={() => inspect('Client')} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inspect('Client'); } }} transform="translate(38 203) skewY(-12)">
             <rect
               x="-8"
               y="-6"
@@ -253,7 +260,7 @@ export default function Infrastructure() {
               Client
             </text>
           </g>
-          <Pod x={276} y={206} label="Gateway">
+          <Pod x={276} y={206} label="Gateway" onInspect={inspect}>
             <Layers
               x="-22"
               y="-24"
@@ -263,7 +270,7 @@ export default function Infrastructure() {
               transform="scale(1 .66)"
             />
           </Pod>
-          <Pod x={470} y={235} label="Payments" alert>
+          <Pod x={470} y={235} label="Payments" alert onInspect={inspect}>
             <AlertTriangle
               x="-19"
               y="-20"
@@ -273,7 +280,7 @@ export default function Infrastructure() {
               transform="scale(1 .78)"
             />
           </Pod>
-          <Pod x={673} y={289} label="Database">
+          <Pod x={673} y={289} label="Database" onInspect={inspect}>
             {[0, 1, 2].map((i) => (
               <g key={i} transform={'translate(0 ' + (-24 - i * 20) + ')'}>
                 <path d="M-39 0V19A39 14 0 0 0 39 19V0Z" fill="url(#metal)" />
@@ -448,6 +455,16 @@ export default function Infrastructure() {
           </g>
         </g>
       </svg>
+      <aside className="nodeInspector" aria-label="Infrastructure component details" aria-live="polite">
+        <small>EXPLORE THE SYSTEM · DEMO</small>
+        <strong>{nodeDetails[focus][0]}</strong>
+        <p>{nodeDetails[focus][1]}</p>
+        <div className="nodeInspectorSteps" role="group" aria-label="Inspect a service">
+          {Object.keys(nodeDetails).map((name) => (
+            <button key={name} type="button" aria-pressed={focus === name} onClick={() => inspect(name)}>{name}</button>
+          ))}
+        </div>
+      </aside>
     </div>
   );
 }
