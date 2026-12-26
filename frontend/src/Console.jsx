@@ -253,12 +253,16 @@ export default function Console({ demo }) {
       </div>
     );
   const link = (p = '', i) => root + (p ? '/' + p : '') + (i ? '/' + i : '');
-  const incidentCount = String(data.incident.length) + (data.limited ? "+" : "");
+  const incidentCount =
+    String(data.incident.length) + (data.limited ? '+' : '');
   const entries = nav.map(([p, t, Icon]) => (
     <Link
       key={p}
       title={t}
-      aria-label={p === "incidents" ? t + " " + incidentCount : t}
+      aria-label={t}
+      aria-description={
+        p === 'incidents' ? incidentCount + ' incidents' : undefined
+      }
       aria-current={page === p ? 'page' : undefined}
       to={link(p)}
       onClick={close}
@@ -266,7 +270,11 @@ export default function Console({ demo }) {
       <Icon />
       <span>{t}</span>
       {p === 'incidents' && (
-        <span className="navCount">{incidentCount}</span>
+        <span
+          aria-hidden="true"
+          className="navCount"
+          data-count={incidentCount}
+        />
       )}
     </Link>
   ));

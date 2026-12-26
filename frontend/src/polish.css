@@ -66,18 +66,25 @@
   height: 10px;
   border-radius: 50%;
 }
-.player .storyFrame { padding-top: 44px }
-.sceneWindow .frameToggle span,.sceneWindow .frameFull {
-  position:absolute;
-  top:-40px;
-  right:0;
-  bottom:auto;
-  min-height:34px;
-  padding:7px;
+.player .storyFrame {
+  padding-top: 44px;
 }
-.sceneWindow .frameFull { right:44px }
-@media (hover:none) {
-  .sceneWindow .frameToggle { opacity: 1 }
+.sceneWindow .frameToggle span,
+.sceneWindow .frameFull {
+  position: absolute;
+  top: -40px;
+  right: 0;
+  bottom: auto;
+  min-height: 34px;
+  padding: 7px;
+}
+.sceneWindow .frameFull {
+  right: 44px;
+}
+@media (hover: none) {
+  .sceneWindow .frameToggle {
+    opacity: 1;
+  }
 }
 .brand svg {
   color: #0db77f;
@@ -247,7 +254,6 @@
 }
 .heroArt {
   margin-right: -3vw;
-  animation: arrive 0.65s ease-out;
 }
 .machine,
 .machine > svg {
@@ -1075,4 +1081,7 @@ dialog[open] {
 .crumb a {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.navCount::after {
+  content: attr(data-count);
 }

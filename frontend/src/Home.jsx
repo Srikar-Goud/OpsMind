@@ -150,9 +150,10 @@ function Gallery() {
 }
 function Stage() {
   const ref = useRef(),
-    [ready, mount] = useState(false);
+    [ready, mount] = useState(false),
+    [rendered, markRendered] = useState(false);
   useEffect(() => {
-    if (!ready || reduced() || innerWidth < 900) return;
+    if (!rendered || reduced() || innerWidth < 900) return;
     const group = gsap.context(() => {
       gsap.from('.consoleSample', {
         rotateX: 5,
@@ -175,7 +176,7 @@ function Stage() {
       });
     }, ref);
     return () => group.revert();
-  }, [ready]);
+  }, [rendered]);
   useEffect(() => {
     const watch = new IntersectionObserver(
       ([e]) => {
@@ -199,7 +200,7 @@ function Stage() {
       <div className="consoleSample">
         {ready && (
           <Suspense fallback={<div className="bones" />}>
-            <Showcase />
+            <Showcase onReady={markRendered} />
           </Suspense>
         )}
       </div>

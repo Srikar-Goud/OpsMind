@@ -21,3 +21,7 @@ Premium refinement from 5cc7aa5. Verified all six comparison areas. Home and das
 
 ### Accessibility follow-up
 - GitHub's 1440px overview scan detected two issues missed by smaller viewports. Included the incident count in the navigation link's accessible name and underlined the breadcrumb link. Static CI passed all six widths and sampled all 24 scenes at four positions each.
+
+### Frame pacing and accessible count
+- Confirmed the five scroll positions progress through Observe, Recall, Reflect, Reason and Learn after loading the sample. Wait for actual panels before attaching their parallax.
+- Replaced large animated SVG Gaussian filters with bounded radial fills after measuring slow headless frames. Moved the count into an accessible description with a visual badge to keep the name stable when the sidebar collapses.

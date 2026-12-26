@@ -14,11 +14,10 @@ function Pod({ x, y, label, alert = false, children }) {
     <g transform={'translate(' + x + ' ' + y + ')'}>
       <ellipse
         cy="56"
-        rx="80"
-        ry="23"
-        fill={alert ? '#f4674a' : '#137859'}
-        opacity=".24"
-        filter="url(#mist)"
+        rx="105"
+        ry="40"
+        fill={alert ? 'url(#alarmShade)' : 'url(#shade)'}
+        opacity=".34"
       />
       <path
         d="M-69 0L68 0V30Q68 39 55 43L29 55Q21 58 11 56L-57 42Q-69 40-69 30Z"
@@ -107,9 +106,19 @@ export default function Infrastructure() {
               ))}
             </linearGradient>
           ))}
-          <filter id="mist" x="-45%" width="190%" y="-100%" height="300%">
-            <feGaussianBlur stdDeviation="13" />
-          </filter>
+          {['shade', 'alarmShade'].map((id) => (
+            <radialGradient key={id} id={id}>
+              <stop
+                offset="0"
+                stopColor={id === 'shade' ? '#004732' : '#f4674a'}
+              />
+              <stop
+                offset="1"
+                stopColor={id === 'shade' ? '#004732' : '#f4674a'}
+                stopOpacity="0"
+              />
+            </radialGradient>
+          ))}
           <path
             id="slab"
             d="M64 342L335 205Q359 193 389 200L765 282Q808 293 777 312L522 449Q496 464 465 456L72 379Q29 368 64 342Z"
@@ -166,12 +175,13 @@ export default function Infrastructure() {
           </g>
         </g>
         <g className="middleLayer">
-          <use
-            href="#slab"
-            y="80"
-            fill="#004732"
-            opacity=".23"
-            filter="url(#mist)"
+          <ellipse
+            cx="412"
+            cy="431"
+            rx="408"
+            ry="150"
+            fill="url(#shade)"
+            opacity=".36"
           />
           {[62, 47, 39, 28, 19, 0].map((y, i) => (
             <use
@@ -294,13 +304,13 @@ export default function Infrastructure() {
         <g className="nearLayer">
           <g transform="translate(401 38) skewY(9)">
             <g className="hoverB">
-              <rect
-                width="244"
-                height="91"
-                rx="16"
-                fill="#ea573c"
-                opacity=".28"
-                filter="url(#mist)"
+              <ellipse
+                cx="122"
+                cy="47"
+                rx="191"
+                ry="90"
+                fill="url(#alarmShade)"
+                opacity=".42"
               />
               <rect
                 width="244"
@@ -330,15 +340,13 @@ export default function Infrastructure() {
           </g>
           <g transform="translate(148 308) rotate(6)">
             <g className="hoverA">
-              <rect
-                x="3"
-                y="15"
-                width="399"
-                height="201"
-                rx="20"
-                fill="#003925"
-                opacity=".32"
-                filter="url(#mist)"
+              <ellipse
+                cx="206"
+                cy="144"
+                rx="274"
+                ry="127"
+                fill="url(#shade)"
+                opacity=".49"
               />
               <rect
                 width="400"
