@@ -17,7 +17,7 @@ const nodeDetails = {
 };
 function Pod({ x, y, label, alert = false, onInspect, children }) {
   return (
-    <g className="focusNode" role="button" tabIndex={0} aria-label={'Inspect ' + label} onMouseEnter={() => onInspect(label)} onFocus={() => onInspect(label)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onInspect(label); } }} transform={'translate(' + x + ' ' + y + ')'}>
+    <g className="focusNode" onMouseEnter={() => onInspect(label)} transform={'translate(' + x + ' ' + y + ')'}>
       <ellipse
         cy="56"
         rx="105"
@@ -232,7 +232,7 @@ export default function Infrastructure() {
             strokeDasharray="7 27"
             className="flowPipe"
           />
-          <g className="focusNode" role="button" tabIndex={0} aria-label="Inspect Client" onMouseEnter={() => inspect('Client')} onFocus={() => inspect('Client')} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inspect('Client'); } }} transform="translate(38 203) skewY(-12)">
+          <g className="focusNode" onMouseEnter={() => inspect('Client')} transform="translate(38 203) skewY(-12)">
             <rect
               x="-8"
               y="-6"
