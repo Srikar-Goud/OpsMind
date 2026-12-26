@@ -31,6 +31,17 @@ export default function Gallery() {
         ),
       );
       setCount(visible);
+      // Visible depth/parallax is tied to actual rail position, including touch momentum.
+      // It is cosmetic; the 24 educational preview definitions are never modified.
+      const mid = el.scrollLeft + el.clientWidth / 2;
+      const still = reduced();
+      for (const slide of el.children) {
+        const position = (slide.offsetLeft + slide.offsetWidth / 2 - mid) / Math.max(1, el.clientWidth);
+        if (Math.abs(position) > 1.5) continue;
+        const direction = Math.max(-1, Math.min(1, position));
+        slide.style.setProperty('--rail-parallax', (still ? 0 : -direction * 18) + 'px');
+        slide.style.setProperty('--rail-depth-y', (still ? 0 : Math.abs(direction) * 8) + 'px');
+      }
     }
     function schedule() {
       cancelAnimationFrame(frame);
