@@ -1,0 +1,8 @@
+{
+  "name": "@opsmind/shared",
+  "private": true,
+  "type": "module",
+  "scripts": {},
+  "dependencies": {},
+  "devDependencies": {}
+}
