@@ -201,6 +201,7 @@ export default function Console({ demo }) {
       after?.(result);
       if (!result.token && path !== '/incident') say('Saved');
     } catch (e) {
+      if (e.name === 'AbortError') return;
       if (e.status === 401) go('/login');
       else say(e.message);
     } finally {

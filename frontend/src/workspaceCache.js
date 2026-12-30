@@ -19,6 +19,7 @@ export function workspaceCache(request) {
     entries.set(path, row);
     row.pending = request(path, null, row.controller.signal)
       .then((data) => {
+        if (row.controller.signal.aborted) throw new DOMException('Request aborted', 'AbortError');
         row.at = Date.now();
         row.data = data;
         row.pending = null;
@@ -26,6 +27,7 @@ export function workspaceCache(request) {
       })
       .catch((e) => {
         if (entries.get(path) === row) entries.delete(path);
+        if (row.controller.signal.aborted) throw new DOMException('Request aborted', 'AbortError');
         throw e;
       });
     return row.pending;

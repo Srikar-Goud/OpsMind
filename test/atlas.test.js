@@ -39,3 +39,27 @@ test('console cache coalesces requests and aborts on identity change', async () 
   assert.equal(signal.aborted, true);
   assert.equal(await cache.read('a'), 2);
 });
+test('cache rejects invalidated responses that ignore abort', async () => {
+  let finishOld;
+  let calls = 0;
+  const cache = workspaceCache(() => ++calls === 1 ? new Promise((resolve) => (finishOld = resolve)) : Promise.resolve('fresh'));
+  const old = cache.read('a');
+  const rejection = assert.rejects(old, { name: 'AbortError' });
+  cache.clear();
+  assert.equal(await cache.read('a'), 'fresh');
+  finishOld('stale');
+  await rejection;
+  assert.equal(cache.peek('a'), 'fresh');
+});
+test('cache suppresses errors from invalidated requests', async () => {
+  let failOld;
+  let calls = 0;
+  const cache = workspaceCache(() => ++calls === 1 ? new Promise((_, reject) => (failOld = reject)) : Promise.resolve('fresh'));
+  const old = cache.read('a');
+  const rejection = assert.rejects(old, { name: 'AbortError' });
+  cache.clear();
+  assert.equal(await cache.read('a'), 'fresh');
+  failOld(Object.assign(new Error('expired'), { status: 401 }));
+  await rejection;
+  assert.equal(cache.peek('a'), 'fresh');
+});
