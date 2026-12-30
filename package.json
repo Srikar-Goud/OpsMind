@@ -5,23 +5,29 @@
   "type": "module",
   "scripts": {
     "dev": "concurrently \"npm:dev:server\" \"npm:dev:web\"",
-    "dev:web": "vite",
-    "dev:server": "node --watch server/index.js",
-    "start": "node server/index.js",
-    "build": "vite build"
-  },
-  "dependencies": {
-    "@vectorize-io/hindsight-client": "^0.1.0",
-    "cors": "^2.8.5",
-    "dotenv": "^16.6.1",
-    "express": "^5.1.0",
-    "lucide-react": "^0.468.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "dev:web": "npm run dev -w frontend",
+    "dev:server": "node --watch backend/index.js",
+    "start": "node backend/index.js",
+    "build": "npm run build:backend && npm run build:frontend",
+    "test": "node --test",
+    "lint": "eslint backend shared edge frontend/src frontend/vite.config.js test",
+    "build:frontend": "npm run build -w frontend",
+    "build:backend": "npm run build -w backend",
+    "migrate": "node backend/migrate.js"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^4.3.4",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "axe-core": "^4.14.1",
     "concurrently": "^9.1.2",
-    "vite": "^5.4.14"
-  }
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "wrangler": "^4.177.0"
+  },
+  "workspaces": [
+    "frontend",
+    "backend",
+    "shared"
+  ]
 }

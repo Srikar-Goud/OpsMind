@@ -1,0 +1,887 @@
+@font-face {
+  font-family: 'Inter Variable';
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')
+    format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Geist;
+  src: url('/fonts/geist.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('/fonts/space-grotesk.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+:root {
+  --signal: #e46d35;
+  --slate: #202a36;
+  --limestone: #f3efe6;
+  --ui: Geist, Arial, sans-serif;
+  --display: 'Space Grotesk', var(--ui);
+  font-family: var(--ui);
+}
+:root,
+.night,
+.access aside,
+.sampleBody {
+  --bg: #171f29;
+  --panel: #202a36;
+  --well: #303b49;
+  --ink: #fffdf9;
+  --soft: #bcc6d0;
+  --line: #425062;
+  --cyan: #b5d6f5;
+  --accent: #ffac7d;
+  --good: #72d8a6;
+  --bad: #ff927f;
+  --warn: #efb664;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: var(--limestone);
+  --panel: #fffdf9;
+  --well: #eae5db;
+  --ink: var(--slate);
+  --soft: #535c67;
+  --line: #d3cdc1;
+  --cyan: #385878;
+  --accent: #9f4018;
+  --good: #216749;
+  --bad: #ac3927;
+  --warn: #845208;
+}
+/* Preserve the original scene palette and typography independently of UI branding. */
+.diagram,
+[data-theme='light'] .night .diagram {
+  --bg: #101312;
+  --panel: #191d1b;
+  --well: #222825;
+  --ink: #f1f3ef;
+  --soft: #adb9b1;
+  --line: #39443e;
+  --cyan: #bdccc4;
+  --accent: #c1d9cc;
+  --good: #72d8a6;
+  --bad: #ff806d;
+  --warn: #efb664;
+  font-family: 'Inter Variable', sans-serif;
+}
+[data-theme='light'] .diagram {
+  color-scheme: light;
+  --bg: #f3f0e8;
+  --panel: white;
+  --well: #e9e8df;
+  --ink: #222923;
+  --soft: #545f56;
+  --line: #d9d6cc;
+  --cyan: #4e6257;
+  --accent: #294a3c;
+  --good: #267653;
+  --bad: #ac3927;
+  --warn: #865409;
+}
+[data-theme='light'] .console .P1,
+[role='alert'] {
+  color: var(--bad);
+}
+[data-theme='light'] .console .P2 {
+  color: var(--warn);
+}
+:root button,
+:root .btn {
+  border-radius: 5px;
+  transition:
+    background 0.16s,
+    transform 0.16s,
+    border-color 0.16s;
+}
+:root button:hover,
+:root .btn:hover {
+  border-color: var(--accent);
+}
+:root .primary,
+:root .primary:hover {
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: none;
+  border-color: var(--ink);
+}
+button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+small,
+.mono,
+.eyebrow,
+code,
+pre {
+  font-family: 'IBM Plex Mono', monospace;
+}
+.enter,
+dialog[open] {
+  animation-duration: 0.26s;
+}
+:root .skeleton {
+  animation: none;
+}
+.publication {
+  overflow: clip;
+}
+.publication > section,
+.cover,
+.scrollStory > div {
+  width: min(90%, 1210px);
+  margin: auto;
+}
+.publication > section {
+  padding: 90px 0;
+  border-top: 1px solid var(--line);
+}
+.publication > section > h2,
+.scrollStory h2 {
+  font-size: clamp(34px, 4vw, 66px);
+  letter-spacing: -0.055em;
+  margin: 16px 0 36px;
+  max-width: 16em;
+}
+header {
+  border-bottom: 1px solid var(--line);
+}
+header nav a {
+  color: var(--soft);
+}
+.cover {
+  padding-top: clamp(50px, 8vh, 100px);
+}
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.09em;
+  color: var(--soft);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.eyebrow span {
+  height: 9px;
+  width: 9px;
+  background: var(--good);
+  border-radius: 50%;
+}
+.cover h1 {
+  font-size: clamp(44px, 6.15vw, 94px);
+  line-height: 1.01;
+  letter-spacing: -0.069em;
+  font-weight: 580;
+  max-width: 13em;
+  margin: 26px 0;
+}
+.cover h1 em {
+  font-style: normal;
+  color: var(--soft);
+}
+.cover p,
+.scrollStory p {
+  font-size: clamp(16px, 1.4vw, 21px);
+  letter-spacing: -0.02em;
+}
+.lead,
+.player,
+.tile,
+.guide,
+.notes,
+.code,
+.access aside {
+  min-width: 0;
+}
+.lead {
+  display: block;
+  border: 1px solid var(--line);
+  padding: 22px 3%;
+  margin-top: 45px;
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 9px;
+}
+.lead .line {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 18px;
+}
+.lead .line small:last-child {
+  margin-left: auto;
+}
+.lead .poster {
+  max-width: 950px;
+  margin: 20px auto;
+}
+.scrollStory {
+  height: 340svh;
+}
+.scrollStory > div {
+  display: grid;
+  grid-template-columns: 34% 61%;
+  gap: 5%;
+  height: 100svh;
+  align-items: center;
+  position: sticky;
+  top: 0;
+}
+.segments {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.segments button {
+  padding: 7px;
+  font-size: 12px;
+  background: transparent;
+}
+.access aside {
+  background: var(--well);
+  padding: 6%;
+  align-content: center;
+  gap: 30px;
+}
+.access aside .poster {
+  transform: translateX(var(--drift, 0));
+  transition: transform 0.25s;
+  width: 100%;
+}
+.access aside h2 {
+  font-size: clamp(36px, 4vw, 70px);
+}
+.line,
+.tools {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.line select,
+.tools select {
+  width: auto;
+}
+.atlas .filters {
+  margin: 20px 0 26px;
+}
+.atlas .filters > * {
+  flex: 0 1 auto;
+  font-size: 13px;
+  padding: 9px;
+}
+.atlas .filters button {
+  border: 0;
+  background: transparent;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--soft);
+}
+.atlas .filters button[aria-pressed='true'] {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.atlas .filters select:first-of-type {
+  margin-left: auto;
+}
+.find {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-inline: 18px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 6px;
+}
+.find input {
+  border: none;
+  padding: 19px 4px;
+  background: none;
+  font-size: clamp(16px, 1.5vw, 22px);
+}
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 32px 24px;
+  margin: 22px 0;
+}
+.tile {
+  position: relative;
+  border-top: 1px solid var(--line);
+}
+.tile a {
+  display: block;
+  color: var(--ink);
+}
+.tile h2 {
+  margin: 12px 0 8px;
+  font-size: 23px;
+}
+.tile b {
+  display: block;
+  margin-top: 19px;
+  font-size: 14px;
+}
+.tile a:hover b {
+  color: var(--good);
+}
+.tile .poster {
+  background: var(--well);
+  padding: 50px 4% 34px;
+  margin-bottom: 20px;
+  border-radius: 5px;
+}
+.tile .save {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  padding: 8px;
+  min-height: 36px;
+}
+.tile.feature {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.tile.feature a {
+  display: grid;
+  grid-template-columns: 60% 40%;
+  align-items: center;
+}
+.tile.feature .poster {
+  margin: 0;
+  display: grid;
+  align-items: center;
+  height: 100%;
+  padding: 5%;
+}
+.feature .blurb {
+  padding: 50px 9% 36px;
+}
+.feature h2 {
+  font-size: clamp(27px, 2.6vw, 45px);
+}
+.history {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  margin: 38px 0;
+}
+.historyItem,
+.timeline a {
+  display: block;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.historyItem small,
+.timeline small {
+  display: block;
+  margin-bottom: 4px;
+}
+.timeline {
+  border-left: 1px solid var(--accent);
+  padding-left: 16px;
+  margin-bottom: 20px;
+}
+.timeline a:before {
+  content: '';
+  float: left;
+  margin-left: -21px;
+  width: 9px;
+  height: 9px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.lesson .headline {
+  font-size: clamp(30px, 4vw, 58px);
+  margin-top: 14px;
+}
+.lesson > .line {
+  margin-bottom: 30px;
+}
+.spread {
+  display: grid;
+  grid-template-columns: minmax(0, 2.5fr) minmax(260px, 1fr);
+  align-items: start;
+  gap: 28px;
+  margin: 28px 0 50px;
+}
+.spread > * {
+  min-width: 0;
+}
+.player,
+.guide,
+.notes {
+  border: 1px solid var(--line);
+  padding: clamp(12px, 2vw, 28px);
+  background: var(--bg);
+  border-radius: 7px;
+}
+.guide,
+.notes {
+  display: grid;
+  gap: 12px;
+  background: var(--panel);
+}
+.guide button {
+  text-align: left;
+  justify-content: flex-start;
+  font-weight: 500;
+}
+.guide h2 {
+  font-size: 22px;
+}
+.guide p:empty {
+  display: none;
+}
+.notes h3 {
+  margin-top: 24px;
+}
+.diagram {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.storyFrame {
+  padding: 36px 0 0;
+}
+.storyFrame .diagram {
+  max-height: 40vh;
+}
+.player.expanded,
+.player:fullscreen {
+  inset: 0;
+  position: fixed;
+  z-index: 30;
+  overflow: auto;
+  padding: 4vh 7vw;
+}
+.caption {
+  padding: 20px 0 0;
+  text-align: center;
+  min-height: 145px;
+}
+.caption strong {
+  font-size: clamp(19px, 1.65vw, 28px);
+  letter-spacing: -0.035em;
+}
+.caption p {
+  margin: 10px auto;
+  max-width: 55ch;
+}
+.caption p.mono {
+  color: var(--warn);
+  font-size: 15px;
+}
+.ticks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.ticks button {
+  position: relative;
+  justify-content: start;
+  padding: 9px 0 0;
+  border: none;
+  background: none;
+  color: var(--soft);
+  font-size: clamp(11px, 1vw, 15px);
+}
+.ticks i,
+.ticks button:before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  transform-origin: left;
+  background: var(--line);
+  border-radius: 3px;
+}
+.ticks i {
+  background: var(--accent);
+}
+.ticks [aria-current] {
+  color: var(--ink);
+}
+.player input {
+  accent-color: var(--accent);
+  padding: 0;
+  min-height: 32px;
+  margin: 0;
+}
+.tools {
+  gap: 5px;
+  margin-bottom: 16px;
+}
+.tools button,
+.tools select {
+  padding: 9px;
+  min-width: 38px;
+}
+.tools small {
+  margin-left: auto;
+}
+.player details,
+.publication #faq details {
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+  line-height: 1.7;
+  margin-top: 14px;
+}
+summary {
+  cursor: pointer;
+}
+.entry,
+.code {
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--panel);
+  padding: 18px;
+  line-height: 1.7;
+}
+.token.keyword,
+.token.function {
+  color: var(--good);
+}
+.token.string,
+.token.number {
+  color: var(--warn);
+}
+.reportField {
+  position: relative;
+  min-width: 0;
+}
+.reportField .info {
+  position: absolute;
+  right: 0;
+  top: -6px;
+  padding: 0 7px;
+  min-height: 28px;
+  border: none;
+}
+.reportField span {
+  position: absolute;
+  right: 0;
+  top: 25px;
+  max-width: 94%;
+  z-index: 2;
+  padding: 10px;
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 5px;
+  font-size: 13px;
+  animation: enter 0.17s;
+}
+.info:hover + span,
+.info:focus-visible + span {
+  display: block;
+}
+.theatre {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  width: min(370px, 94vw);
+  z-index: 8;
+  border: 1px solid var(--soft);
+  padding: 12px;
+  background: var(--panel);
+  border-radius: 7px;
+  box-shadow: 0 10px 40px #0002;
+  animation: enter 0.26s;
+  overflow-wrap: anywhere;
+}
+.theatre .line {
+  gap: 4px;
+  justify-content: space-between;
+}
+.theatre button {
+  min-height: 34px;
+  padding: 6px;
+}
+.theatre .handle {
+  touch-action: none;
+  cursor: move;
+}
+.theatre strong {
+  font-size: 13px;
+  flex: 1;
+}
+.theatre .diagram {
+  margin: 10px 0;
+}
+.theatre.opening {
+  inset: 0 !important;
+  width: 100vw;
+  height: 100dvh;
+}
+.recovered {
+  color: var(--good);
+  animation: enter 0.8s;
+}
+.console .toast {
+  z-index: 9;
+}
+.bones {
+  height: 240px;
+  background: var(--well);
+  margin: 18px auto;
+}
+.console .demo,
+.console .title {
+  flex-wrap: wrap;
+}
+@media (max-width: 1100px) {
+  .spread {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tile.feature a {
+    grid-template-columns: 55% 45%;
+  }
+}
+@media (max-width: 760px) {
+  .publication > section {
+    padding: 48px 0;
+  }
+  .scrollStory > div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: center;
+    align-items: start;
+  }
+  .scrollStory h2 {
+    margin-bottom: 12px;
+  }
+  .eyebrow {
+    font-size: 10px;
+  }
+  .cover h1 {
+    font-size: clamp(40px, 10.7vw, 68px);
+  }
+  header,
+  header div {
+    gap: 8px;
+  }
+  header .btn,
+  header button {
+    padding: 7px;
+    font-size: 12px;
+  }
+  header .brand {
+    font-size: 18px;
+  }
+  header .brand svg {
+    width: 26px;
+  }
+  header .btn svg {
+    display: none;
+  }
+  .tile.feature a,
+  .history {
+    grid-template-columns: 100%;
+  }
+  .tile.feature .poster {
+    padding: 50px 4% 24px;
+  }
+  .feature .blurb {
+    padding: 18px;
+  }
+  .atlas .filters select:first-of-type {
+    margin-left: 0;
+  }
+  .atlas .filters {
+    gap: 3px;
+  }
+  .atlas .filters > * {
+    padding: 7px;
+    font-size: 12px;
+  }
+  .theatre {
+    bottom: 8px;
+    right: 3vw;
+  }
+  .console .content {
+    padding-bottom: 180px;
+  }
+  .ticks {
+    gap: 4px;
+  }
+  .ticks button {
+    font-size: 10px;
+  }
+  .tools button,
+  .tools select {
+    padding: 6px;
+    min-width: 32px;
+  }
+  .caption {
+    min-height: 170px;
+  }
+  .caption p {
+    font-size: 14px;
+  }
+  .access section {
+    padding: 24px 5%;
+  }
+  .access form {
+    margin: 40px auto;
+  }
+  .lead .line small:last-child {
+    margin-left: 0;
+  }
+}
+@media (max-width: 385px) {
+  header div button {
+    display: none;
+  }
+  .tools small {
+    margin: 0;
+  }
+  .console .top select {
+    width: 32%;
+  }
+  .console .top button {
+    padding: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scrollStory {
+    height: auto;
+  }
+  .scrollStory > div {
+    height: auto;
+    padding: 60px 0;
+  }
+  .ticks i {
+    transform: scaleX(0);
+  }
+}
+.poster {
+  position: relative;
+  display: grid;
+  align-items: center;
+}
+.poster > div {
+  grid-area: 1/1;
+}
+.lesson .player {
+  view-transition-name: walkthrough;
+}
+::view-transition-group(walkthrough) {
+  animation-duration: 0.45s;
+}
+.guide button:hover,
+.tools button:hover {
+  background: var(--well);
+}
+.publication details,
+.player details {
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+@media (max-width: 560px) {
+  .lead .poster {
+    max-width: 400px;
+  }
+  .storyFrame {
+    padding-top: 16px;
+  }
+  .caption {
+    min-height: 140px;
+  }
+  .caption p {
+    line-height: 1.45;
+  }
+  .scrollStory > div {
+    gap: 12px;
+  }
+  .scrollStory h2 {
+    font-size: 29px;
+  }
+  .scrollStory p {
+    font-size: 15px;
+  }
+  .scrollStory svg {
+    max-height: 37vh;
+  }
+  .theatre .diagram {
+    max-height: 130px;
+  }
+  .lesson > .line {
+    gap: 5px;
+    margin-bottom: 16px;
+  }
+  .lesson > .line button,
+  .lesson > .line a {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .lesson > .line > a:first-child {
+    margin-right: auto;
+  }
+  .console .demo {
+    gap: 6px;
+  }
+  .demo button {
+    padding: 7px;
+    min-height: 36px;
+  }
+  .console .content {
+    margin-top: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) {
+    animation: none;
+  }
+}
+@media (max-width: 385px) {
+  .publication header {
+    width: 94%;
+    gap: 4px;
+  }
+  .publication header div {
+    gap: 5px;
+  }
+  .publication header div button {
+    display: inline-flex;
+    padding: 5px;
+  }
+  .publication header div a {
+    font-size: 12px;
+  }
+  .publication header .brand {
+    font-size: 16px;
+    gap: 3px;
+  }
+  .publication header .primary {
+    padding: 5px;
+  }
+}
+.guide .ask {
+  display: flex;
+  gap: 6px;
+}
+.guide .ask input {
+  min-width: 0;
+}
+.guide button {
+  overflow-wrap: anywhere;
+}
+.guide .ask button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}

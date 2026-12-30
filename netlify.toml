@@ -1,0 +1,15 @@
+[build]
+command = "VITE_DEMO_ONLY=true npm run build:frontend"
+publish = "frontend/dist"
+[build.environment]
+NODE_VERSION = "24"
+[[redirects]]
+from = "/*"
+to = "/index.html"
+status = 200
+[[headers]]
+for = "/*"
+[headers.values]
+X-Content-Type-Options = "nosniff"
+Referrer-Policy = "no-referrer"
+Content-Security-Policy = "default-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"

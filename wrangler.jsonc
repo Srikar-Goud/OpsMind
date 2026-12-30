@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "opsmind-portfolio",
+  "main": "edge/worker.js",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "frontend/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/api",
+      "/api/*",
+      "/healthz",
+      "/readyz"
+    ]
+  },
+  "version_metadata": {
+    "binding": "VERSION"
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 0.1,
+    "logs": {"enabled": true, "invocation_logs": false}
+  },
+  "env": {
+    "preview": {
+      "name": "opsmind-portfolio-preview",
+      "version_metadata": {
+        "binding": "VERSION"
+      },
+      "main": "edge/preview.js"
+    }
+  }
+}
