@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useRef, useEffect } from 'react';
+import { useRef, useLayoutEffect } from 'react';
 import { X } from 'lucide-react';
 export async function api(path, body, signal) {
   if (path.startsWith('/demo/'))
@@ -45,7 +45,7 @@ export function Brand() {
 }
 export function Modal({ title, close, children }) {
   const el = useRef();
-  useEffect(() => {
+  useLayoutEffect(() => {
     const d = el.current;
     d.showModal();
     return () => d.close();

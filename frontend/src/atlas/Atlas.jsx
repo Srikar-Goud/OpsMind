@@ -30,10 +30,11 @@ export function CopyText({ text, label = 'Copy' }) {
     </button>
   );
 }
-export function Assistant({ c, item, run }) {
+export function Assistant({ c, item, run, investigationState }) {
+  const [submitted, submit] = useState('');
   const [q, set] = useState('');
-  const cause = run?.suggestions.find((s) => s.kind === 'cause');
-  const action = run?.suggestions.find((s) => s.kind === 'action');
+  const cause = run?.suggestions?.find((s) => s.kind === 'cause');
+  const action = run?.suggestions?.find((s) => s.kind === 'action');
 
   const questions = c
     ? {
@@ -49,13 +50,13 @@ export function Assistant({ c, item, run }) {
         'Observed facts': item.description,
         'Historical evidence':
           run?.records
-            .map(
+            ?.map(
               (r) =>
                 r.incidentId +
                 ' · ' +
                 r.historicalResolution +
                 ' · ' +
-                r.matched.join(', '),
+                (r.matched || []).join(', '),
             )
             .join(' / ') || 'No saved matches.',
         Hypothesis:
@@ -66,81 +67,135 @@ export function Assistant({ c, item, run }) {
           : 'No recommendation saved. Investigate before making a change.',
         'Why does this history apply?':
           cause?.evidence
-            .map(
+            ?.map(
               (e) =>
                 e.incidentId +
                 ' · ' +
                 e.relevance +
                 ' Matched ' +
-                (e.matched.join(', ') || 'service'),
+                ((e.matched || []).join(', ') || 'service'),
             )
             .join(' / ') || 'No historical citation for this hypothesis.',
         'Verify next':
-          run?.suggestions[0]?.verification ||
+          run?.suggestions?.[0]?.verification ||
           'Compare logs with a healthy release.',
         'Verified outcome':
           item.status === 'resolved'
             ? item.outcome
             : 'Pending human verification.',
       };
+  const ask = (
+    <form
+      className="ask"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const text = e.currentTarget.question.value.trim();
+        submit(text);
+        const query = text.toLowerCase();
+        const options = c
+          ? [
+              [/why|cause|happen/, 0],
+              [/log|error|message/, 1],
+              [/first|check|debug/, 2],
+              [/fix|safe|alternat|remedi/, 3],
+              [/verif|test/, 4],
+              [/monitor|prevent/, 5],
+              [/code|snippet/, 6],
+            ]
+          : [
+              [/fact|observ|symptom/, 0],
+              [/evidence|previous/, 1],
+              [/cause|happen/, 2],
+              [/fix|remedi/, 3],
+              [/history|match|appl/, 4],
+              [/verif|check|next/, 5],
+              [/outcome|resolved/, 6],
+            ];
+        const hit = options.find(([regex]) => regex.test(query));
+        set(hit ? Object.keys(questions)[hit[1]] : 'unknown');
+      }}
+    >
+      <input
+        aria-label="Ask about the incident"
+        name="question"
+        placeholder="What should I check?"
+        required
+        maxLength={180}
+      />
+      <button className={item ? 'primary' : undefined}>Ask</button>
+    </form>
+  );
+  const prompts = Object.keys(questions).map((x) => (
+    <button
+      key={x}
+      aria-pressed={x === q}
+      onClick={() => {
+        submit('');
+        set(x);
+      }}
+    >
+      {x}
+    </button>
+  ));
+  const unsupported = q === 'unknown';
+  const answer = unsupported
+    ? 'No supported answer in this report. Choose a question above.'
+    : questions[q];
+  if (item) {
+    return (
+      <section className="box incidentGuide" aria-labelledby="askTitle">
+        <header>
+          <h2 id="askTitle">Ask about this incident</h2>
+          <small>{run?.mode || 'WORKSPACE · LOCAL'}</small>
+        </header>
+        <div
+          role="group"
+          aria-label="Quick questions"
+          className="quickQuestions"
+        >
+          {prompts}
+        </div>
+        {ask}
+        <div
+          role="status"
+          aria-atomic="true"
+          className="reportAnswer"
+          data-error={unsupported || investigationState === 'error'}
+        >
+          <strong>
+            {submitted ||
+              (unsupported ? 'Enter a question' : q || 'Report answers')}
+          </strong>
+          {submitted && !unsupported && submitted !== q && <small>{q}</small>}
+          {investigationState === 'error' && (
+            <strong>
+              Investigation could not refresh. Answers use the last available
+              report. Try Investigate incident again.
+            </strong>
+          )}
+          <p>
+            {investigationState === 'loading'
+              ? 'Updating the investigation…'
+              : !q
+                ? 'Select a prompt or ask a question about this report.'
+                : answer || 'No answer recorded for this question.'}
+          </p>
+        </div>
+        <small>
+          From this report{run ? ' and saved investigation' : ''} · Advisory
+          only
+        </small>
+      </section>
+    );
+  }
   return (
     <section className="guide">
-      <small>
-        {c ? 'LOCAL · EDUCATIONAL' : run?.mode || 'WORKSPACE · LOCAL'}
-      </small>
+      <small>LOCAL · EDUCATIONAL</small>
       <h2>Ask about this incident</h2>
-      {Object.keys(questions).map((x) => (
-        <button key={x} aria-pressed={x === q} onClick={() => set(x)}>
-          {x}
-        </button>
-      ))}
-      <form
-        className="ask"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const query = e.currentTarget.question.value.trim().toLowerCase();
-          const options = c
-            ? [
-                [/why|cause|happen/, 0],
-                [/log|error|message/, 1],
-                [/first|check|debug/, 2],
-                [/fix|safe|alternat|remedi/, 3],
-                [/verif|test/, 4],
-                [/monitor|prevent/, 5],
-                [/code|snippet/, 6],
-              ]
-            : [
-                [/fact|observ|symptom/, 0],
-                [/evidence|previous/, 1],
-                [/cause|happen/, 2],
-                [/fix|remedi/, 3],
-                [/history|match|appl/, 4],
-                [/verif|check|next/, 5],
-                [/outcome|resolved/, 6],
-              ];
-          const hit = options.find(([regex]) => regex.test(query));
-          set(hit ? Object.keys(questions)[hit[1]] : 'unknown');
-        }}
-      >
-        <input
-          aria-label="Ask about the incident"
-          name="question"
-          placeholder="What should I check?"
-          required
-          maxLength={180}
-        />
-        <button>Ask</button>
-      </form>
-      <p role="status">
-        {q === 'unknown'
-          ? 'No supported answer in this report. Choose a question above.'
-          : questions[q]}
-      </p>
-      <small>
-        {c
-          ? 'From this walkthrough · No AI request'
-          : 'From this report and saved investigation · Advisory only'}
-      </small>
+      {prompts}
+      {ask}
+      <p role="status">{answer}</p>
+      <small>From this walkthrough · No AI request</small>
     </section>
   );
 }
@@ -287,20 +342,23 @@ export function Tile({ c, p, save, to, feature, q = '' }) {
         }}
         viewTransition={!reduced()}
       >
-        <Preview c={c} compact={!feature} />
+        <div className="tilePreview" aria-hidden="true">
+          <Preview c={c} compact />
+        </div>
         <div className="blurb">
-          <small>
-            {feature ? 'FEATURED  /  ' : ''}EDUCATIONAL · {c.number}
+          <small className="lessonMeta">
+            <span>
+              {feature ? 'Featured · ' : ''}
+              {c.number}
+            </span>
+            {c.category} / {c.tech} / {c.difficulty}
           </small>
           <h2>{highlight(c.title, q)}</h2>
           <p>{highlight(c.symptom, q)}</p>
-          <small>
-            {c.category} / {c.tech} / {c.difficulty}
-          </small>
-          <b>
-            Open walkthrough <ArrowUpRight />
-          </b>
         </div>
+        <b>
+          Open walkthrough <ArrowUpRight />
+        </b>
       </Link>
       {save && <Save {...{ c, p, save }} />}
     </article>
@@ -408,6 +466,22 @@ export default function Atlas({ ctx }) {
   if (mode === 'Recently viewed')
     cards.sort((a, b) => progress[b.id].viewed - progress[a.id].viewed);
   const featured = !q && !category && !technology && mode === 'Explore';
+  const filtered = !!(q || category || technology);
+  const emptyText = {
+    Saved: 'Bookmark a walkthrough in Explore to keep it here.',
+    Completed:
+      'Open a walkthrough and select Complete walkthrough to record your progress.',
+    'Recently viewed': 'Open a walkthrough in Explore to start your history.',
+    Recommended: 'Explore another category to find related walkthroughs.',
+  };
+  function clearFilters() {
+    type('');
+    search('');
+    cat('');
+    tech('');
+    results([]);
+    list.current.querySelector('input[type="search"]').focus();
+  }
   const tile = (c, feature = false) => (
     <Tile
       key={c.id}
@@ -467,46 +541,34 @@ export default function Atlas({ ctx }) {
         ]?.focus();
       }}
     >
-      <div className="find">
-        <Search />
-        <input
-          aria-label="Search incidents"
-          type="search"
-          value={query}
-          maxLength={160}
-          placeholder="Why is my MongoDB query slow?"
-          onChange={(e) => type(e.target.value)}
-        />
-      </div>
-      {recent.length > 0 && !query && (
-        <div className="line">
-          Recent{' '}
-          {recent.map((x) => (
-            <button key={x} onClick={() => type(x)}>
-              {x}
-            </button>
-          ))}
+      <p className="atlasScope" id="atlas-scope">
+        Search educational walkthroughs and workspace history. Filters apply
+        only to walkthroughs.
+      </p>
+      <div className="atlasQuery">
+        <div className="find">
+          <Search />
+          <input
+            aria-label="Search walkthroughs and workspace history"
+            aria-describedby="atlas-scope"
+            type="search"
+            value={query}
+            maxLength={160}
+            placeholder="Search symptoms or technology"
+            onChange={(e) => type(e.target.value)}
+          />
         </div>
-      )}
-      <div className="line filters">
-        {[
-          'Explore',
-          'Saved',
-          'Recently viewed',
-          'Recommended',
-          'Completed',
-        ].map((x) => (
-          <button key={x} aria-pressed={mode === x} onClick={() => show(x)}>
-            {x}
-          </button>
-        ))}
         {[
           ['category', category, cat],
           ['tech', technology, tech],
         ].map(([field, value, change]) => (
           <select
             key={field}
-            aria-label={field}
+            aria-label={
+              field === 'tech'
+                ? 'Filter walkthroughs by technology'
+                : 'Filter walkthroughs by category'
+            }
             value={value}
             onChange={(e) => change(e.target.value)}
           >
@@ -519,9 +581,75 @@ export default function Atlas({ ctx }) {
           </select>
         ))}
       </div>
-      {featured && tile(cards.shift(), true)}
+      {recent.length > 0 && !query && (
+        <div className="line recentQueries">
+          Recent{' '}
+          {recent.map((x) => (
+            <button key={x} onClick={() => type(x)}>
+              {x}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="line filters" role="group" aria-label="Walkthrough views">
+        {[
+          'Explore',
+          'Saved',
+          'Recently viewed',
+          'Recommended',
+          'Completed',
+        ].map((x) => (
+          <button key={x} aria-pressed={mode === x} onClick={() => show(x)}>
+            {x}
+          </button>
+        ))}
+      </div>
+      <div className="atlasSummary">
+        <strong role="status" aria-atomic="true">
+          {cards.length} {cards.length === 1 ? 'walkthrough' : 'walkthroughs'}
+          {featured ? ' including 1 featured' : ''}
+        </strong>
+        {filtered && cards.length > 0 && (
+          <button onClick={clearFilters}>Clear filters</button>
+        )}
+        {(q || featured) && <a href="#atlas-history">Workspace history</a>}
+      </div>
+      {cards.length ? (
+        <div className="shelf">
+          {cards.map((c, i) => tile(c, featured && i === 0))}
+        </div>
+      ) : (
+        <section className="atlasEmpty">
+          {mode === 'Saved' && !filtered ? <Bookmark /> : <Search />}
+          <h2>
+            {filtered
+              ? 'No matching walkthroughs'
+              : mode === 'Saved'
+                ? 'No saved walkthroughs'
+                : mode === 'Completed'
+                  ? 'No completed walkthroughs'
+                  : mode === 'Recently viewed'
+                    ? 'No recent walkthroughs'
+                    : 'No recommendations yet'}
+          </h2>
+          <p>
+            {filtered
+              ? 'Try a different search or clear the filters in this view.'
+              : emptyText[mode]}
+          </p>
+          <button
+            className="primary"
+            onClick={() => {
+              if (!filtered) show('Explore');
+              clearFilters();
+            }}
+          >
+            {filtered ? 'Clear filters' : 'Explore walkthroughs'}
+          </button>
+        </section>
+      )}
       {(q || featured) && (
-        <div className="history">
+        <div className="history" id="atlas-history" tabIndex={-1}>
           {group('Workspace history', history)}
           {group(
             'Recently resolved',
@@ -530,17 +658,6 @@ export default function Atlas({ ctx }) {
               .sort((a, b) => b.resolvedAt - a.resolvedAt),
           )}
         </div>
-      )}
-      <h2>
-        {featured ? 'Explore the collection' : mode}{' '}
-        <small>{cards.length} walkthroughs</small>
-      </h2>
-      <div className="shelf">{cards.map((c) => tile(c))}</div>
-      {!cards.length && (
-        <p>
-          No educational matches. Try another technology or save a walkthrough
-          from Explore.
-        </p>
       )}
     </div>
   );

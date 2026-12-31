@@ -544,8 +544,13 @@ export function Player({ c }) {
     const stop = () => {
       if (reduced()) set(false);
     };
+    const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    preference.addEventListener('change', stop);
     window.addEventListener('ops-motion', stop);
-    return () => window.removeEventListener('ops-motion', stop);
+    return () => {
+      preference.removeEventListener('change', stop);
+      window.removeEventListener('ops-motion', stop);
+    };
   }, []);
   const { stage, caption } = snapshot(c, t);
   const toggle = () => {

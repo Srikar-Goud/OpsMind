@@ -1,0 +1,806 @@
+@import './workspace-palette.css';
+
+[data-theme='light'] .console {
+  --rail: #f4f1ec;
+  --bg: #faf9f6;
+  --panel: white;
+  --well: #f0ece6;
+  --line: #d8d2ca;
+  --ink: #211f1d;
+  --soft: #56504a;
+  --cyan: #61564c;
+  --accent: #9a3d11;
+  --good: #146448;
+  --warn: #794900;
+  --bad: #ab3022;
+}
+.console > aside {
+  background: var(--rail);
+}
+.console .picker {
+  background: var(--bg);
+}
+.console .links a {
+  font-size: 14px;
+  color: var(--soft);
+}
+.console .links a[aria-current],
+.console .links a:hover {
+  color: var(--accent);
+}
+.console .links small,
+.console .navCount,
+.console .picker small,
+.console .identity small {
+  font-size: 12px;
+}
+.console .links a:focus-visible {
+  outline-offset: -2px;
+}
+.console :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.console small,
+.console .list p,
+.console .tag,
+.console .severity,
+.console .trend small,
+.console .demo button {
+  font-size: 13px;
+  letter-spacing: 0;
+}
+.console :is(input, textarea)::placeholder {
+  color: var(--soft);
+  opacity: 0.9;
+}
+.console .tag,
+.console .severity {
+  font-family: var(--ui);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.console .tag.P1 {
+  color: var(--bad);
+}
+.console .tag.P2 {
+  color: var(--warn);
+}
+.console .pulseRow {
+  font-size: 14px;
+}
+.console div.pulseRow {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+.console .title {
+  margin: 0 0 18px;
+  gap: 12px;
+}
+.console .title > div {
+  min-width: 0;
+  flex: 1 1 180px;
+}
+.console .title h1 {
+  font-size: clamp(26px, 2.55vw, 36px);
+  line-height: 1.15;
+  text-wrap: balance;
+  margin: 0;
+}
+.console .title p {
+  margin-top: 8px;
+}
+.console .incidentParent {
+  display: inline-block;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+.console .newIncident {
+  background: transparent;
+  font-weight: 550;
+  border-color: color-mix(in srgb, var(--soft) 45%, transparent);
+}
+.console .newIncident:hover {
+  background: var(--well);
+  border-color: var(--accent);
+}
+.console .memoryIndex {
+  margin-block: 20px;
+  padding: 0;
+  border: none;
+  background: none;
+}
+.console .causeGroups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 6px 16px;
+  align-items: start;
+}
+.console .causeGroups details {
+  margin: 0;
+  background: var(--bg);
+  padding: 0;
+}
+.console .causeGroups summary {
+  font-weight: 550;
+  font-size: 14px;
+  line-height: 1.45;
+  padding: 12px;
+}
+.console .causeGroups p {
+  padding: 0 12px;
+}
+.console .causeGroups summary:focus-visible {
+  outline-offset: -3px;
+}
+.console .memoryIndex .timeline {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 246px), 1fr));
+  gap: 0 20px;
+}
+.console .memoryIndex .timeline a {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.console .memoryIndex .timeline a:before {
+  display: none;
+}
+.console .memoryIndex .timeline a:hover {
+  color: var(--accent);
+}
+.console .atlasScope {
+  margin: -6px 0 16px;
+  font-size: 15px;
+}
+.console .atlasQuery {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 10px;
+}
+.console .atlasQuery select {
+  min-width: 0;
+  font-size: 14px;
+  background-color: var(--panel);
+}
+.console .find {
+  padding-inline: 14px;
+  gap: 10px;
+  border-radius: 9px;
+  color: var(--soft);
+}
+.console .find input {
+  min-width: 0;
+  padding: 12px 0;
+  font-size: 16px;
+  color: var(--ink);
+}
+.console .find:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.console .find input:focus {
+  outline: none;
+}
+.console .atlas .filters {
+  margin: 12px 0 0;
+  border-bottom: 1px solid var(--line);
+  gap: 6px;
+}
+.console .atlas .filters button {
+  font-size: 14px;
+  padding: 10px 12px;
+  font-weight: 550;
+}
+.console .atlas .filters button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.console .atlas .filters button:hover {
+  color: var(--ink);
+  background: var(--panel);
+}
+.console .atlasSummary {
+  display: flex;
+  align-items: center;
+  gap: 6px 16px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  margin: 14px 0;
+}
+.console .atlasSummary a {
+  margin-left: auto;
+}
+.console .atlasSummary a,
+.console .atlasSummary button {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.console .atlasSummary button {
+  background: none;
+  border: none;
+  min-height: 30px;
+  padding: 2px;
+  font-weight: 500;
+}
+.console .shelf {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin: 0;
+}
+.console .tile {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: visible;
+}
+.console .tile:focus-within,
+.console .tile:hover {
+  border-color: var(--accent);
+}
+.console .tile a {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 170px minmax(0, 1fr) auto;
+  gap: 20px;
+  padding: 12px 68px 12px 12px;
+  border-radius: inherit;
+}
+.console .tile .poster {
+  background: var(--rail);
+  height: auto;
+  margin: 0;
+  padding: 5px;
+  border-radius: 8px;
+}
+.console .tile .blurb {
+  padding: 0;
+  min-width: 0;
+}
+.console .tile h2 {
+  font-size: clamp(18px, 1.55vw, 23px);
+  line-height: 1.25;
+  margin: 6px 0 4px;
+  letter-spacing: -0.025em;
+}
+.console .tile p {
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 0;
+}
+.console .tile .lessonMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  color: var(--soft);
+  font-family: var(--ui);
+  font-size: 14px;
+}
+.console .lessonMeta span {
+  font-weight: 600;
+  color: var(--accent);
+}
+.console .tile b {
+  color: var(--accent);
+  margin: 0;
+  font-weight: 550;
+}
+.console .tile a:hover b {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.console .tile .save {
+  top: 50%;
+  right: 12px;
+  translate: 0 -50%;
+  width: 40px;
+  min-height: 40px;
+  border-radius: 9px;
+}
+.console .tile .save[aria-pressed='true'] {
+  background: var(--well);
+}
+.console .atlasEmpty {
+  border: 1px dashed var(--line);
+  background: var(--panel);
+  padding: 36px 20px;
+  text-align: center;
+  border-radius: 12px;
+}
+.console .atlasEmpty > svg {
+  color: var(--accent);
+  width: 26px;
+  height: 26px;
+}
+.console .atlasEmpty h2 {
+  margin: 12px 0 6px;
+  font-size: 22px;
+}
+.console .atlas .history {
+  margin: 26px 0;
+  scroll-margin-top: 20px;
+}
+.console .historyItem:hover {
+  color: var(--accent);
+}
+@media (max-width: 1060px) {
+  .console .tile a {
+    grid-template-columns: 136px 1fr;
+    gap: 6px 14px;
+  }
+  .console .tile .tilePreview {
+    grid-row: 1/3;
+  }
+  .console .atlasQuery {
+    grid-template-columns: 1fr 1fr;
+  }
+  .console .find {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 650px) {
+  .console .title > div {
+    flex-basis: 150px;
+  }
+  .console .newIncident {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .console .atlasQuery {
+    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .console .atlasQuery select {
+    padding: 10px 5px;
+    font-size: 13px;
+  }
+  .console .atlas .filters {
+    gap: 2px;
+  }
+  .console .atlas .filters button {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .console .tile a {
+    grid-template-columns: 40% minmax(0, 1fr);
+    padding: 14px;
+    gap: 12px;
+    align-items: center;
+  }
+  .console .tile .tilePreview {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .console .tile .blurb {
+    display: contents;
+  }
+  .console .tile .lessonMeta {
+    grid-column: 2;
+    grid-row: 1;
+    padding-right: 38px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .console .tile h2,
+  .console .tile p,
+  .console .tile b {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  .console .tile .save {
+    top: 10px;
+    right: 8px;
+    translate: none;
+  }
+  .console .atlasSummary a {
+    margin-left: 0;
+  }
+  .console .title:has(.incidentParent) > div {
+    flex-basis: 100%;
+  }
+}
+
+.console .reportMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.console .reportMeta .tag {
+  margin: 0;
+}
+.console .box .row + input[aria-label='Find runbook'] {
+  margin-top: 12px;
+}
+.console .recentQueries {
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.console .recentQueries button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.console .tile mark {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 26%, var(--panel));
+  border-radius: 3px;
+}
+
+.console button:disabled,
+.console select:disabled {
+  opacity: 0.8;
+}
+@media (max-width: 370px) {
+  .console .tile .lessonMeta {
+    padding-right: 0;
+  }
+  .console .tile .save {
+    top: auto;
+    bottom: 8px;
+  }
+  .console .tile .blurb p {
+    padding-bottom: 8px;
+  }
+}
+
+.console .theatre:not(.opening) {
+  max-height: 100dvh;
+  overflow: auto;
+}
+.console .theatre .handle {
+  cursor: grab;
+  user-select: none;
+}
+.console .theatre .handle:active {
+  cursor: grabbing;
+}
+
+.console dialog:has([name='severity']) > .row:first-child {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.console dialog:has([name='severity']) h2 {
+  font-size: clamp(18px, 5vw, 24px);
+}
+.console dialog form details + details {
+  margin-top: 0;
+}
+
+/* Incident report, replay and evidence */
+.console .incidentGuide {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.console :is(.incidentGuide, .replay) header,
+.console .quickQuestions,
+.console .incidentGuide .ask,
+.console .replayControls,
+.console .mapTools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.console :is(.incidentGuide, .replay) header {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: inherit;
+  z-index: auto;
+  justify-content: space-between;
+}
+.console :is(.incidentGuide, .replay) :is(h2, p) {
+  margin: 0;
+}
+.console :is(.incidentGuide, .replay) small {
+  font: 500 0.875em/1.45 var(--ui);
+  color: var(--soft);
+}
+.console .quickQuestions button {
+  background: var(--bg);
+  border-radius: 24px;
+  min-height: 36px;
+  padding: 7px 13px;
+  line-height: 1.3;
+  font-weight: 550;
+}
+.console .quickQuestions button:is(:hover, [aria-pressed='true']) {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+}
+.console .quickQuestions button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.console .incidentGuide .ask input {
+  flex: 1;
+  min-width: 0;
+}
+.console .reportAnswer {
+  display: grid;
+  gap: 5px;
+  border-left: 3px solid var(--accent);
+  border-radius: 3px 10px 10px 3px;
+  padding: 14px 18px;
+  background: var(--bg);
+}
+.console .reportAnswer strong {
+  color: var(--accent);
+}
+.console .reportAnswer[data-error='true'] {
+  border-color: var(--bad);
+}
+.console .reportAnswer[data-error='true'] strong {
+  color: var(--bad);
+}
+.console .reportAnswer p {
+  color: var(--ink);
+  max-width: 78ch;
+}
+.console .replay .enter {
+  min-height: 0;
+  margin-top: 16px;
+}
+.console .replay .enter p {
+  font-size: 0.925em;
+}
+.console .replay input[type='range'] {
+  display: block;
+  max-width: 38rem;
+  padding: 0;
+  margin: 0;
+}
+.console .replayControls label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9em;
+}
+.console .replayControls select {
+  width: auto;
+}
+.console .replayControls button {
+  min-width: 72px;
+  padding-inline: 12px;
+}
+.console .replay details {
+  margin: 16px 0 0;
+}
+.console .replay details p {
+  margin-top: 8px;
+}
+.console :is(.replay, .mapTools) :disabled {
+  background: var(--bg);
+  color: var(--soft);
+  cursor: not-allowed;
+  opacity: 0.85;
+  transform: none;
+  border-style: dashed;
+  border-color: var(--line);
+}
+
+/* Workspace views */
+.console .mapTools {
+  gap: 8px 12px;
+}
+.console .mapTools .actionsSmall {
+  margin: 0;
+  gap: 5px;
+}
+.console .mapTools p {
+  margin: 0;
+  font-size: 0.875em;
+  flex: 1 1 200px;
+  line-height: 1.4;
+}
+.console .serviceGraph {
+  padding: 12px;
+}
+.console .serviceGraph .map {
+  display: block;
+  margin: 0 auto 14px;
+  max-height: clamp(290px, 52svh, 460px);
+}
+.console .serviceGraph .map[data-narrow='true'] {
+  max-height: none;
+  max-width: 360px;
+}
+.console .serviceGraph .map [role='button'] {
+  outline: none;
+}
+.console .serviceGraph .map [role='button']:focus-visible rect {
+  stroke: var(--ink);
+  stroke-width: 5;
+}
+.console .trend {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  overflow: visible;
+}
+.console .trend > div {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 4.6em minmax(0, 1fr) 3em;
+  align-items: center;
+  justify-items: start;
+}
+.console .trend small {
+  white-space: nowrap;
+  font: 500 0.875em/1.35 var(--ui);
+  color: var(--soft);
+}
+.console .trend i {
+  height: 10px;
+  background: var(--accent);
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  transform-origin: left;
+}
+.console .trend b {
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9em;
+}
+.console .activityLog {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.95em;
+  line-height: 1.5;
+}
+.console .activityLog :is(th, td) {
+  text-align: left;
+  padding: 13px 9px;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.console .activityLog th {
+  padding-top: 0;
+  color: var(--soft);
+}
+.console .activityLog th:first-child {
+  width: 26%;
+}
+.console .activityLog th:nth-child(2) {
+  width: 23%;
+}
+.console .activityLog th:last-child {
+  width: 19%;
+}
+.console .activityLog td {
+  border-top: 1px solid var(--line);
+}
+.console .activityLog time {
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.console .activityLog a {
+  font-weight: 600;
+}
+@media (max-width: 740px) {
+  .console .activityLog,
+  .console .activityLog tbody {
+    display: block;
+  }
+  .console .activityLog thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .console .activityLog tr {
+    display: block;
+    padding-block: 10px;
+  }
+  .console .activityLog tr + tr {
+    border-top: 1px solid var(--line);
+  }
+  .console .activityLog td {
+    display: grid;
+    grid-template-columns: 5em 1fr;
+    gap: 8px;
+    padding: 4px 0;
+    border: none;
+  }
+  .console .activityLog td:before {
+    content: attr(data-label);
+    color: var(--soft);
+  }
+  .console .quickQuestions {
+    gap: 6px;
+  }
+  .console .quickQuestions button {
+    padding: 7px 10px;
+  }
+  .console .reportAnswer {
+    padding: 12px;
+  }
+  .console .replayControls {
+    gap: 5px;
+  }
+  .console .replayControls button {
+    padding-inline: 8px;
+    min-width: 0;
+  }
+  .console .serviceGraph .map {
+    max-height: 460px;
+  }
+}
+.console .preferenceFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 12px;
+}
+.console .preferenceFields label {
+  min-width: 0;
+}
+.console .preferences .actionsSmall {
+  align-items: center;
+}
+.console .preferences [role='status'] {
+  color: var(--soft);
+  font-size: 0.9em;
+}
+html[data-workspace-text='large'] .console {
+  --reading-size: 1.125rem;
+}
+html[data-workspace-text='larger'] .console {
+  --reading-size: 1.25rem;
+}
+html:not([data-workspace-text='auto']) .console {
+  font-size: var(--reading-size);
+}
+html:not([data-workspace-text='auto'])
+  .console
+  :is(
+    button,
+    input,
+    textarea,
+    select,
+    .btn,
+    label,
+    .links a,
+    .pulseRow,
+    .tile p,
+    .title p,
+    .list p,
+    .demo strong,
+    summary,
+    pre,
+    .crumb,
+    .lessonMeta,
+    .home
+  ) {
+  font-size: calc(var(--reading-size) * 0.9);
+}
+html:not([data-workspace-text='auto'])
+  .console
+  :is(small, .tag, .severity, .navCount, .links small) {
+  font-size: calc(var(--reading-size) * 0.82);
+}
+html:not([data-workspace-text='auto']) .console :is(h2, h3) {
+  font-size: calc(var(--reading-size) * 1.28);
+}
+html:not([data-workspace-text='auto']) .console .links a {
+  white-space: normal;
+  gap: 8px;
+}
+html:not([data-workspace-text='auto']) .console :is(select, input, textarea) {
+  min-width: 0;
+}
+html[data-workspace-contrast='high'] .console {
+  --line: var(--ink);
+  --soft: var(--ink);
+  --cyan: var(--ink);
+}
+@media (prefers-contrast: more) {
+  .console.console {
+    --line: var(--ink);
+    --soft: var(--ink);
+    --cyan: var(--ink);
+  }
+}

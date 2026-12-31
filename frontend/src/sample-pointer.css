@@ -1,0 +1,29 @@
+.field .sampleBody {
+  position: relative;
+}
+.samplePointer {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 3;
+  pointer-events: none;
+  transform-origin: top left;
+  opacity: 0;
+  filter: drop-shadow(0 2px 3px #0006);
+}
+.samplePointer > span {
+  position: absolute;
+  inset: -8px auto auto -8px;
+  width: 20px;
+  height: 20px;
+  opacity: 0;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+}
+.field .sampleBody .sampleCheck {
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+  box-shadow: 0 0 0 2px var(--accent);
+  transition:
+    box-shadow 0.22s,
+    background-color 0.22s;
+}

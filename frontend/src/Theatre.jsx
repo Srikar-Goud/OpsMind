@@ -33,6 +33,44 @@ export function Theatre({ ctx, queue, setQueue }) {
     const timer = setInterval(() => set(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [i]);
+  const place = (x, y) => {
+    const el = ref.current;
+    // Switch anchors together so dragging up cannot stretch the player.
+    el.style.bottom = 'auto';
+    el.style.right = 'auto';
+    el.style.left =
+      Math.max(0, Math.min(innerWidth - el.offsetWidth, x)) + 'px';
+    el.style.top =
+      Math.max(0, Math.min(innerHeight - el.offsetHeight, y)) + 'px';
+  };
+  const visible = !!i;
+  useEffect(() => {
+    if (!visible) return;
+    const el = ref.current;
+    function contain() {
+      if (el.style.left && !el.classList.contains('opening'))
+        place(el.offsetLeft, el.offsetTop);
+    }
+    const observer = new ResizeObserver(contain);
+    observer.observe(el);
+    window.addEventListener('resize', contain);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', contain);
+    };
+  }, [visible]);
+  useEffect(() => {
+    const query = matchMedia('(prefers-reduced-motion: reduce)');
+    function stop() {
+      if (reduced()) toggle(false);
+    }
+    query.addEventListener('change', stop);
+    window.addEventListener('ops-motion', stop);
+    return () => {
+      query.removeEventListener('change', stop);
+      window.removeEventListener('ops-motion', stop);
+    };
+  }, []);
   if (!i) return null;
   function expand() {
     const box = ref.current;
@@ -51,13 +89,6 @@ export function Theatre({ ctx, queue, setQueue }) {
         onComplete: done,
       });
   }
-  const place = (x, y) => {
-    const el = ref.current;
-    el.style.left =
-      Math.max(0, Math.min(innerWidth - el.offsetWidth, x)) + 'px';
-    el.style.top =
-      Math.max(0, Math.min(innerHeight - el.offsetHeight, y)) + 'px';
-  };
   return (
     <section
       className={'theatre ' + (mini ? 'folded' : '')}
@@ -105,10 +136,7 @@ export function Theatre({ ctx, queue, setQueue }) {
         </button>
         <button
           aria-label={mini ? 'Restore player' : 'Minimize player'}
-          onClick={() => {
-            ref.current.style.removeProperty('top');
-            minimize(!mini);
-          }}
+          onClick={() => minimize(!mini)}
         >
           {mini ? '+' : <Minus />}
         </button>

@@ -198,30 +198,6 @@ progress {
   accent-color: var(--accent);
   margin: 7px 0 14px;
 }
-.trend {
-  display: flex;
-  align-items: end;
-  justify-content: space-evenly;
-  gap: 5px;
-  overflow: auto;
-}
-.trend > div {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  flex: 1;
-}
-.trend i {
-  display: block;
-  background: var(--accent);
-  width: min(80%, 56px);
-  border-radius: 4px 4px 0 0;
-  animation: enter 0.55s;
-}
-.trend small {
-  font-size: 10px;
-  writing-mode: vertical-rl;
-}
 .suggestion {
   border-top: 1px solid var(--line);
   padding: 20px 0;
@@ -295,17 +271,6 @@ dialog {
   accent-color: var(--accent);
   touch-action: pan-y;
 }
-.replay .row {
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.replay .row > * {
-  min-width: 44px;
-  min-height: 44px;
-}
-.replay .enter {
-  min-height: 6rem;
-}
 .map g[role='button']:focus-visible rect,
 .map g[role='button']:hover rect {
   stroke: var(--ink);
@@ -316,7 +281,7 @@ dialog {
     animation: enter 0.23s ease-out;
   }
   html:not(.reduce) .trend i {
-    transform-origin: bottom;
+    transform-origin: left;
     animation: grow-bar 0.48s ease-out;
   }
   html:not(.reduce) .skeleton[role='status']::before {
@@ -332,7 +297,7 @@ dialog {
 }
 @keyframes grow-bar {
   from {
-    transform: scaleY(0.03);
+    transform: scaleX(0.03);
   }
 }
 @keyframes pulse {

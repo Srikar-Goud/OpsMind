@@ -1,0 +1,165 @@
+.field .fieldNav .powerSwitch {
+  width: 60px;
+  height: 36px;
+  border-radius: 24px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.field .powerSwitch svg {
+  width: 44px;
+  height: 32px;
+  overflow: hidden;
+}
+.powerCore {
+  fill: transparent;
+}
+.powerCable,
+.powerCore {
+  transition:
+    transform 0.38s ease,
+    fill 0.3s;
+}
+.powerSwitch[aria-pressed='true'] .powerCable {
+  transform: translateX(-15px);
+  color: var(--accent);
+}
+.powerSwitch[aria-pressed='true'] .powerCore {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+@media (max-width: 480px) {
+  .field .fieldNav .powerSwitch {
+    width: 52px;
+  }
+  .field .powerSwitch svg {
+    width: 38px;
+  }
+  .field .fieldNav .brand img {
+    width: clamp(84px, 26vw, 114px);
+  }
+}
+html[data-bloom]::view-transition-old(root),
+html[data-bloom]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-bloom='out']::view-transition-new(root),
+html[data-bloom='in']::view-transition-old(root) {
+  z-index: 2;
+  animation: powerBloom 0.78s cubic-bezier(0.55, 0, 0.2, 1) both;
+}
+html[data-bloom='in']::view-transition-old(root) {
+  animation-direction: reverse;
+}
+@keyframes powerBloom {
+  from {
+    clip-path: circle(0 at var(--power-origin));
+  }
+  to {
+    clip-path: circle(var(--power-radius) at var(--power-origin));
+  }
+}
+.centerTrack {
+  min-width: 0;
+  display: flow-root;
+}
+.field .deskTrack {
+  margin-top: 42px;
+}
+.field .incidentTrack {
+  margin-block: 32px;
+}
+.field .centerTrack :is(.deskStory, .incidentScenes) {
+  margin: 0;
+}
+.field .consoleSample {
+  perspective: none;
+}
+.field .evidenceTrack {
+  --travel: 76svh;
+}
+.field .askTrack {
+  --travel: 112svh;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce) .centerTrack:after {
+    content: '';
+    display: block;
+    height: var(--travel, 80svh);
+  }
+  html:not(.reduce) .centerTrack > :first-child {
+    position: sticky;
+    top: var(--hold-top, 0px);
+  }
+}
+.field #memory .memoryReplay {
+  width: 100%;
+}
+.field #memory .memoryReplay .guide {
+  min-height: min(88svh, calc(100svh - var(--bar) - 24px));
+  align-content: center;
+  padding: clamp(20px, 3vw, 56px);
+  border-radius: 28px;
+  background:
+    radial-gradient(
+      ellipse at 50% 10%,
+      color-mix(in srgb, var(--accent) 9%, transparent),
+      transparent 62%
+    ),
+    var(--bg);
+}
+.field #memory .guide .promptRow > button {
+  padding-inline: 10px;
+}
+.field #memory .guide h2 {
+  font-size: clamp(30px, 4.2vw, 78px);
+  letter-spacing: -0.06em;
+  line-height: 1.08;
+  margin: 12px 0 24px;
+  text-wrap: balance;
+}
+.field #memory .guide .ask {
+  max-width: min(880px, 100%);
+  margin: clamp(16px, 3vw, 40px) auto 10px;
+  border-radius: 100px;
+  padding: 8px 8px 8px clamp(16px, 2vw, 32px);
+  box-shadow: 0 14px 48px #0001;
+  transition:
+    border-color 0.35s,
+    box-shadow 0.4s;
+}
+.field #memory .guide .ask:focus-within {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+.field #memory .guide .ask input {
+  font-size: clamp(16px, 1.45vw, 23px);
+  min-width: 0;
+  outline: none;
+}
+.field #memory .guide .ask button {
+  border-radius: 100px;
+  min-height: clamp(46px, 4.5vw, 68px);
+  padding-inline: clamp(18px, 3vw, 48px);
+  font-size: 17px;
+}
+.field #memory .guide p[role='status'] {
+  max-width: min(100%, 720px);
+  min-height: 145px;
+  line-height: 1.6;
+}
+@media (max-width: 720px) {
+  .field #memory .memoryReplay .guide {
+    padding: 20px 12px;
+  }
+  .field #memory .guide .ask {
+    padding: 5px 5px 5px 12px;
+  }
+  .field #memory .guide p[role='status'] {
+    min-height: 210px;
+  }
+}
+.field
+  .centerTrack[data-playing='false']:not(:focus-within)
+  :is(.deskLine, .deskNarrative h3, .sceneStage, .sceneStage svg *) {
+  animation: none;
+}

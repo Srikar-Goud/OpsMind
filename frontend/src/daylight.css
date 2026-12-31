@@ -1,0 +1,177 @@
+/* All landing surfaces share one white palette, including the embedded sample. */
+html[data-theme='light'] .siteShell.field,
+html[data-theme='light']
+  .siteShell.field
+  :is(
+    .fieldNav,
+    .fieldCover,
+    .chapter.night,
+    .sampleBody,
+    .lightGallery,
+    .lightRoom,
+    .diagram
+  ) {
+  color-scheme: light;
+  --join: #fff;
+  --bg: #fff;
+  --paper: #fff;
+  --panel: #fff;
+  --well: #f3f4f6;
+  --line: #d9dde1;
+  --ink: #191c20;
+  --soft: #4c535c;
+  --accent: #a7390c;
+  --cyan: #294e69;
+  --bad: #ac3126;
+  --good: #176447;
+  --warn: #80500a;
+  background-color: var(--bg);
+  color: var(--ink);
+}
+html[data-theme='light'] .siteShell.field .fieldNav[data-floating='true'] {
+  background-color: rgb(255 255 255 / 80%);
+  box-shadow:
+    inset 0 1px #fff,
+    0 6px 24px #31201a15;
+}
+[data-theme='light'] .field .opening,
+[data-theme='light'] .field .studio {
+  background: white;
+}
+[data-theme='light'] .field .monogram {
+  fill: #202a36;
+}
+[data-theme='light'] .field .studio:before {
+  background: radial-gradient(
+    ellipse 20% 3% at 50% 86%,
+    #43200825,
+    transparent
+  );
+}
+[data-theme='light'] .field .studio h1 {
+  color: var(--ink);
+}
+[data-theme='light'] .field .backLight {
+  mix-blend-mode: normal;
+  opacity: 0.18;
+}
+[data-theme='light'] .field .studioText .action:hover {
+  background: var(--ink);
+  color: white;
+}
+html[data-theme='light']:not(.reduce) .field .cursorShade {
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+  background: radial-gradient(circle, #fd813729, transparent 68%);
+}
+[data-theme='light'] .field .swipe {
+  border: none;
+  background: linear-gradient(90deg, #fff, #fff6ef 50%, #fff);
+  background-size: 10% 100%;
+  background-repeat: no-repeat;
+  background-position: right;
+}
+[data-theme='light'] .field .chapter.night .swipe {
+  background-position: left;
+}
+[data-theme='light'] .field .sampleBody,
+[data-theme='light'] .field .incidentScenes,
+[data-theme='light'] .field .memoryReplay .guide,
+[data-theme='light'] .field .memoryReplay .guide .ask,
+[data-theme='light'] .field .closeLight {
+  background: #fff;
+  border-color: var(--line);
+  color: var(--ink);
+  box-shadow: 0 12px 40px #262b3309;
+}
+[data-theme='light'] .field .memoryReplay .guide .promptRow > button {
+  border-color: #c1c7cf;
+}
+[data-theme='light']
+  .field
+  .memoryReplay
+  .guide
+  .promptRow
+  > button:is(:hover, [aria-pressed='true']),
+[data-theme='light'] .field .memoryReplay[data-phase='writing'] .guide .ask {
+  border-color: var(--accent);
+}
+[data-theme='light'] .field .memoryReplay .guide .ask button {
+  background: var(--accent);
+  color: #fff;
+}
+[data-theme='light']
+  .field
+  .memoryReplay[data-phase='press']
+  .guide
+  .ask
+  button {
+  background: #672a0e;
+}
+[data-theme='light'] .field .sceneChoices {
+  border-color: var(--line);
+}
+[data-theme='light']
+  .field
+  .sceneChoices
+  button:is(:hover, [aria-pressed='true']) {
+  background: #fff0e5;
+  color: #8e310c;
+}
+[data-theme='light'] .field .sceneStage > svg {
+  stroke: #333a42;
+  background: radial-gradient(#23262922 0.9px, transparent 1px) center/15px 15px;
+}
+[data-theme='light'] .field .sceneStage .dbLine {
+  stroke: #bc511b;
+}
+[data-theme='light'] .field .sceneStage .packet {
+  fill: #c6551e;
+}
+[data-theme='light'] .field .sceneStage .searchRows circle {
+  fill: #fff7edc9;
+}
+[data-theme='light'] .field .deskTabs button:is(:hover, [aria-pressed='true']) {
+  border-color: var(--lamp);
+}
+[data-theme='light'] .field .deskEvidence [data-lit='true'] small {
+  color: var(--ink);
+}
+[data-theme='light'] .field .code pre {
+  border: 1px solid var(--line);
+}
+[data-theme='light'] .field .lightGallery .photoStrip button {
+  color: #fff;
+  background: #151515;
+}
+[data-theme='light'] .field .lightGallery h2 button {
+  color: var(--ink);
+  background: white;
+  padding: 0.17em 0.36em 0.23em;
+  border-radius: 2em;
+  font-size: clamp(38px, 5vw, 100px);
+  text-shadow: none;
+}
+[data-theme='light'] .field .lightRoom::backdrop {
+  background: #fffe;
+}
+[data-theme='light'] .field .lightRoom[open] {
+  border-color: var(--line);
+  box-shadow: 0 16px 90px #141b2526;
+}
+[data-theme='light'] .field .caseDiagram {
+  background: #fff;
+}
+@media (max-width: 720px) {
+  [data-theme='light'] .field .lightGallery h2 button {
+    padding: 0;
+    font-size: 12vw;
+  }
+  [data-theme='light'] .field .studio:before {
+    background: radial-gradient(
+      ellipse 32% 2% at 50% 59%,
+      #43200825,
+      transparent
+    );
+  }
+}

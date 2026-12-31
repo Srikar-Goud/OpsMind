@@ -209,15 +209,23 @@ export default function Dashboard({ ctx }) {
                 <div className="trend">
                   {trend.map(([d, v]) => (
                     <div key={d} title={d}>
-                      <b>{v.length}</b>
+                      <small>
+                        <time dateTime={d}>
+                          {new Date(d + 'T00:00:00Z').toLocaleDateString(
+                            undefined,
+                            { month: 'short', day: 'numeric', timeZone: 'UTC' },
+                          )}
+                        </time>
+                      </small>
                       <i
                         style={{
-                          height:
-                            (110 * v.length) /
-                            Math.max(...trend.map((a) => a[1].length)),
+                          width:
+                            (100 * v.length) /
+                              Math.max(...trend.map((a) => a[1].length)) +
+                            '%',
                         }}
                       />
-                      <small>{d.slice(5)}</small>
+                      <b>{v.length}</b>
                     </div>
                   ))}
                 </div>

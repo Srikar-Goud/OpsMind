@@ -1,0 +1,159 @@
+.field .evidenceFlow {
+  overflow: clip;
+  padding: 12px 0;
+}
+.field .evidenceDeck button {
+  cursor: grab;
+}
+.field .evidenceDeck[data-dragging='true'] button {
+  transition: none;
+  cursor: grabbing;
+}
+.evidenceDeck {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  cursor: grab;
+  display: grid;
+  place-items: center;
+  perspective: 1050px;
+  padding: 26px 0;
+}
+.field .evidenceDeck button {
+  grid-area: 1/1;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(41%, 420px);
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  padding: 12px 12px 24px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  box-shadow: 0 12px 30px #0002;
+  color: var(--ink);
+  transition:
+    transform 0.62s cubic-bezier(0.2, 0.72, 0.2, 1),
+    border-color 0.45s;
+}
+.field .evidenceDeck button[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+.evidenceArt {
+  width: 100%;
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: 13px;
+  background: #131a1e;
+  aspect-ratio: 2;
+}
+.evidenceArt :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.field .evidenceDeck button span + span {
+  font:
+    12px 'IBM Plex Mono',
+    monospace;
+  color: var(--accent);
+  margin: 13px 10px 0;
+}
+.field .evidenceDeck strong {
+  font:
+    550 clamp(21px, 2.4vw, 36px)/1.12 'Space Grotesk',
+    sans-serif;
+  letter-spacing: -0.04em;
+  margin: 0 10px;
+}
+.field .evidenceFlow > p {
+  margin: 4px auto 15px;
+  max-width: 58ch;
+  min-height: 4.8em;
+  line-height: 1.55;
+}
+.field .flowChoices,
+.field .promptRow {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.field .flowChoices button,
+.field .viewAnswer {
+  background: transparent;
+  border: 0;
+  min-height: 42px;
+  color: var(--soft);
+  font-size: 14px;
+  padding: 6px 10px;
+}
+.field .flowChoices button:is(:hover, [aria-pressed='true']),
+.field .viewAnswer {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.field #memory .replySpace {
+  min-height: 130px;
+}
+.field #memory .guide .replySpace p[role='status'] {
+  min-height: 0;
+  margin: auto;
+  padding: 8px 0;
+}
+.memoryReplay:is([data-phase='writing'], [data-phase='press']) .viewAnswer {
+  visibility: hidden;
+}
+.field .answerSlide {
+  width: min(100%, 790px);
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  gap: 22px;
+  align-items: center;
+  text-align: left;
+  margin: 14px auto;
+  animation: enterEvidence 0.45s ease-out;
+}
+.field .answerSlide p {
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.field .sceneStage .storyNote {
+  font-size: 14px;
+  line-height: 1.45;
+}
+@media (max-width: 720px) {
+  .field .evidenceDeck button {
+    width: min(72%, 320px);
+    padding: 8px 8px 18px;
+  }
+  .field .flowChoices {
+    gap: 3px;
+  }
+  .field .flowChoices button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .field .evidenceFlow > p {
+    min-height: 7em;
+  }
+  .field .answerSlide {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .answerSlide .evidenceArt {
+    width: 100%;
+    aspect-ratio: 3;
+  }
+  .field #memory .replySpace {
+    min-height: 160px;
+  }
+}
+
+.field .instrument canvas {
+  transition: filter 0.16s ease-out;
+}

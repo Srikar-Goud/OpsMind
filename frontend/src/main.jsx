@@ -1,3 +1,4 @@
+import { applyPreferences } from './preferences';
 import { WorkspaceSkeleton } from './WorkspaceSkeleton';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import { createRoot } from 'react-dom/client';
@@ -21,8 +22,7 @@ function apply() {
 apply();
 system.addEventListener('change', apply);
 const Console = lazy(() => import('./Console'));
-if (localStorage.motion === 'reduce')
-  document.documentElement.classList.add('reduce');
+applyPreferences();
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
     <Suspense fallback={<WorkspaceSkeleton />}>
