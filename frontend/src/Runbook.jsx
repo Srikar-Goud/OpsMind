@@ -1,3 +1,4 @@
+import DecodeHeading from './DecodeHeading';
 import { useState } from 'react';
 import { CopyText } from './atlas/Atlas';
 
@@ -58,7 +59,7 @@ export default function Runbook({ c }) {
 
   return (
     <section className="code">
-      <h2>Code & verification</h2>
+      <DecodeHeading>Code & verification</DecodeHeading>
       <div className="line">
         <strong>{file}</strong>
 

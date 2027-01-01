@@ -745,6 +745,11 @@
   html:not(.reduce) .opening + .studio h1 {
     animation: focusIn 2.75s both;
   }
+  html:not(.reduce) .opening + .studio .studioText > * {
+    animation: revealCopy .48s 2s both;
+  }
+  html:not(.reduce) .opening + .studio .studioText p { animation-delay: 2.12s; }
+  html:not(.reduce) .opening + .studio .studioText .action { animation-delay: 2.24s; }
   html:not(.reduce) .field .signalChange strong {
     animation: changeReading 0.38s ease-out;
   }
@@ -778,14 +783,15 @@
     scale: 1;
   }
 }
+@keyframes revealCopy { from { opacity: .15; translate: 0 12px; } }
 @keyframes focusIn {
   0%,
   60% {
-    filter: blur(12px);
+    clip-path: inset(0 0 100%);
     translate: 0 -20px;
   }
   100% {
-    filter: none;
+    clip-path: inset(-25%);
     translate: 0 0;
   }
 }
@@ -1315,4 +1321,14 @@ html:has(.lightRoom[open]) {
   .field .illustration {
     position: static;
   }
+}
+
+.field .signalOrigin {
+  display: block;
+  color: var(--soft);
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+@media (max-width: 900px) {
+  .field .readout { flex-direction: column; align-items: center; text-align: center; }
 }

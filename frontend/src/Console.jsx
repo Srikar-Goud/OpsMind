@@ -287,8 +287,13 @@ export default function Console({ demo }) {
       )}
     </Link>
   ));
+  const missingRecord = demo && id && (
+    (page === 'incidents' && !detail) ||
+    (page === 'services' && !data.service.some(item => item.id === id)) ||
+    (page === 'runbooks' && !data.runbook.some(item => item.id === id))
+  );
   const missing =
-    extra.length > 0 ||
+    missingRecord || extra.length > 0 ||
     (page === 'lesson'
       ? !library.some((x) => x.id === id)
       : !nav.some(([p]) => p === page) ||
@@ -458,10 +463,10 @@ export default function Console({ demo }) {
           {missing ? (
             <section className="box absent">
               <small>404</small>
-              <h1>Page not found</h1>
-              <p>Check the link or return to your workspace.</p>
-              <Link to={root} className="btn primary">
-                Back to Incident Atlas
+              <h1>{missingRecord ? "Record not found" : "Page not found"}</h1>
+              <p>{missingRecord ? "This record is not in the current simulation. Check the ID or choose another record." : "Check the link or return to your workspace."}</p>
+              <Link to={missingRecord ? link(page) : root} className="btn primary">
+                {missingRecord ? "Back to "+nav.find(([p])=>p===page)[1] : "Back to Incident Atlas"}
               </Link>
             </section>
           ) : (

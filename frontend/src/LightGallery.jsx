@@ -1,3 +1,4 @@
+import DecodeHeading from './DecodeHeading';
 import { useRef, useState } from 'react';
 import { X } from 'lucide-react';
 
@@ -61,7 +62,9 @@ export default function LightGallery() {
         ))}
       </div>
       <h2 id="galleryTitle">
-        <button onClick={() => open(0)}>View gallery</button>
+        <DecodeHeading as="button" onClick={() => open(0)}>
+          View gallery
+        </DecodeHeading>
       </h2>
       <dialog
         className="lightRoom"

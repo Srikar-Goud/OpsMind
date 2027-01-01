@@ -110,10 +110,15 @@ export function Theatre({ ctx, queue, setQueue }) {
             ];
           }}
           onPointerMove={(e) => {
-            if (grip.current)
+            if (grip.current) {
+              ref.current.classList.add('lifted');
               place(e.clientX - grip.current[0], e.clientY - grip.current[1]);
+            }
           }}
-          onLostPointerCapture={() => (grip.current = null)}
+          onLostPointerCapture={() => {
+            grip.current = null;
+            ref.current?.classList.remove('lifted');
+          }}
           onKeyDown={(e) => {
             if (e.key.startsWith('Arrow')) {
               e.preventDefault();

@@ -1,3 +1,4 @@
+import DecodeHeading from './DecodeHeading';
 import { useEffect, useRef, useState } from 'react';
 import useCenteredReplay from './useCenteredReplay.jsx';
 import { EvidenceImage } from './MemoryFlow';
@@ -171,7 +172,7 @@ function MemoryGuide({ c }) {
   return (
     <section className="guide">
       <small>Local · Educational</small>
-      <h2>Ask about this incident</h2>
+      <DecodeHeading>Ask about this incident</DecodeHeading>
       <div className="promptRow">
         {topics.map(([q], i) => (
           <button

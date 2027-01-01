@@ -41,6 +41,20 @@ const scenes = [
 function Investigation({ report, match }) {
   const [ref, step, select, playing] = useCenteredReplay(3, 1);
   const [, , value, detail, path] = scenes[step];
+  useLayoutEffect(() => {
+    const media = gsap.matchMedia();
+    if (!document.documentElement.classList.contains('reduce'))
+      media.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
+        gsap.from(ref.current.querySelectorAll('.deskEvidence > div'), {
+          y: i => [18, 38, 12][i],
+          x: i => (i - 1) * 14,
+          rotation: i => (i - 1) * 3,
+          ease: 'none',
+          scrollTrigger: {trigger: ref.current, start:'top bottom',end:'top 18%',scrub:true},
+        });
+      });
+    return () => media.revert();
+  },[ref]);
   const story = [
     'The API borrows a database connection for each query. Requests finish while slots are available.',
     report.description +
@@ -60,10 +74,11 @@ function Investigation({ report, match }) {
             alt="A responder reviews the payments incident at her desk."
           />
           <div className="deskScreen" key={step} aria-hidden="true">
-            <span>{report.service}</span>
+            <span>Synthetic pool utilization</span>
             <strong>{value}</strong>
             <svg viewBox="0 0 320 72" preserveAspectRatio="none">
               <path d="M0 12H320 M0 36H320 M0 60H320" stroke="#ffffff20" />
+              <path d={path + ' L320 72 H0 Z'} fill="currentColor" opacity=".09" />
               <path
                 className="deskLine"
                 d={path}
@@ -72,6 +87,7 @@ function Investigation({ report, match }) {
                 strokeWidth="2.6"
                 pathLength="1"
               />
+              <circle cx="317" cy={[57,6,10,57][step]} r="4" fill="currentColor" />
             </svg>
             <span>{detail}</span>
           </div>
@@ -185,13 +201,6 @@ function Overview({ data, match }) {
     media.add(
       '(prefers-reduced-motion: no-preference)',
       () => {
-        gsap.from('.stats .box:nth-child(-n+3) strong', {
-          y: 7,
-          opacity: 0.65,
-          duration: 0.32,
-          stagger: 0.035,
-          ease: 'power2.out',
-        });
         gsap.from('.pulseGrid a.pulseRow', {
           x: -8,
           stagger: 0.026,

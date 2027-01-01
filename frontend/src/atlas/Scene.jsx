@@ -11,9 +11,17 @@ const active = new Map();
 let frame;
 function tick(now) {
   const max = innerWidth < 650 ? 1 : 4;
+  // Prioritize the player without sorting every thumbnail on each frame.
   let count = 0;
-  for (const [cb] of [...active].sort((a, b) => b[1] - a[1]))
-    if (count++ < max) cb(now);
+  for (const priority of [1, 0]) {
+    for (const [advance, level] of active) {
+      if (count >= max) break;
+      if (level === priority) {
+        advance(now);
+        count++;
+      }
+    }
+  }
   frame = active.size && !document.hidden ? requestAnimationFrame(tick) : null;
 }
 document.addEventListener('visibilitychange', () => {

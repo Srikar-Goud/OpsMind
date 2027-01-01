@@ -56,23 +56,17 @@ try {
     await p.goto(url);
     await inspect('landing');
     if ([390, 768, 1440].includes(width)) {
-      const rail = p.locator('.lessonRail');
-      await button('Next incidents').click();
-      const snapped = (index) =>
-        p.waitForFunction((i) => {
-          const el = document.querySelector('.lessonRail');
-          return (
-            Math.abs(
-              el.scrollLeft -
-                (el.children[i].offsetLeft - el.children[0].offsetLeft),
-            ) < 2
-          );
-        }, index);
-      await snapped(1);
-      await rail.focus();
+      const rail = p.locator('.atlasArc');
+      await rail.evaluate(el=>el.scrollIntoView({block:'center'}));
+      const links = rail.locator('a');
+      await links.first().focus();
+      await p.keyboard.press('ArrowRight');
+      assert.ok(await links.nth(1).evaluate(el=>el===document.activeElement));
       await p.keyboard.press('ArrowLeft');
-      await snapped(0);
+      assert.ok(await links.first().evaluate(el=>el===document.activeElement));
       if (width === 1440) {
+        await p.waitForTimeout(850);
+        const start=await rail.evaluate(el=>el.scrollLeft);
         await rail.evaluate((el) => el.scrollIntoView({ block: 'center' }));
         const { x, y, width: w } = await rail.boundingBox();
         await p.mouse.move(x + w * 0.8, y + 100);
@@ -80,19 +74,27 @@ try {
         await p.mouse.move(x + w * 0.47, y + 100, { steps: 12 });
         await p.waitForTimeout(150);
         await p.mouse.up();
-        await snapped(1);
+        await p.waitForTimeout(850);
+        const shift=await rail.evaluate(el=>el.scrollLeft);
+        assert.ok(Math.abs(shift-start)>20);
+        assert.ok(await rail.evaluate(el=>[...el.children].some(card=>{
+          const rect=card.getBoundingClientRect();
+          return rect.width>0 && Math.abs(rect.left+rect.width/2-innerWidth/2)<5;
+        })));
         assert.equal(new URL(p.url()).pathname, '/');
       }
     }
+    const initialTheme=await p.evaluate(()=>document.documentElement.dataset.theme);
     await button('Switch theme').click();
+    await p.waitForFunction(theme=>document.documentElement.dataset.theme!==theme && !document.documentElement.hasAttribute('data-current'),initialTheme);
     await p
-      .getByRole('link', { name: /Try live demo/ })
+      .getByRole('link', { name: 'Explore live demo', exact:true })
       .first()
       .click();
     await p.locator('.feature').waitFor();
     await inspect('atlas');
     await p
-      .getByRole('searchbox', { name: 'Search incidents', exact: true })
+      .getByRole('searchbox', { name: 'Search walkthroughs and workspace history', exact: true })
       .fill('connection acquisition timeout');
     await p.locator('.feature').waitFor({ state: 'detached' });
     await p.locator('.tile a').first().click();

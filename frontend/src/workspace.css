@@ -973,3 +973,16 @@ html[data-workspace-contrast='high'] .console {
     --cyan: var(--ink);
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce) .console .theatre {
+    transition:
+      box-shadow 0.2s,
+      border-color 0.2s;
+  }
+  html:not(.reduce) .console .theatre.lifted {
+    border-color: var(--accent);
+    box-shadow:
+      0 22px 56px #0006,
+      0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+}

@@ -1,0 +1,361 @@
+/* Account routes share one viewport and keep the animated scene behind the controls. */
+.access.authScene {
+  --bg: #100f0e;
+  --panel: #211e1b;
+  --ink: #fffaf3;
+  --soft: #ded5ca;
+  --accent: #ff9c63;
+  --signal: #ff8a49;
+  --line: #ffffff2e;
+  --bad: #ffa89d;
+  --wash: #ee783734;
+  --shadow: #0005;
+  --gutter: clamp(24px, 5vw, 100px);
+  color-scheme: dark;
+  color: var(--ink);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  grid-template-columns: minmax(0, 1fr);
+  background:
+    radial-gradient(ellipse 66% 84% at 70% 42%, var(--wash), transparent),
+    var(--bg);
+}
+[data-theme='light'] .access.authScene {
+  --bg: #faf8f5;
+  --panel: white;
+  --ink: #241c17;
+  --soft: #554e47;
+  --accent: #9c3909;
+  --line: #46270f38;
+  --bad: #a62920;
+  --wash: #ffab702f;
+  --shadow: #6d34151c;
+  color-scheme: light;
+}
+.authScene > section,
+.authScene > .machine {
+  grid-area: 1/1;
+  min-width: 0;
+}
+.access.authScene > section {
+  padding: clamp(16px, 3.5svh, 40px) var(--gutter) clamp(30px, 6svh, 84px);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 22px;
+  pointer-events: none;
+  z-index: 2;
+}
+.authScene .accessNav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.authScene .accessNav a:last-child {
+  font-size: 14px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  font-weight: 550;
+}
+.authScene > section :is(a, form, .unavailable) {
+  pointer-events: auto;
+}
+.authScene > section > :is(form, .unavailable) {
+  align-self: center;
+  width: min(430px, 43vw);
+  max-width: 100%;
+  min-width: 0;
+  margin: 0 0 0 3vw;
+  padding: clamp(24px, 2.65vw, 44px);
+  gap: 16px;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 85%, transparent);
+  backdrop-filter: blur(24px) saturate(115%);
+  box-shadow:
+    0 26px 72px var(--shadow),
+    inset 0 1px #ffffff12;
+}
+.authScene > section :is(form, .unavailable) h1 {
+  font:
+    560 clamp(34px, 3.6vw, 49px)/1.05 'Inter Variable',
+    var(--ui);
+  letter-spacing: -0.065em;
+  margin: -5px 0 8px;
+  text-wrap: balance;
+}
+.authScene > section form.enroll h1,
+.authScene > section form.recover h1,
+.authScene > section .unavailable h1 {
+  font-size: clamp(30px, 3vw, 39px);
+}
+.authScene > section .unavailable h1 {
+  margin-top: 16px;
+}
+.authScene .unavailable .btn {
+  margin-bottom: 10px;
+}
+.authScene > section form > small,
+.authScene .unavailable small {
+  color: var(--accent);
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.09em;
+}
+.authScene > section form > p {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
+}
+.authScene form > p:empty {
+  display: none;
+}
+.authScene form label {
+  font-size: 14px;
+  font-weight: 550;
+}
+.authScene form input {
+  background: color-mix(in srgb, var(--bg) 72%, var(--panel));
+  border-color: color-mix(in srgb, var(--soft) 44%, transparent);
+  border-radius: 11px;
+  padding: 13px 14px;
+  min-height: 48px;
+  font-size: 16px;
+  font-weight: 400;
+}
+.authScene form input::placeholder {
+  color: var(--soft);
+  opacity: 0.8;
+}
+.authScene form .password input {
+  padding-right: 54px;
+}
+.authScene .password button {
+  background: transparent;
+  width: 44px;
+  height: 44px;
+  color: var(--soft);
+}
+.authScene form > button {
+  font-size: 16px;
+  min-height: 48px;
+  border-radius: 12px;
+}
+.authScene form > button.primary {
+  color: #211309;
+}
+.authScene form > a {
+  font-size: 15px;
+  text-align: center;
+  justify-self: center;
+  padding: 4px;
+  font-weight: 550;
+}
+.authScene form > a[href='/recover'] {
+  justify-self: end;
+  margin-top: -9px;
+  font-size: 14px;
+}
+.authScene a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.authScene :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.authScene .machine {
+  display: grid;
+  align-items: end;
+  justify-items: end;
+  padding: 24px var(--gutter);
+}
+.authScene .machine > svg {
+  position: fixed;
+  width: clamp(76vw, 126svh, 106vw);
+  max-width: none;
+  height: auto;
+  top: 49%;
+  left: 62%;
+  translate: -50% -50%;
+  opacity: 0.57;
+  filter: sepia(0.22) saturate(1.12);
+  mask-image: linear-gradient(
+    90deg,
+    transparent 1%,
+    #0006 27%,
+    #000 52%,
+    #000 94%,
+    transparent
+  );
+}
+.authScene .machine .nodeInspector {
+  color-scheme: inherit;
+  color: var(--ink);
+  display: block;
+  position: relative;
+  right: auto;
+  bottom: auto;
+  width: fit-content;
+  max-width: min(42vw, 510px);
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  gap: 7px;
+  box-shadow: 0 10px 40px var(--shadow);
+  backdrop-filter: blur(24px);
+  z-index: 1;
+}
+.authScene .machine .nodeInspector[open] {
+  width: min(42vw, 510px);
+  padding-bottom: 16px;
+}
+.authScene .nodeInspector summary {
+  padding: 13px 18px;
+  color: var(--ink);
+  font: 550 14px/1.4 var(--ui);
+  cursor: pointer;
+}
+.authScene .nodeInspector summary::marker {
+  color: var(--accent);
+}
+.authScene .nodeDescription,
+.authScene .nodeInspectorSteps {
+  margin: 10px 18px;
+}
+.authScene .nodeDescription strong {
+  display: block;
+  margin-bottom: 4px;
+}
+.authScene .nodeDescription p {
+  margin-bottom: 10px;
+}
+
+.authScene .nodeInspector strong {
+  font: 600 18px/1.2 var(--ui);
+  margin: 0;
+}
+.authScene .nodeInspector p {
+  min-height: 3em;
+  line-height: 1.5;
+  margin: 0;
+  color: var(--soft);
+  font-size: 14px;
+}
+.authScene .nodeInspectorSteps {
+  gap: 6px;
+}
+.authScene .nodeInspectorSteps button {
+  font: 550 13px var(--ui);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 7px 12px;
+  min-height: 34px;
+  color: var(--ink);
+  background: var(--panel);
+}
+.authScene .machine .nodeInspectorSteps button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg));
+  color: var(--accent);
+  border-color: currentColor;
+}
+@media (max-width: 900px) {
+  .access.authScene {
+    --gutter: clamp(14px, 4vw, 32px);
+    align-content: start;
+  }
+  .access.authScene > section {
+    padding-bottom: 18px;
+    gap: clamp(110px, 22svh, 210px);
+  }
+  .authScene > section > :is(form, .unavailable) {
+    margin: 0 auto;
+    width: min(100%, 440px);
+    padding: clamp(20px, 5vw, 32px);
+  }
+  .authScene .machine {
+    grid-area: 2/1;
+    padding: 0 var(--gutter) 24px;
+    justify-items: center;
+  }
+  .authScene .machine .nodeInspector,
+  .authScene .machine .nodeInspector[open] {
+    width: min(100%, 440px);
+    max-width: 100%;
+  }
+  .authScene .machine > svg {
+    width: clamp(114vw, 78svh, 158vw);
+    top: clamp(185px, 32svh, 305px);
+    left: 49%;
+    opacity: 0.5;
+    mask-image: linear-gradient(
+      transparent 8%,
+      #000 30%,
+      #000 60%,
+      transparent
+    );
+  }
+  .authScene .accessNav .brand img {
+    width: clamp(105px, 34vw, 154px);
+  }
+  .authScene .accessNav a:last-child {
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+  .authScene .nodeInspectorSteps button {
+    flex: 1 1 40%;
+  }
+}
+@media (max-height: 680px) and (min-width: 901px) {
+  .access.authScene > section {
+    padding-block: 14px;
+    gap: 12px;
+  }
+  .authScene > section form.signin {
+    gap: 12px;
+    padding-block: 22px;
+  }
+}
+@media (max-height: 620px) and (max-width: 900px) {
+  .access.authScene > section {
+    gap: 32px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce) .authScene .machine > svg {
+    animation: bootScene 0.95s cubic-bezier(0.2, 0.65, 0.25, 1) both;
+  }
+  html:not(.reduce) .authScene > section :is(form, .unavailable) {
+    animation: accessIn 0.52s cubic-bezier(0.18, 0.74, 0.25, 1) both;
+  }
+  html:not(.reduce) .authScene form.enroll {
+    --entry: 18px;
+  }
+  html:not(.reduce) .authScene .nodeInspector[open] > div {
+    animation: accessIn 0.35s ease both;
+    --entry: 0px;
+  }
+  html:not(.reduce) .authScene form input {
+    transition:
+      border-color 0.2s,
+      background-color 0.2s;
+  }
+}
+@keyframes bootScene {
+  from {
+    opacity: 0;
+    scale: 1.055;
+  }
+}
+@keyframes accessIn {
+  from {
+    opacity: 0;
+    translate: var(--entry, -18px) 8px;
+  }
+}

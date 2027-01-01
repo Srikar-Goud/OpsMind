@@ -19,11 +19,11 @@
     transform 0.38s ease,
     fill 0.3s;
 }
-.powerSwitch[aria-pressed='true'] .powerCable {
+.powerSwitch[data-powered='true'] .powerCable {
   transform: translateX(-15px);
   color: var(--accent);
 }
-.powerSwitch[aria-pressed='true'] .powerCore {
+.powerSwitch[data-powered='true'] .powerCore {
   fill: var(--accent);
   stroke: var(--accent);
 }
@@ -38,25 +38,111 @@
     width: clamp(84px, 26vw, 114px);
   }
 }
-html[data-bloom]::view-transition-old(root),
-html[data-bloom]::view-transition-new(root) {
+.powerCircuit {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  z-index: 100;
+  color: #ff914e;
+  stroke-width: 1.6;
+}
+[data-theme='light'] .powerCircuit {
+  color: #b2420e;
+}
+.powerCircuit .trace {
+  stroke-dasharray: 1;
+  opacity: 0.65;
+  animation: connectTrace 0.4s ease-in-out var(--lag) both;
+}
+.powerCircuit .current {
+  stroke: #fff4c2;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 4px #ff6f16);
+  stroke-dasharray: 0.11 1;
+  animation: transmit 0.4s ease-in-out var(--lag) both;
+}
+[data-theme='light'] .powerCircuit .current {
+  stroke: #f76a1b;
+}
+.powerCircuit circle {
+  fill: currentColor;
+  animation: energize 0.1s ease-out calc(0.34s + var(--lag)) both;
+}
+@keyframes connectTrace {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes transmit {
+  from {
+    stroke-dashoffset: 0.11;
+  }
+  to {
+    stroke-dashoffset: -0.96;
+  }
+}
+@keyframes energize {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+html[data-current]::view-transition-old(root),
+html[data-current]::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
-html[data-bloom='out']::view-transition-new(root),
-html[data-bloom='in']::view-transition-old(root) {
+html[data-current]::view-transition-new(root) {
   z-index: 2;
-  animation: powerBloom 0.78s cubic-bezier(0.55, 0, 0.2, 1) both;
+  animation: powerSweep 0.54s cubic-bezier(0.44, 0.04, 0.16, 1) both;
 }
-html[data-bloom='in']::view-transition-old(root) {
-  animation-direction: reverse;
-}
-@keyframes powerBloom {
+@keyframes powerSweep {
   from {
-    clip-path: circle(0 at var(--power-origin));
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% -30%,
+      var(--contact) -30%,
+      var(--contact) -20%,
+      var(--contact) -20%,
+      var(--contact) 0,
+      var(--contact) 0,
+      var(--contact) -20%,
+      var(--contact) -20%,
+      var(--contact) -30%,
+      0 -30%
+    );
   }
   to {
-    clip-path: circle(var(--power-radius) at var(--power-origin));
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% 100%,
+      98% 100%,
+      88% 117%,
+      72% 117%,
+      58% 144%,
+      42% 144%,
+      28% 117%,
+      12% 117%,
+      2% 100%,
+      0 100%
+    );
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-current]::view-transition-new(root) {
+    animation: none;
+  }
+  .powerCircuit {
+    display: none;
   }
 }
 .centerTrack {

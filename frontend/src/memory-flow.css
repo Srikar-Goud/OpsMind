@@ -6,7 +6,10 @@
   cursor: grab;
 }
 .field .evidenceDeck[data-dragging='true'] button {
-  transition: none;
+  transition:
+    translate 0.22s,
+    scale 0.22s,
+    box-shadow 0.22s;
   cursor: grabbing;
 }
 .evidenceDeck {
@@ -33,7 +36,10 @@
   color: var(--ink);
   transition:
     transform 0.62s cubic-bezier(0.2, 0.72, 0.2, 1),
-    border-color 0.45s;
+    border-color 0.45s,
+    translate 0.3s,
+    scale 0.3s,
+    box-shadow 0.3s;
 }
 .field .evidenceDeck button[aria-pressed='true'] {
   border-color: var(--accent);

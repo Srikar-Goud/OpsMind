@@ -1,3 +1,4 @@
+import DecodeHeading from './DecodeHeading';
 import LightGallery from './LightGallery';
 import { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
@@ -99,9 +100,7 @@ function Story() {
         </div>
       </div>
       <small>Workflow · Synthetic incident</small>
-      <h2>
-        Why did <em>payments</em> fail?
-      </h2>
+      <DecodeHeading emphasis="payments">Why did payments fail?</DecodeHeading>
       <div className="caseGrid">
         <div className="stepsList">
           {beats.map(([name, title, text], i) => (
@@ -196,7 +195,7 @@ function Stage() {
   return (
     <section ref={ref} id="workspace" className="siteSection">
       <small>Workspace</small>
-      <h2>Follow the evidence.</h2>
+      <DecodeHeading>Follow the evidence.</DecodeHeading>
       <p>
         Filter active incidents and follow the evidence behind a previous fix.
       </p>
@@ -421,9 +420,9 @@ export function Home() {
           <section className="siteSection recallShow" id="memory">
             <div>
               <small>Incident memory</small>
-              <h2>
-                What worked <em>last time?</em>
-              </h2>
+              <DecodeHeading emphasis="last time?">
+                What worked last time?
+              </DecodeHeading>
               <p>
                 Compare today’s signal with the saved resolution. In this
                 synthetic example, both incidents ran out of available database
@@ -436,7 +435,7 @@ export function Home() {
           </section>
           <section id="solutions" className="siteSection">
             <small>Runbook</small>
-            <h2>Check the fix before rollout.</h2>
+            <DecodeHeading>Check the fix before rollout.</DecodeHeading>
             <Suspense fallback={<div className="bones" />}>
               <Code c={c} />
             </Suspense>
@@ -447,7 +446,7 @@ export function Home() {
           <Gallery />
         </div>
         <section id="privacy" className="siteSection">
-          <h2>Security & privacy</h2>
+          <DecodeHeading>Security & privacy</DecodeHeading>
           {[
             [
               'What can I safely enter in the demo?',
@@ -487,7 +486,7 @@ export function Home() {
         <LightGallery />
       </main>
       <footer className="endFrame">
-        <h2>Ready for the next incident?</h2>
+        <DecodeHeading>Ready for the next incident?</DecodeHeading>
         <div>
           <Link className="btn primary" to="/demo">
             Interactive demo

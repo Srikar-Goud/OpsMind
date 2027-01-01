@@ -1,8 +1,25 @@
-.field #headline span {
+.field .decodeLetter {
+  position: relative;
+}
+.field #headline .decodeLetter:is(:first-child, :nth-child(4)) {
   color: #ff9659;
 }
-[data-theme='light'] .field #headline span {
+[data-theme='light']
+  .field
+  #headline
+  .decodeLetter:is(:first-child, :nth-child(4)) {
   color: #c34810;
+}
+.field .decodeLetter[data-code] {
+  -webkit-text-fill-color: transparent;
+}
+.field .decodeLetter[data-code]::before {
+  content: attr(data-code);
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  scale: 0.88 1;
+  -webkit-text-fill-color: currentColor;
 }
 .field #workflow {
   position: relative;

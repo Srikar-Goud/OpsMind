@@ -1,10 +1,11 @@
 import { startGoogle } from './Google';
 import { Verification } from './Verification';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import { api, Brand, Field } from './common';
 import Infrastructure from './Infrastructure';
+import './access.css';
 const preview = import.meta.env.VITE_DEMO_ONLY === 'true';
 export function Missing() {
   return (
@@ -24,12 +25,15 @@ export function Missing() {
     </main>
   );
 }
-function AuthArt() {
+function AccessNav() {
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [location.pathname]);
   return (
-    <aside>
-      <Infrastructure />
-      <h2>Every incident teaches the next.</h2>
-    </aside>
+    <div className="accessNav">
+      <Brand />
+      <Link to="/demo">Explore demo ↗</Link>
+    </div>
   );
 }
 export function Access({ signup = false }) {
@@ -78,12 +82,12 @@ export function Access({ signup = false }) {
   }
   if (preview)
     return (
-      <main className="access">
+      <main className="access authScene">
         <section>
           <Brand />
           <div className="unavailable">
             <small>Browser preview</small>
-            <h1>Sign-in is not configured for this preview.</h1>
+            <h1>{signup ? 'Registration is unavailable in this preview.' : 'Sign-in is not configured for this preview.'}</h1>
             <p>
               Explore a synthetic workspace in this tab. You won’t need an
               account or send data to an AI provider.
@@ -96,7 +100,7 @@ export function Access({ signup = false }) {
             </Link>
           </div>
         </section>
-        <AuthArt />
+        <Infrastructure />
       </main>
     );
   async function submit(e) {
@@ -117,11 +121,14 @@ export function Access({ signup = false }) {
     }
   }
   return (
-    <main className="access">
+    <main className="access authScene">
       <section>
-        <Brand />
-        <form key={String(signup)} className="enter" onSubmit={submit}>
-          <Link to="/demo">Explore demo ↗</Link>
+        <AccessNav />
+        <form
+          key={String(signup)}
+          className={signup ? 'enroll' : 'signin'}
+          onSubmit={submit}
+        >
           <small>{signup ? 'NEW WORKSPACE' : 'WORKSPACE ACCESS'}</small>
           <h1>{signup ? 'Create your account' : 'Welcome back'}</h1>
           {signup && (
@@ -170,6 +177,7 @@ export function Access({ signup = false }) {
                   : 'Long passphrase · use a unique password'}
             </p>
           )}
+          {!signup && canRecover && <Link to="/recover">Forgot password?</Link>}
           {signup && <Verification key={attempt} ready={ready} />}
           {google && (
             <button
@@ -180,7 +188,6 @@ export function Access({ signup = false }) {
               {signup ? 'Sign up with Google' : 'Sign in with Google'}
             </button>
           )}
-          {!signup && canRecover && <Link to="/recover">Forgot password?</Link>}
           {error && <p role="alert">{error}</p>}
           <button className="primary" disabled={busy || (signup && !verified)}>
             {busy ? 'Please wait…' : signup ? 'Create workspace' : 'Sign in'}
@@ -197,7 +204,7 @@ export function Access({ signup = false }) {
           </Link>
         </form>
       </section>
-      <AuthArt />
+      <Infrastructure />
     </main>
   );
 }
@@ -206,11 +213,12 @@ export function Recovery() {
   const [message, set] = useState(''),
     [done, finish] = useState(false);
   useEffect(() => {
-    history.replaceState(null, '', '/recover');
+    if (location.hash) history.replaceState(history.state, '', '/recover');
   }, []);
   async function submit(e) {
     e.preventDefault();
     try {
+      if (preview) return;
       const values = Object.fromEntries(new FormData(e.target));
       await api(
         '/recovery/' + (code ? 'confirm' : 'request'),
@@ -227,10 +235,11 @@ export function Recovery() {
     }
   }
   return (
-    <main className="access">
+    <main className="access authScene">
       <section>
-        <Brand />
-        <form onSubmit={submit}>
+        <AccessNav />
+        <form className="recover" onSubmit={submit}>
+          <small>Workspace access</small>
           <h1>Password recovery</h1>
           {preview ? (
             <p>Recovery is unavailable in the demo.</p>
@@ -260,6 +269,7 @@ export function Recovery() {
           <Link to="/login">Back to sign in</Link>
         </form>
       </section>
+      <Infrastructure />
     </main>
   );
 }

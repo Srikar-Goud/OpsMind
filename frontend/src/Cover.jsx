@@ -1,3 +1,5 @@
+import DecodeHeading from './DecodeHeading';
+import Odometer from './Odometer';
 import { Closeup } from './LightGallery';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -9,7 +11,7 @@ const signals = [
   ['Prior match', 'Same timeout', 'Incident memory'],
 ];
 
-function Intro({ light }) {
+function Intro({ light, reveal }) {
   const [visible, show] = useState(
     () =>
       !location.hash &&
@@ -18,16 +20,21 @@ function Intro({ light }) {
       !matchMedia('(prefers-reduced-motion:reduce)').matches,
   );
   useEffect(() => {
-    if (!visible) return;
+    if (!visible) {
+      reveal(true);
+      return;
+    }
     const dismiss = () => show(false);
     const events = ['pointerdown', 'keydown', 'scroll', 'focusin'];
     events.forEach((event) => window.addEventListener(event, dismiss));
+    const fade = setTimeout(() => reveal(true), 2140);
     const timer = setTimeout(dismiss, 2800);
     return () => {
+      clearTimeout(fade);
       clearTimeout(timer);
       events.forEach((event) => window.removeEventListener(event, dismiss));
     };
-  }, [visible]);
+  }, [visible, reveal]);
   return (
     visible && (
       <div className="opening" aria-hidden="true">
@@ -60,20 +67,21 @@ function Intro({ light }) {
 
 export default function Cover({ light }) {
   const scene = useRef(null);
+  const [ready, reveal] = useState(false);
   const [index, select] = useState(0);
   const [metric, label, source] = signals[index];
   return (
     <section className="fieldCover" ref={scene} aria-labelledby="headline">
-      <Intro light={light} />
+      <Intro light={light} reveal={reveal} />
       <div className="studio">
         <div className="backLight" aria-hidden="true">
           <Closeup index={0} />
           <Closeup index={1} />
           <Closeup index={2} />
         </div>
-        <h1 id="headline" aria-label="OpsMind">
-          <span>O</span>ps<span>M</span>ind
-        </h1>
+        <DecodeHeading as="h1" id="headline" ready={ready}>
+          OpsMind
+        </DecodeHeading>
         <div className="instrumentMotion">
           <Instrument light={light} scene={scene} onStep={select} />
         </div>
@@ -92,6 +100,7 @@ export default function Cover({ light }) {
           </Link>
         </div>
         <div className="readout">
+          <span className="signalOrigin">Synthetic incident</span>
           <div aria-live="polite">
             <button
               className="signalChange"
@@ -99,7 +108,9 @@ export default function Cover({ light }) {
               onClick={() => select((index + 1) % signals.length)}
             >
               <small>{source}</small>
-              <strong key={index}>{metric}</strong>
+              <strong key={index}>
+                {ready ? <Odometer value={metric} /> : metric}
+              </strong>
               {label}
               <span className="srRail">Show next signal</span>
             </button>

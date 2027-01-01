@@ -296,11 +296,9 @@
 }
 @keyframes enterEvidence {
   from {
-    opacity: 0.56;
     translate: 0 7px;
   }
   to {
-    opacity: 1;
     translate: none;
   }
 }
@@ -416,4 +414,14 @@
     520 clamp(32px, 3.6vw, 60px)/1.1 Geist,
     sans-serif;
   letter-spacing: -0.04em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce) .field .deskEvidence > div {
+    transition: background-color .35s, border-color .35s, translate .35s, box-shadow .35s;
+  }
+  html:not(.reduce) .field .deskEvidence [data-lit="true"] {
+    translate: 0 -5px;
+    box-shadow: 0 10px 24px #0001;
+  }
 }

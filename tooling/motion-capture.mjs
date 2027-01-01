@@ -24,19 +24,21 @@ try {
     try {
       await page.goto(base, { waitUntil: 'domcontentloaded' });
       await page.evaluate(() => document.fonts.ready);
-      await page.waitForTimeout(800);
+      await page.locator('.opening').waitFor({state:'detached'});
       await page.screenshot({ path: output + '/hero-' + width + '-' + theme + '.png' });
       for (const [selector, name] of [
-        ['.signalAssembly', 'scatter'],
-        ['.lessonRail', 'atlas'],
-        ['.handoffScene', 'wipe'],
-        ['.evidenceScene', 'evidence'],
-        ['.workflowInner', 'timeline'],
+        ['.deskEvidence', 'scatter'],
+        ['.atlasArc', 'atlas'],
+        ['.overviewTrack', 'wipe'],
+        ['.evidenceDeck', 'evidence'],
+        ['.caseGrid', 'timeline'],
       ]) {
         await page.locator(selector).first().scrollIntoViewIfNeeded();
         await page.waitForTimeout(850);
         await page.screenshot({ path: output + '/' + name + '-' + width + '-' + theme + '.png' });
       }
+      await page.goto(base+'/login');
+      await page.locator('.nodeInspector summary').click();
       await page.getByRole('button', { name: 'Database', exact: true }).first().click();
       await page.locator('.nodeInspector').screenshot({ path: output + '/focus-' + width + '-' + theme + '.png' });
     } finally {

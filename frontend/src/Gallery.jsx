@@ -1,3 +1,4 @@
+import DecodeHeading from './DecodeHeading';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Preview, reduced } from './atlas/Scene';
@@ -148,7 +149,7 @@ export default function Gallery() {
     function sync() {
       cancelAnimationFrame(frame);
       previous = 0;
-      if (visible && !reduced() && !preference?.checked)
+      if (visible && !document.hidden && !reduced() && !preference?.checked)
         frame = requestAnimationFrame(tick);
     }
     function resize() {
@@ -160,6 +161,13 @@ export default function Gallery() {
       update();
     }
     resize();
+    // Defer both illustration sheets until the rail approaches the viewport.
+    const preload = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      el.dataset.art = 'ready';
+      preload.disconnect();
+    }, {rootMargin:'900px 0px'});
+    preload.observe(el);
     const ro = new ResizeObserver(resize);
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -170,13 +178,16 @@ export default function Gallery() {
     el.addEventListener('scroll', update);
     preference?.addEventListener('change', sync);
     motion.addEventListener('change', sync);
+    document.addEventListener('visibilitychange', sync);
     return () => {
+      preload.disconnect();
       ro.disconnect();
       io.disconnect();
       cancelAnimationFrame(frame);
       el.removeEventListener('scroll', update);
       preference?.removeEventListener('change', sync);
       motion.removeEventListener('change', sync);
+      document.removeEventListener('visibilitychange', sync);
     };
   }, []);
   function seek(i) {
@@ -194,6 +205,7 @@ export default function Gallery() {
     suppress.current = false;
     if (e.pointerType !== 'mouse' || e.button !== 0) return;
     drag.current = {
+      card: e.target.closest('.caseJacket'),
       origin: e.clientX,
       prev: e.clientX,
       at: e.timeStamp,
@@ -211,6 +223,7 @@ export default function Gallery() {
       suppress.current = true;
       el.setPointerCapture(e.pointerId);
       el.classList.add('pulling');
+      d.card?.classList.add('lifted');
       show(null);
     }
     d.velocity =
@@ -234,6 +247,7 @@ export default function Gallery() {
     const target = Math.round(
       (el.scrollLeft + momentum - center(el, 0)) / step,
     );
+    d.card?.classList.remove('lifted');
     el.classList.remove('pulling');
     seek(target);
   }
@@ -261,7 +275,7 @@ export default function Gallery() {
       aria-labelledby="atlasHeading"
       aria-roledescription="carousel"
     >
-      <h2 id="atlasHeading">Incident Atlas</h2>
+      <DecodeHeading id="atlasHeading">Incident Atlas</DecodeHeading>
       <Link className="allCases" to="/demo">
         Explore all {library.length} walkthroughs
       </Link>

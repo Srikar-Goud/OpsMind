@@ -1,3 +1,4 @@
+import Odometer from './Odometer';
 import Pulse from './Pulse';
 import { Zap, AlertTriangle, CircleCheck, Clock, Timer } from 'lucide-react';
 import { api } from './common';
@@ -193,7 +194,9 @@ export default function Dashboard({ ctx }) {
               <p>
                 <Icon /> {label}
               </p>
-              <strong>{v}</strong>
+              <strong>
+                <Odometer value={v} />
+              </strong>
             </div>
           );
         })}

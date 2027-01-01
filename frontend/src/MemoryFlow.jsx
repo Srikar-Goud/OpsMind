@@ -58,6 +58,7 @@ export default function MemoryFlow() {
   function begin(e) {
     if (!e.isPrimary || e.button !== 0) return;
     drag.current = {
+      card: e.target.closest('button'),
       id: e.pointerId,
       x: e.clientX,
       y: e.clientY,
@@ -75,6 +76,7 @@ export default function MemoryFlow() {
         return;
       }
       e.currentTarget.setPointerCapture(e.pointerId);
+      d.card?.classList.add('lifted');
       d.active = true;
     }
     d.offset = Math.max(-2, Math.min(2, dx / d.stride));
@@ -85,6 +87,7 @@ export default function MemoryFlow() {
     if (!d || e.pointerId !== d.id) return;
     drag.current = null;
     if (!d.active) return;
+    d.card?.classList.remove('lifted');
     shift(0);
     if (e.type === 'pointerup' && Math.abs(d.offset) > 0.18)
       move(Math.sign(d.offset) * Math.max(1, Math.round(Math.abs(d.offset))));
