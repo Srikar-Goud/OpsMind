@@ -2,6 +2,16 @@ import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowUpRight,
+  LayoutGrid,
+  Database,
+  KeyRound,
+  Server,
+  Monitor,
+  Radio,
+  Network,
+  Cloud,
+  Brain,
+  Shield,
   Bookmark,
   Check,
   Copy,
@@ -11,6 +21,98 @@ import {
 import { library, rank } from '../../../shared/library.js';
 import { Player, Preview, reduced } from './Scene';
 import { api } from '../common';
+const topics = {
+  Database,
+  Authentication: KeyRound,
+  Backend: Server,
+  Frontend: Monitor,
+  'Real-time': Radio,
+  Networking: Network,
+  Cloud,
+  'AI systems': Brain,
+  Security: Shield,
+};
+const categories = [...new Set(library.map((c) => c.category))].sort(
+  (a, b) => Object.keys(topics).indexOf(a) - Object.keys(topics).indexOf(b),
+);
+
+function CategoryFilters({ items, category, select }) {
+  const start = useRef(null);
+  const controls = useRef(null);
+  useEffect(() => {
+    const group = controls.current;
+    const observer = new ResizeObserver(() => {
+      group.parentElement?.style.setProperty(
+        '--category-height',
+        group.offsetHeight + 'px',
+      );
+    });
+    observer.observe(group);
+    return () => observer.disconnect();
+  }, []);
+
+  function choose(name) {
+    if (category === name) return;
+    // Keep the sticky filters in place while bringing the new first result into view.
+    if (start.current.getBoundingClientRect().top < 0) {
+      start.current.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+    select(name);
+  }
+
+  const counts = new Map();
+  for (const { category: name } of items)
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  return (
+    <>
+      <div ref={start} aria-hidden="true" />
+      <div
+        ref={controls}
+        className="atlasIndex"
+        role="group"
+        aria-label="Filter walkthroughs by category"
+      >
+        {['', ...categories].map((name) => {
+          const Icon = name ? (topics[name] ?? Server) : LayoutGrid;
+          return (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={category === name}
+              aria-controls="atlas-results"
+              onClick={() => choose(name)}
+            >
+              <Icon aria-hidden="true" size={18} />
+              <span>{name || 'All'}</span>
+              <b>{name ? (counts.get(name) ?? 0) : items.length}</b>
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+function Directory({ cards, tile }) {
+  return categories.map((name) => {
+    const Icon = topics[name] ?? Server;
+    const items = cards.filter((c) => c.category === name);
+    return (
+      <section key={name} className="atlasTopic" aria-label={name}>
+        <div className="topicHeading">
+          <h2>
+            <Icon aria-hidden="true" size={21} />
+            {name} <span>{items.length}</span>
+          </h2>
+        </div>
+        <div className="shelf">
+          {items.map((c) => tile(c, c === library[0]))}
+        </div>
+      </section>
+    );
+  });
+}
+
 const Code = lazy(() => import('./Code'));
 export function CopyText({ text, label = 'Copy' }) {
   const [msg, set] = useState('');
@@ -330,7 +432,8 @@ function highlight(value, q) {
     .split(new RegExp('(' + a.join('|') + ')', 'ig'))
     .map((part, i) => (i % 2 ? <mark key={i}>{part}</mark> : part));
 }
-export function Tile({ c, p, save, to, feature, q = '' }) {
+export function Tile({ c, p, save, to, feature, grouped, q = '' }) {
+  const Heading = grouped ? 'h3' : 'h2';
   return (
     <article className={'tile ' + (feature ? 'feature' : '')}>
       <Link
@@ -353,7 +456,7 @@ export function Tile({ c, p, save, to, feature, q = '' }) {
             </span>
             {c.category} / {c.tech} / {c.difficulty}
           </small>
-          <h2>{highlight(c.title, q)}</h2>
+          <Heading>{highlight(c.title, q)}</Heading>
           <p>{highlight(c.symptom, q)}</p>
         </div>
         <b>
@@ -451,9 +554,8 @@ export default function Atlas({ ctx }) {
     .sort((a, b) => b.viewed - a.viewed)
     .find((x) => x.viewed);
   const last = library.find((x) => x.id === lesson?.lesson);
-  const cards = rank(q).filter(
+  const matches = rank(q).filter(
     (c) =>
-      (!category || category === c.category) &&
       (!technology || technology === c.tech) &&
       (mode === 'Explore' ||
         (mode === 'Saved' && progress[c.id]?.saved) ||
@@ -463,6 +565,9 @@ export default function Atlas({ ctx }) {
           (!last || last.category === c.category) &&
           last !== c)),
   );
+  const cards = category
+    ? matches.filter((c) => c.category === category)
+    : matches;
   if (mode === 'Recently viewed')
     cards.sort((a, b) => progress[b.id].viewed - progress[a.id].viewed);
   const featured = !q && !category && !technology && mode === 'Explore';
@@ -485,7 +590,15 @@ export default function Atlas({ ctx }) {
   const tile = (c, feature = false) => (
     <Tile
       key={c.id}
-      {...{ c, feature, p: progress[c.id], save, to: link('lesson', c.id), q }}
+      {...{
+        c,
+        feature,
+        grouped: featured,
+        p: progress[c.id],
+        save,
+        to: link('lesson', c.id),
+        q,
+      }}
     />
   );
   const history = q
@@ -522,7 +635,7 @@ export default function Atlas({ ctx }) {
       onKeyDown={(e) => {
         if (
           !['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key) ||
-          e.target.tagName === 'SELECT'
+          !e.target.matches('input[type=search], .tile a, .historyItem')
         )
           return;
         const links = [
@@ -542,8 +655,9 @@ export default function Atlas({ ctx }) {
       }}
     >
       <p className="atlasScope" id="atlas-scope">
-        Search educational walkthroughs and workspace history. Filters apply
-        only to walkthroughs.
+        Search walkthroughs and workspace history. Try{' '}
+        <strong>auth countdown</strong> or <strong>backend redis</strong>.
+        Filters apply only to walkthroughs.
       </p>
       <div className="atlasQuery">
         <div className="find">
@@ -554,32 +668,20 @@ export default function Atlas({ ctx }) {
             type="search"
             value={query}
             maxLength={160}
-            placeholder="Search symptoms or technology"
+            placeholder="Search walkthroughs"
             onChange={(e) => type(e.target.value)}
           />
         </div>
-        {[
-          ['category', category, cat],
-          ['tech', technology, tech],
-        ].map(([field, value, change]) => (
-          <select
-            key={field}
-            aria-label={
-              field === 'tech'
-                ? 'Filter walkthroughs by technology'
-                : 'Filter walkthroughs by category'
-            }
-            value={value}
-            onChange={(e) => change(e.target.value)}
-          >
-            <option value="">
-              All {field === 'tech' ? 'technologies' : 'categories'}
-            </option>
-            {[...new Set(library.map((x) => x[field]))].sort().map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-        ))}
+        <select
+          aria-label="Filter walkthroughs by technology"
+          value={technology}
+          onChange={(e) => tech(e.target.value)}
+        >
+          <option value="">All technologies</option>
+          {[...new Set(library.map((c) => c.tech))].sort().map((name) => (
+            <option key={name}>{name}</option>
+          ))}
+        </select>
       </div>
       {recent.length > 0 && !query && (
         <div className="line recentQueries">
@@ -604,9 +706,11 @@ export default function Atlas({ ctx }) {
           </button>
         ))}
       </div>
+      <CategoryFilters items={matches} category={category} select={cat} />
       <div className="atlasSummary">
         <strong role="status" aria-atomic="true">
           {cards.length} {cards.length === 1 ? 'walkthrough' : 'walkthroughs'}
+          {category && ' in ' + category}
           {featured ? ' including 1 featured' : ''}
         </strong>
         {filtered && cards.length > 0 && (
@@ -614,40 +718,42 @@ export default function Atlas({ ctx }) {
         )}
         {(q || featured) && <a href="#atlas-history">Workspace history</a>}
       </div>
-      {cards.length ? (
-        <div className="shelf">
-          {cards.map((c, i) => tile(c, featured && i === 0))}
-        </div>
-      ) : (
-        <section className="atlasEmpty">
-          {mode === 'Saved' && !filtered ? <Bookmark /> : <Search />}
-          <h2>
-            {filtered
-              ? 'No matching walkthroughs'
-              : mode === 'Saved'
-                ? 'No saved walkthroughs'
-                : mode === 'Completed'
-                  ? 'No completed walkthroughs'
-                  : mode === 'Recently viewed'
-                    ? 'No recent walkthroughs'
-                    : 'No recommendations yet'}
-          </h2>
-          <p>
-            {filtered
-              ? 'Try a different search or clear the filters in this view.'
-              : emptyText[mode]}
-          </p>
-          <button
-            className="primary"
-            onClick={() => {
-              if (!filtered) show('Explore');
-              clearFilters();
-            }}
-          >
-            {filtered ? 'Clear filters' : 'Explore walkthroughs'}
-          </button>
-        </section>
-      )}
+      <div id="atlas-results" key={category}>
+        {featured ? (
+          <Directory cards={cards} tile={tile} />
+        ) : cards.length ? (
+          <div className="shelf">{cards.map((c) => tile(c))}</div>
+        ) : (
+          <section className="atlasEmpty">
+            {mode === 'Saved' && !filtered ? <Bookmark /> : <Search />}
+            <h2>
+              {filtered
+                ? 'No matching walkthroughs'
+                : mode === 'Saved'
+                  ? 'No saved walkthroughs'
+                  : mode === 'Completed'
+                    ? 'No completed walkthroughs'
+                    : mode === 'Recently viewed'
+                      ? 'No recent walkthroughs'
+                      : 'No recommendations yet'}
+            </h2>
+            <p>
+              {filtered
+                ? 'Try a different search or clear the filters in this view.'
+                : emptyText[mode]}
+            </p>
+            <button
+              className="primary"
+              onClick={() => {
+                if (!filtered) show('Explore');
+                clearFilters();
+              }}
+            >
+              {filtered ? 'Clear filters' : 'Explore walkthroughs'}
+            </button>
+          </section>
+        )}
+      </div>
       {(q || featured) && (
         <div className="history" id="atlas-history" tabIndex={-1}>
           {group('Workspace history', history)}

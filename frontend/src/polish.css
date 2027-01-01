@@ -35,11 +35,16 @@
 .sceneWindow button[aria-label='Play'] {
   opacity: 1;
 }
-.playStrip {
+.player .playStrip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  flex-direction: row;
+  font-size: 14px;
   display: flex;
   align-items: center;
-  gap: 18px;
-  margin: 8px 0;
+  gap: 8px;
+  margin: 0;
 }
 .playStrip select {
   width: auto;
@@ -47,32 +52,37 @@
   border-radius: 7px;
   font-size: 13px;
 }
-.player .playStrip input {
-  appearance: none;
-  cursor: pointer;
-  background: linear-gradient(
-      to right,
-      var(--accent) var(--played),
-      var(--line) var(--played)
-    )
-    center/100% 3px no-repeat;
-  height: 36px;
-  border: 0;
+.player details li button {
+  background: transparent;
+  color: var(--accent);
+  border: none;
+  padding: 4px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-.playStrip input::-webkit-slider-thumb {
-  appearance: none;
-  background: var(--accent);
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+.player details li button[aria-current] {
+  color: var(--ink);
+  font-weight: bold;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce) .player .caption p {
+    animation: atlasCaption 0.26s ease-out;
+  }
+}
+@keyframes atlasCaption {
+  from {
+    opacity: 0.55;
+    transform: translateY(4px);
+  }
 }
 .player .storyFrame {
-  padding-top: 44px;
+  position: relative;
+  padding-top: 56px;
 }
 .sceneWindow .frameToggle span,
 .sceneWindow .frameFull {
   position: absolute;
-  top: -40px;
+  top: -56px;
   right: 0;
   bottom: auto;
   min-height: 34px;

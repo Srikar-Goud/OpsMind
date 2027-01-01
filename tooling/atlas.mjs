@@ -97,35 +97,36 @@ try {
     await p.locator('.feature').waitFor({ state: 'detached' });
     await p.locator('.tile a').first().click();
     await p.locator('.player').waitFor();
-    await button('2 Saturation').click();
+    await p.locator('.player summary').click();
+    await button('Saturation').click();
     await inspect('lesson');
     assert.match(
       await p.locator('.player svg.diagram').textContent(),
       /20\/20/,
     );
-    await button('3 Evidence').click();
+    await button('Evidence').click();
     assert.match(
       await p.locator('.caption').textContent(),
       /acquisition timeout/,
     );
     await p.locator('.player').focus();
     await p.keyboard.press('ArrowLeft');
-    await button('4 Recovery').click();
+    await button('Recovery').click();
     assert.match(await p.locator('.player svg.diagram').textContent(), /\/50/);
     await button('Explain the log').click();
     await p.getByLabel('Playback speed').selectOption('2');
-    await p.getByLabel('Playback position').fill('0');
+    await button('Request').click();
     await button('Play').click();
     await p.waitForTimeout(250);
     await button('Pause').click();
-    await p.getByLabel('Playback position').fill('5');
+    await button('Saturation').click();
     assert.match(
       await p.locator('.player svg.diagram').textContent(),
       /20\/20/,
     );
     if (width === 390 || width === 1440) {
       await p.locator('.player').scrollIntoViewIfNeeded();
-      await p.getByLabel('Playback position').fill('0');
+      await button('Request').click();
       await button('Play').click();
       const metrics = await p.evaluate(async () => {
         const gaps = [],
@@ -172,9 +173,20 @@ try {
       for (const lesson of library) {
         await p.goto(url + '/demo/lesson/' + lesson.id);
         await p.locator('.code pre').waitFor();
-        assert.equal(await p.getByLabel('Playback position').inputValue(), '0');
-        for (const t of ['1', '5', '8', '12']) {
-          await p.getByLabel('Playback position').fill(t);
+        assert.equal(await p.locator('.player input[type=range]').count(), 0);
+        assert.equal(
+          await p.locator('.caption p').textContent(),
+          lesson.normal,
+        );
+        await p.locator('.player summary').click();
+        for (const [index, text] of [
+          lesson.normal,
+          lesson.symptom,
+          lesson.log,
+          lesson.fix,
+        ].entries()) {
+          await p.locator('.player li button').nth(index).click();
+          assert.equal(await p.locator('.caption p').textContent(), text);
           assert.equal(await p.locator('.storyFrame svg.diagram').count(), 1);
           assert.ok(await p.locator('.caption p').textContent());
         }

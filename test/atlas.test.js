@@ -3,7 +3,15 @@ import assert from 'node:assert/strict';
 import { library, rank } from '../shared/library.js';
 import { workspaceCache } from '../frontend/src/workspaceCache.js';
 test('Atlas lessons are unique and rank common failure signals', () => {
-  assert.equal(new Set(library.map((c) => c.id)).size, 24);
+  assert.ok(library.length >= 60);
+  for (const field of ['id', 'title', 'number']) {
+    assert.equal(new Set(library.map((c) => c[field])).size, library.length);
+  }
+  for (const c of library.slice(24)) {
+    assert.equal(c.stages.length, 4);
+    assert.ok(c.stages.every((label) => label.trim() && label.length <= 18));
+    assert.equal(rank(c.log)[0].id, c.id);
+  }
   for (const c of library) {
     assert.equal(c.nodes.length, 4);
     assert.match(c.ref, /^https:/);
@@ -20,6 +28,15 @@ test('Atlas lessons are unique and rank common failure signals', () => {
     'PostgreSQL deadlock': 'locks',
   }))
     assert.equal(rank(query)[0].id, id, query);
+});
+test('Atlas category searches preserve library order and support auth shorthand', () => {
+  assert.equal(rank('auth countdown')[0].id, 'login-clock');
+  assert.equal(rank('backend redis')[0].id, 'redis');
+  for (const name of new Set(library.map((c) => c.category))) {
+    const expected = library.filter((c) => c.category === name);
+    assert.deepEqual(rank(name.toUpperCase()), expected);
+    if (name === 'Authentication') assert.deepEqual(rank(' auth '), expected);
+  }
 });
 test('console cache coalesces requests and aborts on identity change', async () => {
   let count = 0,

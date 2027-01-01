@@ -69,6 +69,26 @@ test('Chromium workflows', async (t) => {
     await inspect('home');
     await link('Interactive demo');
     await p.getByRole('heading', { name: 'Incident Atlas' }).waitFor();
+    const categories = p.getByRole('group', { name: 'Filter walkthroughs by category' });
+    await categories.waitFor();
+    await p.evaluate(() => window.scrollTo(0, 2500));
+    // The workspace slides in on route changes. Wait for it to settle.
+    await p.waitForFunction(() =>
+      window.scrollY > 2000 &&
+      Math.abs(document.querySelector('.atlasIndex').getBoundingClientRect().top) < 1,
+    );
+    const auth = categories.getByRole('button', { name: /^Authentication/ });
+    await auth.focus();
+    await p.keyboard.press('Enter');
+    assert.equal(await auth.getAttribute('aria-pressed'), 'true');
+    const first = p.locator('.tile').first();
+    assert.match(await first.innerText(), /Authentication/);
+    const bar = await categories.boundingBox();
+    const card = await first.boundingBox();
+    assert.ok(card.y >= bar.y + bar.height && card.y < 900);
+    await categories.getByRole('button', { name: /^All / }).click();
+    await p.locator('.feature').waitFor();
+    await p.evaluate(() => window.scrollTo(0, 0));
     if (width <= 900) await button('Navigation');
     await link('Overview');
     await visible('Recent incidents');

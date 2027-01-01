@@ -1,3 +1,4 @@
+import { examples } from './examples.js';
 // Four beats per story. Code is displayed as text and never evaluated.
 const entries = [
   [
@@ -481,7 +482,7 @@ const entries = [
     'docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html',
   ],
 ];
-export const library = entries.map(
+export const library = [...entries, ...examples].map(
   (
     [
       id,
@@ -502,6 +503,7 @@ export const library = entries.map(
       code,
       risk,
       ref,
+      stages,
     ],
     i,
   ) => ({
@@ -523,6 +525,7 @@ export const library = entries.map(
     code,
     risk,
     ref: 'https://' + ref,
+    ...(stages ? { stages: stages.split('|') } : {}),
     duration: 13,
     difficulty: ['locks', 'tenant', 'vector', 'dupe'].includes(id)
       ? 'Advanced'
@@ -531,6 +534,19 @@ export const library = entries.map(
   }),
 );
 export function rank(q, items = library) {
+  // A leading topic scopes symptom searches just like the category picker.
+  const topic = q.trim().toLowerCase();
+  const categories = new Set(library.map((c) => c.category));
+  for (const category of categories) {
+    const name = category.toLowerCase();
+    const prefix =
+      name === 'authentication' && /^auth(?:\s|$)/.test(topic) ? 'auth' : name;
+    if (topic === prefix || topic.startsWith(prefix + ' ')) {
+      items = items.filter((c) => c.category === category);
+      q = topic.slice(prefix.length).trim();
+      break;
+    }
+  }
   const terms =
     q
       .toLowerCase()

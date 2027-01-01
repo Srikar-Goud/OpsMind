@@ -482,42 +482,6 @@ header nav a {
   color: var(--warn);
   font-size: 15px;
 }
-.ticks {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-}
-.ticks button {
-  position: relative;
-  justify-content: start;
-  padding: 9px 0 0;
-  border: none;
-  background: none;
-  color: var(--soft);
-  font-size: clamp(11px, 1vw, 15px);
-}
-.ticks i,
-.ticks button:before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 4px;
-  transform-origin: left;
-  background: var(--line);
-  border-radius: 3px;
-}
-.ticks i {
-  background: var(--accent);
-}
-.ticks [aria-current] {
-  color: var(--ink);
-}
-.player input {
-  accent-color: var(--accent);
-  padding: 0;
-  min-height: 32px;
-  margin: 0;
-}
 .tools {
   gap: 5px;
   margin-bottom: 16px;
@@ -715,12 +679,6 @@ pre {
   .console .content {
     padding-bottom: 180px;
   }
-  .ticks {
-    gap: 4px;
-  }
-  .ticks button {
-    font-size: 10px;
-  }
   .tools button,
   .tools select {
     padding: 6px;
@@ -763,9 +721,6 @@ pre {
   .scrollStory > div {
     height: auto;
     padding: 60px 0;
-  }
-  .ticks i {
-    transform: scaleX(0);
   }
 }
 .poster {
