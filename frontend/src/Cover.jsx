@@ -95,9 +95,14 @@ export default function Cover({ light }) {
             Trace an incident from the first error to a fix your team has
             verified.
           </p>
-          <Link className="action" to="/demo">
-            Explore live demo
-          </Link>
+          <div className="heroActions">
+            <Link className="action" to="/demo">
+              Explore live demo
+            </Link>
+            <Link className="heroSignIn" to="/login">
+              Sign in
+            </Link>
+          </div>
         </div>
         <div className="readout">
           <span className="signalOrigin">Synthetic incident</span>

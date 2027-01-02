@@ -9,9 +9,8 @@
     monospace;
 }
 .field .flowStatus {
-  padding: 12px 0;
-  margin-bottom: 20px;
-  border-top: 1px solid var(--line);
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
 }
 .field .flowStatus strong {
   color: var(--accent);
@@ -31,7 +30,8 @@
   display: block;
   height: 100%;
   background: var(--accent);
-  transition: width 0.45s ease;
+  transform-origin: left;
+  transition: transform 0.45s ease;
 }
 .field .deskStory {
   display: grid;

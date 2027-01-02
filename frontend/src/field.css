@@ -194,6 +194,7 @@
   line-height: 1.2;
 }
 .field .illustration {
+  order: 1;
   position: sticky;
   top: 18vh;
   min-width: 0;
@@ -276,27 +277,6 @@
 }
 .field .diagramControls {
   display: none;
-}
-@media (max-width: 900px) {
-  .field .diagramControls {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 6px;
-  }
-  .field .diagramControls button {
-    min-height: 44px;
-    padding: 0 12px;
-    font-size: 13px;
-    border: 1px solid var(--line);
-    border-radius: 24px;
-    background: var(--bg);
-    color: var(--ink);
-  }
-  .field .diagramControls button[aria-pressed='true'] {
-    background: var(--accent);
-    color: var(--bg);
-  }
 }
 .field .swipe {
   border-inline: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
@@ -479,6 +459,41 @@
   font-size: 17px;
   padding-inline: 28px;
   gap: 26px;
+}
+.field .heroActions {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 1.8vw, 32px);
+  width: max-content;
+  max-width: 100%;
+}
+.field .heroSignIn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 550;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: .35em;
+}
+.field .heroSignIn:hover {
+  text-decoration-color: var(--accent);
+}
+@media (max-width: 1150px) {
+  .field .studioText .heroActions .action {
+    padding-inline: 18px;
+    white-space: nowrap;
+    font-size: 16px;
+  }
+}
+@media (max-width: 720px) {
+  .field .heroActions {
+    margin-inline: auto;
+    gap: 22px;
+  }
 }
 .field .studioText .action:hover {
   background: #fff;
@@ -749,7 +764,7 @@
     animation: revealCopy .48s 2s both;
   }
   html:not(.reduce) .opening + .studio .studioText p { animation-delay: 2.12s; }
-  html:not(.reduce) .opening + .studio .studioText .action { animation-delay: 2.24s; }
+  html:not(.reduce) .opening + .studio .studioText .heroActions { animation-delay: 2.24s; }
   html:not(.reduce) .field .signalChange strong {
     animation: changeReading 0.38s ease-out;
   }
@@ -1317,12 +1332,6 @@ html:has(.lightRoom[open]) {
     font-size: 16px;
   }
 }
-@media (min-width: 901px) and (max-height: 620px) {
-  .field .illustration {
-    position: static;
-  }
-}
-
 .field .signalOrigin {
   display: block;
   color: var(--soft);

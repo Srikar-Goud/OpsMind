@@ -84,9 +84,35 @@ try {
         assert.equal(new URL(p.url()).pathname, '/');
       }
     }
-    const initialTheme=await p.evaluate(()=>document.documentElement.dataset.theme);
-    await button('Switch theme').click();
-    await p.waitForFunction(theme=>document.documentElement.dataset.theme!==theme && !document.documentElement.hasAttribute('data-current'),initialTheme);
+    const signIn = p.locator('.heroActions').getByRole('link', { name: 'Sign in' });
+    assert.equal(await signIn.getAttribute('href'), '/login');
+    for (const theme of ['light', 'dark']) {
+      // Sample the actual handoff, before the overlay fades away.
+      await p.evaluate(() => {
+        const root = document.documentElement;
+        window.handoff = null;
+        const observer = new MutationObserver(() => {
+          const canvas = document.querySelector('.powerCircuit');
+          if (canvas) {
+            const ctx = canvas.getContext('2d');
+            const x = canvas.width - 1, y = canvas.height - 1;
+            window.handoff = [[0, 0], [x, 0], [0, y], [x, y]].every(
+              ([a, b]) => ctx.getImageData(a, b, 1, 1).data[3] === 255,
+            );
+          } else window.handoff = 'instant';
+          observer.disconnect();
+        });
+        observer.observe(root, { attributeFilter: ['data-theme'] });
+      });
+      await button('Switch theme').press('Enter');
+      await p.waitForFunction(
+        expected => document.documentElement.dataset.theme === expected &&
+          !document.documentElement.hasAttribute('data-current'),
+        theme,
+      );
+      assert.equal(await p.evaluate(() => window.handoff), width === 768 ? 'instant' : true);
+      assert.equal(await button('Switch theme').getAttribute('aria-pressed'), String(theme === 'light'));
+    }
     await p
       .getByRole('link', { name: 'Explore live demo', exact:true })
       .first()

@@ -67,6 +67,11 @@ test('Chromium workflows', async (t) => {
     await p.goto(base);
     await visible('Interactive demo');
     await inspect('home');
+    await p.locator('.heroActions').getByRole('link', { name: 'Sign in' }).press('Enter');
+    await p.waitForURL('**/login');
+    await p.getByLabel('Email', { exact: true }).waitFor();
+    await p.goBack();
+    await p.locator('#headline').waitFor();
     await link('Interactive demo');
     await p.getByRole('heading', { name: 'Incident Atlas' }).waitFor();
     const categories = p.getByRole('group', { name: 'Filter walkthroughs by category' });

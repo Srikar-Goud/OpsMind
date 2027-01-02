@@ -2,7 +2,15 @@ import DecodeHeading from './DecodeHeading';
 import LightGallery from './LightGallery';
 import { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import {
+  Activity,
+  History,
+  ScanSearch,
+  Scale,
+  BookCheck,
+  Menu,
+  X,
+} from 'lucide-react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Cover from './Cover';
@@ -48,9 +56,34 @@ const beats = [
     'In this exercise, a responder verified capacity and raised the pool to 50. Save the outcome for the next investigation.',
   ],
 ];
+const stageIcons = [Activity, History, ScanSearch, Scale, BookCheck];
+const readings = [
+  'Request received',
+  'HTTP 502',
+  'Pool full · 20 / 20',
+  'Checking capacity',
+  'Verified limit · 50',
+];
+
 function Story() {
   const box = useRef();
   const [step, setStep] = useState(0);
+  const selectionY = useRef(null);
+  function choose(index) {
+    // A pending ScrollTrigger refresh must not override a click at the same position.
+    selectionY.current = scrollY;
+    setStep(index);
+  }
+  function jumpToStep(index) {
+    const row = box.current.querySelectorAll('.stepsList button')[index];
+    if (
+      getComputedStyle(box.current.querySelector('.illustration')).position ===
+      'sticky'
+    ) {
+      row.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+    choose(index);
+  }
   useEffect(() => {
     const media = gsap.matchMedia();
     if (!reducedByApp())
@@ -72,13 +105,34 @@ function Story() {
             },
           },
         );
+        // On phones, read the next step in the space below the sticky diagram.
+        const focusLine = () => {
+          const illustration = box.current.querySelector('.illustration');
+          if (
+            innerWidth > 900 ||
+            getComputedStyle(illustration).position !== 'sticky'
+          )
+            return '50%';
+          return (
+            Math.min(innerHeight * 0.83, illustration.offsetHeight + 155) + 'px'
+          );
+        };
+        function followScroll(index) {
+          if (
+            selectionY.current !== null &&
+            Math.abs(scrollY - selectionY.current) < 4
+          )
+            return;
+          selectionY.current = null;
+          setStep(index);
+        }
         rows.forEach((trigger, i) =>
           ScrollTrigger.create({
             trigger,
-            start: 'top 50%',
-            end: 'bottom 50%',
-            onEnter: () => setStep(i),
-            onEnterBack: () => setStep(i),
+            start: () => 'top ' + focusLine(),
+            end: () => 'bottom ' + focusLine(),
+            onEnter: () => followScroll(i),
+            onEnterBack: () => followScroll(i),
           }),
         );
       });
@@ -102,37 +156,18 @@ function Story() {
       <small>Workflow · Synthetic incident</small>
       <DecodeHeading emphasis="payments">Why did payments fail?</DecodeHeading>
       <div className="caseGrid">
-        <div className="stepsList">
-          {beats.map(([name, title, text], i) => (
-            <button
-              key={name}
-              aria-pressed={step === i}
-              onClick={() => setStep(i)}
-            >
-              <small>{name}</small>
-              <strong>{title}</strong>
-              {text}
-            </button>
-          ))}
-        </div>
         <div className="illustration">
           <div className="flowStatus" data-state={step}>
             <span>payments-api</span>
-            <strong key={step}>
-              {
-                [
-                  'Request received',
-                  'HTTP 502',
-                  'Pool full · 20 / 20',
-                  'Checking capacity',
-                  'Verified limit · 50',
-                ][step]
-              }
-            </strong>
+            <strong key={step}>{readings[step]}</strong>
           </div>
-          <Diagram mini t={[1, 5, 6, 8, 11][step]} />
+          <div className="flowSchematic" key={step}>
+            <Diagram mini t={[1, 5, 6, 8, 11][step]} />
+          </div>
           <div className="flowTrack" aria-hidden="true">
-            <span style={{ width: (step + 1) * 20 + '%' }} />
+            <span
+              style={{ transform: 'scaleX(' + (step + 1) / beats.length + ')' }}
+            />
           </div>
           <p aria-live="polite">
             {beats[step][0]} · {beats[step][1]}
@@ -147,12 +182,35 @@ function Story() {
                 key={name}
                 aria-label={'Show ' + name}
                 aria-pressed={step === i}
-                onClick={() => setStep(i)}
+                onClick={() => jumpToStep(i)}
               >
                 {name}
               </button>
             ))}
           </div>
+        </div>
+        <div
+          className="stepsList"
+          role="group"
+          aria-label="Investigation workflow"
+        >
+          {beats.map(([name, title, text], i) => {
+            const Icon = stageIcons[i];
+            return (
+              <button
+                key={name}
+                aria-pressed={step === i}
+                onClick={() => choose(i)}
+              >
+                <small>
+                  <Icon size={16} aria-hidden="true" />
+                  {name}
+                </small>
+                <strong>{title}</strong>
+                {text}
+              </button>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -215,6 +273,14 @@ export function Home() {
       document.documentElement.dataset.theme === 'light',
     ),
     [open, toggle] = useState(false);
+  // Keep the logo, instrument and USB state in sync with the system theme.
+  useEffect(() => {
+    const system = matchMedia('(prefers-color-scheme: light)');
+    const update = () =>
+      theme(document.documentElement.dataset.theme === 'light');
+    system.addEventListener('change', update);
+    return () => system.removeEventListener('change', update);
+  }, []);
   const [current, setCurrent] = useState('');
   const [floating, setFloating] = useState(() => scrollY > 32);
   useEffect(() => {
