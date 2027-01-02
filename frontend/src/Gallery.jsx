@@ -2,7 +2,7 @@ import DecodeHeading from './DecodeHeading';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Preview, reduced } from './atlas/Scene';
-import { library } from '../../shared/library.js';
+import { featured as library, catalogSize } from '../../shared/featured.js';
 import './atlas-covers.css';
 
 // Art direction only. Full titles, evidence and destinations come from the Atlas.
@@ -277,7 +277,7 @@ export default function Gallery() {
     >
       <DecodeHeading id="atlasHeading">Incident Atlas</DecodeHeading>
       <Link className="allCases" to="/demo">
-        Explore all {library.length} walkthroughs
+        Explore all {catalogSize} walkthroughs
       </Link>
       <div
         ref={rail}

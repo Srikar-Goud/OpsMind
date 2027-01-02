@@ -2,16 +2,27 @@ import Trace, { blocks } from './Trace';
 import IncidentMotion from './IncidentMotion';
 import { memo, useEffect, useState, useRef } from 'react';
 import { Play, Pause, Maximize } from 'lucide-react';
-import { library } from '../../../shared/library.js';
+import { featured as library } from '../../../shared/featured.js';
 
 export const reduced = () =>
   matchMedia('(prefers-reduced-motion:reduce)').matches ||
   document.documentElement.classList.contains('reduce');
 const active = new Map();
-let frame;
+let frame,
+  rotation = 0;
 function tick(now) {
   const max = innerWidth < 650 ? 1 : 4;
-  // Prioritize the player without sorting every thumbnail on each frame.
+  // Rotate the preview window in batches. An open player always gets first use.
+  if (now >= rotation && active.size > max) {
+    rotation = now + 2500;
+    const batch = [...active.keys()]
+      .filter((k) => !active.get(k))
+      .slice(0, max);
+    for (const advance of batch) {
+      active.delete(advance);
+      active.set(advance, 0);
+    }
+  }
   let count = 0;
   for (const priority of [1, 0]) {
     for (const [advance, level] of active) {
@@ -57,7 +68,7 @@ export function useClock(
     }
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.08) {
           prior = null;
           active.set(advance, Number(priority));
           if (!frame && !document.hidden) frame = requestAnimationFrame(tick);
@@ -165,17 +176,44 @@ function Mechanism({ c, t, state, color }) {
     return (
       <>
         {[0, 1].map((i) => (
-          <g key={i} transform={'translate(0 ' + i * 38 + ')'}>
+          <g
+            key={i}
+            opacity={stage === 2 && i === 1 ? 0.42 : 1}
+            transform={'translate(0 ' + i * 38 + ')'}
+          >
             <text x="32" y="65">
               Tx {'AB'[i]}
             </text>
             <text x="198" y="65">
               Row {i + 1}
             </text>
-            <path d="M58 59H162" stroke={color} />
-            <circle r="5" fill={color} cx={58 + 104 * phase} cy="59" />
+            {!recovery && <path d="M58 59H162" stroke={color} />}
+            {!recovery && !(stage === 2 && i === 1) && (
+              <circle r="5" fill={color} cx={58 + 104 * phase} cy="59" />
+            )}
           </g>
         ))}
+        {recovery &&
+          [0, 1].map((i) => (
+            <g key={i}>
+              <path
+                d={'M58 ' + (59 + 38 * i) + 'L162 59M193 70V81'}
+                stroke={color}
+              />
+              {Math.floor(t % 2) === i && (
+                <circle
+                  r="5"
+                  fill={color}
+                  cx={phase < 0.7 ? 58 + (104 * phase) / 0.7 : 193}
+                  cy={
+                    phase < 0.7
+                      ? 59 + 38 * i * (1 - phase / 0.7)
+                      : 70 + (11 * (phase - 0.7)) / 0.3
+                  }
+                />
+              )}
+            </g>
+          ))}
         {stage === 1 && (
           <path
             d="M58 59L162 97M58 97L162 59"
@@ -222,7 +260,15 @@ function Mechanism({ c, t, state, color }) {
       </>
     );
   if (!pool)
-    return <IncidentMotion id={c.id} t={t} state={state} color={color} />;
+    return (
+      <IncidentMotion
+        scene={c.scene}
+        id={c.id}
+        t={t}
+        state={state}
+        color={color}
+      />
+    );
   const total = t >= 10 ? 50 : 20;
   return (
     <>
@@ -511,7 +557,14 @@ export function Player({ c }) {
   const ref = useRef(),
     [play, set] = useState(!reduced()),
     [speed, rate] = useState(1),
-    [wide, expand] = useState(false);
+    [wide, expand] = useState(false),
+    [nativeFull, setNativeFull] = useState(false);
+  useEffect(() => {
+    const change = () =>
+      setNativeFull(document.fullscreenElement === ref.current);
+    document.addEventListener('fullscreenchange', change);
+    return () => document.removeEventListener('fullscreenchange', change);
+  }, []);
   const [t, jump] = useClock(
     ref,
     play,
@@ -538,7 +591,7 @@ export function Player({ c }) {
   }, []);
   const { stage, caption } = snapshot(c, t);
   const toggle = () => {
-    if (t >= 13) jump(0);
+    if (t >= c.duration) jump(0);
     set(!play);
   };
   const move = (n) => {
@@ -585,7 +638,7 @@ export function Player({ c }) {
           </select>
         </label>
         <div className="sceneWindow">
-          {t > 12.5 && (
+          {play && t > 12.5 && (
             <div
               className="underFrame"
               aria-hidden="true"
@@ -594,7 +647,7 @@ export function Player({ c }) {
               <Diagram c={c} t={0} walkthrough />
             </div>
           )}
-          <div style={{ opacity: Math.min(1, (13 - t) * 2) }}>
+          <div style={{ opacity: play ? Math.min(1, (13 - t) * 2) : 1 }}>
             <Diagram c={c} t={t} walkthrough />
           </div>
           <button
@@ -604,11 +657,38 @@ export function Player({ c }) {
           >
             <span>{play ? <Pause /> : <Play />}</span>
           </button>
-          <button className="frameFull" aria-label="Fullscreen" onClick={full}>
+          <button
+            className="frameFull"
+            aria-label={wide || nativeFull ? 'Exit fullscreen' : 'Fullscreen'}
+            onClick={full}
+          >
             <Maximize />
           </button>
         </div>
-        <div className="caption" aria-live="polite">
+        <input
+          className="atlasScrub"
+          type="range"
+          min="0"
+          max={c.duration}
+          step="0.1"
+          value={t}
+          aria-label="Seek walkthrough"
+          aria-valuetext={
+            labels[stage] +
+            ' · ' +
+            t.toFixed(1) +
+            ' of ' +
+            c.duration +
+            ' seconds'
+          }
+          style={{ '--played': (100 * t) / c.duration + '%' }}
+          onPointerDown={() => set(false)}
+          onChange={(e) => {
+            set(false);
+            jump(e.target.valueAsNumber);
+          }}
+        />
+        <div className="caption" aria-live={play ? 'off' : 'polite'}>
           <strong>
             {stage === 2
               ? 'Evidence from the log'

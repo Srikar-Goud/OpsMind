@@ -26,7 +26,7 @@ import MemoryFlow from './MemoryFlow';
 import './centered.css';
 gsap.registerPlugin(ScrollTrigger);
 const Showcase = lazy(() => import('./Showcase'));
-import { library } from '../../shared/library.js';
+import { featured as library } from '../../shared/featured.js';
 const Code = lazy(() => import('./Runbook'));
 
 const beats = [

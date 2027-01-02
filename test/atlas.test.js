@@ -1,10 +1,41 @@
+import { catalogSize } from '../shared/featured.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { library, rank } from '../shared/library.js';
 import { workspaceCache } from '../frontend/src/workspaceCache.js';
 test('Atlas lessons are unique and rank common failure signals', () => {
-  assert.ok(library.length >= 60);
-  for (const field of ['id', 'title', 'number']) {
+  assert.equal(library.length, 100);
+  assert.equal(catalogSize, library.length);
+  const totals = {
+    Backend: 22,
+    Database: 18,
+    Frontend: 14,
+    Cloud: 10,
+    Authentication: 8,
+    'Real-time': 8,
+    Networking: 7,
+    'AI systems': 7,
+    Security: 6,
+  };
+  for (const [name, total] of Object.entries(totals)) {
+    const group = library.filter((c) => c.category === name);
+    assert.equal(group.length, total);
+    group.forEach((c, i) =>
+      assert.equal(c.number, String(i + 1).padStart(2, '0')),
+    );
+  }
+  for (const c of library.slice(60)) {
+    assert.ok(c.keywords.length && c.requires && c.rollback && c.scene);
+    assert.ok(
+      ['gate', 'pair', 'buffer', 'merge', 'split', 'clock', 'cycle'].includes(
+        c.scene.kind,
+      ),
+    );
+    assert.equal(typeof c.scene.blocked, 'boolean');
+    for (const key of ['source', 'healthy', 'fault', 'restored'])
+      assert.ok(c.scene[key].length <= 10 && c.scene[key].length > 0);
+  }
+  for (const field of ['id', 'title']) {
     assert.equal(new Set(library.map((c) => c[field])).size, library.length);
   }
   for (const c of library.slice(24)) {
@@ -14,6 +45,26 @@ test('Atlas lessons are unique and rank common failure signals', () => {
   }
   for (const c of library) {
     assert.equal(c.nodes.length, 4);
+    assert.equal(c.duration, 13);
+    assert.match(c.id, /^[a-z0-9-]+$/);
+    for (const key of [
+      'tech',
+      'category',
+      'normal',
+      'symptom',
+      'cause',
+      'log',
+      'check',
+      'fix',
+      'verify',
+      'prevent',
+      'language',
+      'file',
+      'code',
+      'risk',
+      'difficulty',
+    ])
+      assert.ok(c[key].trim(), c.id + ' ' + key);
     assert.match(c.ref, /^https:/);
     assert.ok(Object.values(c).every(Boolean));
   }
@@ -59,7 +110,11 @@ test('console cache coalesces requests and aborts on identity change', async () 
 test('cache rejects invalidated responses that ignore abort', async () => {
   let finishOld;
   let calls = 0;
-  const cache = workspaceCache(() => ++calls === 1 ? new Promise((resolve) => (finishOld = resolve)) : Promise.resolve('fresh'));
+  const cache = workspaceCache(() =>
+    ++calls === 1
+      ? new Promise((resolve) => (finishOld = resolve))
+      : Promise.resolve('fresh'),
+  );
   const old = cache.read('a');
   const rejection = assert.rejects(old, { name: 'AbortError' });
   cache.clear();
@@ -71,7 +126,11 @@ test('cache rejects invalidated responses that ignore abort', async () => {
 test('cache suppresses errors from invalidated requests', async () => {
   let failOld;
   let calls = 0;
-  const cache = workspaceCache(() => ++calls === 1 ? new Promise((_, reject) => (failOld = reject)) : Promise.resolve('fresh'));
+  const cache = workspaceCache(() =>
+    ++calls === 1
+      ? new Promise((_, reject) => (failOld = reject))
+      : Promise.resolve('fresh'),
+  );
   const old = cache.read('a');
   const rejection = assert.rejects(old, { name: 'AbortError' });
   cache.clear();

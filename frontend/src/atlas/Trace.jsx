@@ -1,13 +1,14 @@
 // Extra steps belong to the illustrated walkthrough, not the search index.
 const paths = {
   pool: ['Client|Gateway|Payments API', 'Database|Query'],
+  locks: ['Transfers|Tx A + B', 'Detector'],
   scan: ['Client|Orders|Filter', 'Matches|Result'],
   redis: ['Reader|Cache', 'Miss|Database'],
   heap: ['Jobs|Worker|Batch', 'GC|Free space'],
   oauth: ['Browser|App', 'Provider|Callback'],
-  quota: ['Jobs|Client', 'Provider|Retry'],
+  quota: ['Jobs|Client', 'Provider|Response'],
   socket: ['Browser|Socket|Reconnect', 'Stream|Resume'],
-  herd: ['Clients|Cache|Miss', 'Database|Reply'],
+  herd: ['Clients|Cache', 'Database|Reply'],
   jwt: ['Browser|Gateway', 'API|Session'],
   dns: ['Client|Resolver', 'IP record|Origin'],
   tls: ['Browser|Edge', 'Trust check|Origin'],
@@ -59,13 +60,15 @@ const blockedOutput = {
   probe: 1,
   disk: 1,
   image: 1,
-  tokens: 1,
-  vector: 1,
+  tokens: 0,
+  vector: 0,
   cite: 1,
   queue: 2,
   cors: 0,
   threads: 0,
   'epoch-ms': 0,
+  'empty-body': 0,
+  'login-busy': 0,
 };
 
 // Use two short columns around the incident on wide screens. On narrow
@@ -108,7 +111,11 @@ export default function Trace({
       {nodes.slice(1).map((b, i) => {
         const a = nodes[i];
         const stopped =
-          failed && i - before.length >= (blockedOutput[c.id] ?? Infinity);
+          (((c.id === 'redis' && !failed) || (c.id === 'herd' && t < 3)) &&
+            i >= before.length) ||
+          (failed &&
+            i - before.length >=
+              (c.scene?.blocked ? 0 : (blockedOutput[c.id] ?? Infinity)));
         const turn = a === center || b === center;
         const vertical = narrow ? turn : !turn;
         const x = a.x + (vertical ? 0 : a.width / 2),

@@ -141,6 +141,19 @@ try {
     await p.keyboard.press('ArrowLeft');
     await button('Recovery').click();
     assert.match(await p.locator('.player svg.diagram').textContent(), /\/50/);
+    const scrub = p.getByRole('slider', { name: 'Seek walkthrough' });
+    await scrub.press('Home');
+    await scrub.press('ArrowRight');
+    assert.equal(await scrub.inputValue(), '0.1');
+    await scrub.press('End');
+    assert.equal(await p.locator('.caption p').textContent(), library[0].fix);
+    await button('Fullscreen').click();
+    await button('Exit fullscreen').click();
+    for (const speed of ['0.5', '1', '1.5', '2']) {
+      const rate = p.getByLabel('Playback speed');
+      await rate.selectOption(speed);
+      assert.equal(await rate.inputValue(), speed);
+    }
     await button('Explain the log').click();
     await p.getByLabel('Playback speed').selectOption('2');
     await button('Request').click();
@@ -201,7 +214,7 @@ try {
       for (const lesson of library) {
         await p.goto(url + '/demo/lesson/' + lesson.id);
         await p.locator('.code pre').waitFor();
-        assert.equal(await p.locator('.player input[type=range]').count(), 0);
+        assert.equal(await p.getByRole('slider', { name: 'Seek walkthrough' }).count(), 1);
         assert.equal(
           await p.locator('.caption p').textContent(),
           lesson.normal,

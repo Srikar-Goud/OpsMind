@@ -5,7 +5,7 @@ function ease(value) {
   return x * x * (3 - 2 * x);
 }
 
-export default function IncidentMotion({ id, t, state, color }) {
+export default function IncidentMotion({ id, scene, t, state, color }) {
   const { stage, detail, recovery } = state;
   const fault = ease((t - 3) / 1.5) * (1 - ease((t - 9.5) / 1.35));
   const bad = fault > 0.5;
@@ -33,7 +33,13 @@ export default function IncidentMotion({ id, t, state, color }) {
         stroke={active ? color : line}
         strokeWidth="2"
       />
-      {word(x, y + 6, value, active ? color : ink)}
+      {word(
+        x,
+        y + 6,
+        value,
+        active ? color : ink,
+        String(value).length > w / 11 ? 15 : 17,
+      )}
     </g>
   );
   const dot = (x, y, r = 5, fill = color) => (
@@ -81,6 +87,284 @@ export default function IncidentMotion({ id, t, state, color }) {
     </g>
   );
   function draw() {
+    if (scene) {
+      const { kind, source, healthy, restored } = scene;
+      const value = bad ? scene.fault : recovery ? restored : healthy;
+      // These cases need a spatial explanation beyond the shared motifs.
+      switch (id) {
+        case 'vector-metric':
+          return (
+            <>
+              {path('M32 36V110H216', line)}
+              {path('M32 110H76', ink, 3)}
+              {dot(76, 110, 5, ink)}
+              {path('M32 110L76 66', line)}
+              {flow(
+                'M76 110L' + (208 - 132 * fault) + ' ' + (110 - 44 * fault),
+              )}
+              {dot(76, 66, 6, bad ? color : line)}
+              {dot(208, 110, 6, bad ? line : color)}
+              {word(76, 52, 'B')}
+              {word(208, 91, 'A')}
+              {word(148, 53, bad ? 'L2' : 'cosine', color)}
+            </>
+          );
+        case 'ragged-batch':
+          return (
+            <>
+              {repeat(16, (i) => (
+                <rect
+                  x={17 + (i % 8) * 26}
+                  y={49 + Math.floor(i / 8) * 36}
+                  width="20"
+                  height="24"
+                  rx="4"
+                  stroke={color}
+                  fill={i >= 5 && i < 8 ? panel : color}
+                  opacity={i >= 5 && i < 8 ? 1 - fault : 1}
+                />
+              ))}
+              {path('M' + (222 - 78 * fault) + ' 40v37', ink, 2)}
+            </>
+          );
+        case 'trim-gap':
+          return (
+            <>
+              {word(110, 51, 'Need 81')}
+              {path('M19 90H221', line)}
+              {repeat(4, (i) => (
+                <g opacity={i < 2 ? 1 - fault : 1}>
+                  {chip(38 + i * 55, 90, 45, 81 + i * 5, i === 0)}
+                </g>
+              ))}
+              {path('M' + (11 + 110 * fault) + ' 65v49', color, 3)}
+            </>
+          );
+        case 'array-match':
+          return (
+            <>
+              {chip(62, 55, 80, 'Blue', true)}
+              {chip(176, 55, 76, bad ? 'S' : 'L', !bad)}
+              {chip(62, 98, 80, 'Red')}
+              {chip(176, 98, 76, 'L', bad)}
+              {flow('M102 55L138 ' + (55 + 43 * fault))}
+            </>
+          );
+        case 'row-identity':
+        case 'pkce-tab':
+        case 'trace-bleed':
+        case 'locale-cache':
+        case 'service-selector': {
+          const [from, to] = {
+            'row-identity': [
+              ['Row A', 'Draft B'],
+              ['A', 'B'],
+            ],
+            'pkce-tab': [
+              ['Flow A', 'Flow B'],
+              ['Key A', 'Key B'],
+            ],
+            'trace-bleed': [
+              ['Job A', 'Job B'],
+              ['Log A', 'Log B'],
+            ],
+            'locale-cache': [
+              ['FR', 'EN'],
+              ['FR', 'EN'],
+            ],
+            'service-selector': [
+              ['Service', ''],
+              ['shop', 'web'],
+            ],
+          }[id];
+          const offset = id === 'row-identity' ? 1 : 0;
+          const single = id === 'service-selector';
+          return (
+            <>
+              {repeat(2, (i) => (
+                <>
+                  {(!single || !i) && (
+                    <>
+                      {chip(48, 54 + i * 44, 80, from[i], i === offset)}
+                      {flow(
+                        'M88 ' +
+                          (54 + i * 44) +
+                          'L152 ' +
+                          (54 +
+                            i * 44 +
+                            (i === offset || id === 'row-identity'
+                              ? (i ? -44 : 44) * fault
+                              : 0)),
+                        i * 0.4,
+                      )}
+                    </>
+                  )}
+                  {chip(
+                    193,
+                    54 + i * 44,
+                    76,
+                    to[i],
+                    i === (bad ? 1 - offset : offset),
+                  )}
+                </>
+              ))}
+            </>
+          );
+        }
+        case 'range-resume':
+          return (
+            <>
+              {word(69, 53, 'Saved')}
+              {word(174, 53, bad ? '200' : '206', color)}
+              {repeat(3, (i) => (
+                <g opacity={i === 2 ? fault : 1}>
+                  {chip(
+                    45 + i * 75,
+                    88,
+                    65,
+                    i === 0 || (i === 1 && bad) ? '0–499' : '500+',
+                    i > 0,
+                  )}
+                </g>
+              ))}
+            </>
+          );
+        case 'orphan-listener':
+          return (
+            <>
+              {chip(52, 77, 84, 'Resize', true)}
+              {repeat(4, (i) => (
+                <g opacity={i ? fault : 1}>
+                  {flow('M94 77L181 ' + (45 + i * 21), i / 4)}
+                  {dot(186, 45 + i * 21)}
+                </g>
+              ))}
+            </>
+          );
+        case 'log-privacy':
+        case 'embed-policy':
+          return (
+            <>
+              {word(51, 60, source)}
+              {word(189, 60, id === 'log-privacy' ? 'Log' : 'Report')}
+              {path('M26 91H216', line)}
+              {path('M118 73V110', color, 4)}
+              {dot(30 + beat * (82 + 104 * fault), 91, 7)}
+              {word(187, 109, value, color, 15)}
+            </>
+          );
+        case 'split-utf8':
+          return (
+            <>
+              {repeat(4, (i) =>
+                chip(42 + i * 52, 65, 44, ['F0', '9F', '98', '80'][i], true),
+              )}
+              {path('M120 38V' + (38 + 53 * fault), ink, 3)}
+              {word(120, 111, bad ? '3 replacements' : '1 character', color)}
+            </>
+          );
+        case 'sse-boundary':
+          return (
+            <>
+              {repeat(3, (i) => (
+                <>
+                  {word(53, 52 + i * 27, 'data ' + (i + 1))}
+                  {flow(
+                    'M87 ' +
+                      (46 + i * 27) +
+                      'L162 ' +
+                      (46 + i * 27 + (1 - i) * 27 * fault),
+                    i / 3,
+                  )}
+                  <g opacity={i === 1 ? 1 : 1 - fault}>
+                    {dot(176, 46 + i * 27, 8)}
+                  </g>
+                </>
+              ))}
+            </>
+          );
+      }
+      if (kind === 'buffer') {
+        const count = Math.round(
+          +healthy +
+            (scene.fault - healthy) * fault +
+            (recovery ? (restored - healthy) * (1 - fault) : 0),
+        );
+        return (
+          <>
+            {word(120, 55, source + ' × ' + count, color)}
+            {repeat(9, (i) => (
+              <rect
+                x={14 + i * 24}
+                y={76 - 4 * Math.sin((beat * 2 - i / 9) * Math.PI)}
+                width="19"
+                height="26"
+                rx="4"
+                fill={i < count ? color : line}
+              />
+            ))}
+            {id === 'oom-limit' && path('M107 63V114', ink, 3)}
+          </>
+        );
+      }
+      if (kind === 'split') {
+        return (
+          <>
+            {chip(52, 76, 86, source)}
+            {repeat(2, (i) => (
+              <>
+                {flow('M95 76L153 ' + (53 + i * 46), i / 2)}
+                {chip(186, 53 + i * 46, 64, value.split(' / ')[i], true)}
+              </>
+            ))}
+          </>
+        );
+      }
+      if (kind === 'clock')
+        return (
+          <>
+            {ring(54, 76, 34, bad ? 1 : 1 - beat)}
+            {word(54, 82, bad ? '!' : 's', color)}
+            {word(163, 65, source)}
+            {chip(163, 94, 109, value, true)}
+          </>
+        );
+      if (kind === 'merge')
+        return (
+          <>
+            {word(56, 82, source)}
+            {repeat(id === 'batched-count' ? 3 : 2, (i) =>
+              flow('M93 ' + (49 + i * 27) + 'L127 76H144', i * 0.35),
+            )}
+            {chip(185, 76, 90, value, true)}
+          </>
+        );
+      if (kind === 'pair')
+        return (
+          <>
+            {chip(54, 75, 96, source)}
+            {chip(186, 75, 96, value, true)}
+            {path('M106 75H134', line)}
+            {bad
+              ? path('M113 68l14 14M113 82l14 -14', color, 3)
+              : dot(106 + 28 * beat, 75)}
+          </>
+        );
+      return (
+        <>
+          {kind === 'cycle' && bad
+            ? flow('M88 70C88 21 147 21 147 70S88 119 88 70')
+            : flow(bad && scene.blocked ? 'M91 78H116' : 'M91 78H148')}
+          {chip(50, 78, 88, source)}
+          {chip(187, 78, 92, value, true)}
+          {kind === 'gate' && (
+            <g transform={'rotate(' + 90 * fault + ' 119 78)'}>
+              {path('M103 78H135', color, 4)}
+            </g>
+          )}
+        </>
+      );
+    }
     switch (id) {
       case 'scan':
         return (
