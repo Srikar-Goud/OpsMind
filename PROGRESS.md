@@ -57,3 +57,21 @@ All four required jobs passed on ec01dd9 in Actions run 51968057477. The recordi
 - The first browser run exposed an axe contrast problem in the ivory wipe and an accessibility violation from keyboard-focusable controls nested inside an SVG image. Both were corrected; the subsequent pre-capture branch checks succeeded.
 - Added `docs/MOTION_ACCEPTANCE.md` with explicit visual review gates and a Playwright/Actions capture workflow for real browser screenshots and a recording. CI screenshot evidence is a review aid, not human acceptance.
 - PR #4 remains draft. No merge, deployment, backend/database/authentication changes, or scene clock modifications. A human must review actual desktop/mobile motion before release.
+
+## Incident Atlas · PR #5
+
+The catalog grew from 60 to 100 synthetic cases on top of f1573e1. See the [walkthrough inventory and authoring guide](docs/ATLAS.md) for stable IDs, primary references and the model contract.
+
+- Category cards now count sequentially within each subject. Search, difficulty, technology, lab filters, six ordered paths and related lessons share the catalog. Prior IDs still back notes, bookmarks and completion.
+- Observe adds an accessible scrubber and keeps static stage navigation. Investigate compares hypotheses using example logs and progressive hints. Resolve offers twelve deterministic local models and 88 guided exercises. No new API, database, authentication, remote model, remediation or deployment path was introduced.
+- The review found cache hits flowing to the database, a serial-looking relationship between competing transfers, and invalid request motion beyond model and vector input checks. The updated trace stops those flows where appropriate. The deadlock retry now illustrates common row order. Redis evidence separates eviction churn from denied writes. The retry snippet accepts a parsed Retry-After value. The citation and Kafka lessons point to more specific guidance.
+- The directory originally mounted all 60 previews and the first visible entries could monopolize the frame budget. The current directory mounts nearby scenes only. A rotating preview window yields to the active player. The existing gallery still has 24 covers, with the rest of the lesson data behind the workspace import.
+
+### Local evidence
+
+- Lint and the backend and frontend builds passed. The first parallel test run passed 30 tests and hit a Node file read error loading recovery.test.js. Two full serial runs passed 31 of 31. No test was skipped.
+- Headless Chromium checked Atlas at 320, 390, 768, 1024, 1440 and 1920px. The six-width script opened all 100 reduced-motion deep links at 768px. A separate pass checked all four captions for all 60 baseline and 100 updated cases at both 390 and 1440px, without page overflow or page exceptions. The checked demo pages made no unexpected API or cross-origin requests.
+- The learning suite exercised keyboard and emulated touch controls, seeking across the loop boundary, filters, bookmarks, completion, notes, hints, lab presets and resets, invalid pool input and guided code comparison. Sampled axe checks of the investigation, pool and citation views passed in light mobile and dark desktop layouts. No physical devices were used.
+- Demo entry JavaScript went from 429.53 to 407.88 kB (155.87 to 147.53 kB gzip). The lazy Atlas JS chunk grew from 17.90 to 110.00 kB (7.11 to 40.39 kB gzip), including moved lesson data. The code viewer grew from 15.87 to 17.04 kB gzip. Additional Atlas CSS weighs 1.68 kB gzip.
+- In matched 3.5-second requestAnimationFrame samples starting 640 ms after initial render, desktop directory/player p95 frame intervals changed from 8.4/8.4 to 8.5/8.5 ms. Mobile changed from 8.6/8.5 to 8.7/8.5 ms. Neither sample recorded long tasks. Mounted directory SVGs went from 60 to five on desktop and two on mobile. A separate five-second player run during other tests reached 16.6 ms mobile p95 with six gaps above 33.4 ms and 8.5 ms desktop p95. These results depend on the host and workload.
+- Evidence covers local builds and curated examples. No real infrastructure changes or load tests were performed. Review a snippet with the actual application, version, capacity and rollback plan before using it. The 200-lesson case has not been benchmarked.
