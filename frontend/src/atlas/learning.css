@@ -1,0 +1,327 @@
+.console .atlas .atlasQuery {
+  grid-template-columns: minmax(170px, 1fr) minmax(125px, auto) auto minmax(
+      130px,
+      auto
+    );
+}
+.console .atlas .atlasQuery select {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.console .tilePreview {
+  aspect-ratio: 248/168;
+  display: grid;
+  align-items: center;
+  background: var(--rail);
+  border-radius: 9px;
+}
+.console .tilePreview .poster {
+  width: 100%;
+}
+.console .lesson {
+  overflow-wrap: anywhere;
+}
+.console .lesson .studyModes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 20px 0;
+}
+.console .studyModes small {
+  margin-inline-start: auto;
+  color: var(--soft);
+}
+.console .studyModes button {
+  border-radius: 22px;
+  padding: 9px 16px;
+  min-height: 42px;
+}
+.console .studyModes button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--rail);
+  border-color: var(--ink);
+}
+.console .lesson .guide {
+  gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.console .lesson .guide :is(h2, small, p, .ask) {
+  width: 100%;
+  margin: 4px 0;
+}
+.console .lesson .guide > button {
+  padding: 8px 10px;
+  border-radius: 18px;
+  min-height: 36px;
+  font-size: 14px;
+}
+.console .lesson .guide .ask {
+  min-width: 0;
+  margin-top: 10px;
+}
+.console .lesson .guide .ask input {
+  min-width: 0;
+}
+.console .lesson .guide p:not(:empty) {
+  border-left: 2px solid var(--accent);
+  padding-left: 12px;
+}
+.console .lesson .player .sceneWindow button {
+  opacity: 1;
+}
+.console .lesson .player .atlasScrub {
+  display: block;
+  width: 100%;
+  height: 32px;
+  min-height: 32px;
+  appearance: none;
+  background: linear-gradient(
+      to right,
+      var(--accent) var(--played),
+      var(--soft) var(--played)
+    )
+    center / 100% 3px no-repeat;
+  padding: 0;
+  border: 0;
+  margin: 12px 0 0;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+.console .lesson .atlasScrub::-webkit-slider-thumb {
+  appearance: none;
+  border-radius: 50%;
+  height: 14px;
+  width: 14px;
+  background: var(--accent);
+}
+.console .lesson .atlasScrub::-moz-range-thumb {
+  border: 0;
+  border-radius: 50%;
+  height: 14px;
+  width: 14px;
+  background: var(--accent);
+}
+.console .lesson .caption {
+  padding-top: 6px;
+  min-height: 118px;
+}
+.console .lesson .code .line {
+  margin-top: 14px;
+}
+.console .lesson :is(.lab, .caseStudy) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: clamp(16px, 3vw, 42px);
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  padding: clamp(16px, 2.5vw, 36px);
+}
+.console .lesson :is(.lab, .caseStudy) h2 {
+  font-size: clamp(22px, 2vw, 32px);
+  line-height: 1.2;
+  margin: 10px 0 14px;
+  letter-spacing: -0.035em;
+}
+.console .lesson :is(.lab, .caseStudy) small {
+  font-size: 14px;
+  color: var(--soft);
+}
+.console .lesson :is(.lab, .caseStudy) p {
+  color: var(--soft);
+  line-height: 1.55;
+}
+.console .lesson :is(.caseStudy pre, .labReadout, .feedback) {
+  background: var(--rail);
+  padding: clamp(14px, 1.7vw, 24px);
+  border-radius: 12px;
+}
+.console .lesson .caseStudy pre {
+  color: var(--warn);
+}
+.console .lesson .caseRoute {
+  line-height: 1.7;
+  color: var(--soft);
+}
+.console .lesson .hypotheses {
+  display: grid;
+  gap: 8px;
+}
+.console .lesson .hypotheses button {
+  justify-content: start;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.45;
+  padding: 12px;
+  background: var(--bg);
+}
+.console .lesson .hypotheses [aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.console .lesson .feedback {
+  margin: 14px 0;
+}
+.console .lesson .feedback p {
+  margin: 6px 0 0;
+}
+.console .lesson .labSettings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 22px 0;
+}
+.console .lesson .labSettings label {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  display: grid;
+  align-content: end;
+  gap: 8px;
+  min-width: 0;
+}
+.console .lesson .labSettings :is(input, select) {
+  min-width: 0;
+  background-color: var(--rail);
+  width: 100%;
+  font-size: 16px;
+  border: 1px solid var(--soft);
+  padding: 10px;
+  min-height: 44px;
+}
+.console .lesson .labSettings select {
+  text-overflow: ellipsis;
+}
+.console .lesson .labSettings label:has(select) {
+  grid-column: 1/-1;
+}
+.console .lesson .labReadout {
+  align-self: start;
+  --status: var(--warn);
+}
+.console .lesson [data-ok='true'] {
+  --status: var(--good);
+}
+.console .lesson :is(.labReadout h2, .labGraph, .feedback strong) {
+  color: var(--status, var(--warn));
+}
+.console .lesson .labReadout dl {
+  margin: 0;
+}
+.console .lesson .labReadout dl > div {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+}
+.console .lesson .labReadout dd {
+  font-size: 21px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+.console .lesson .labPath {
+  transform-origin: 20px 28px;
+  transform: scaleX(0.5);
+}
+.console .lesson [data-ok='true'] .labPath {
+  transform: scaleX(1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce) .console .lesson .labPath {
+    transition: transform 0.32s ease-out;
+  }
+  html:not(.reduce) .console .lesson .labGraph {
+    transition: color 0.24s;
+  }
+}
+@media (max-width: 1160px) {
+  .console .atlas .atlasQuery {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .console .atlas .atlasQuery .find {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 1000px) {
+  .console .lesson :is(.lab, .caseStudy) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 650px) {
+  .console .atlas .atlasQuery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .console .atlas .atlasQuery select:last-child {
+    grid-column: 1/-1;
+  }
+  .console .studyModes small {
+    margin: 6px 0 0;
+    flex-basis: 100%;
+  }
+  .console .lesson .studyModes button {
+    padding: 8px;
+    flex: 1;
+    font-size: 14px;
+  }
+  .console .lesson .labSettings {
+    gap: 10px;
+  }
+  .console .lesson .labReadout dd {
+    font-size: 18px;
+  }
+  .console .lesson .labSettings label {
+    font-size: 14px;
+  }
+  .console .lesson .labGraph {
+    width: 100%;
+  }
+}
+
+.console .lesson .labReadout dl + p {
+  margin-top: 14px;
+}
+.console .atlasIndex b {
+  padding-inline: 5px;
+}
+.console .tile .lessonMeta .topicMeta {
+  color: var(--soft);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.console .lesson .player .playStrip select {
+  min-height: 40px;
+}
+.console .lesson .sceneWindow .frameFull,
+.console .lesson .frameToggle span {
+  min-height: 40px;
+  min-width: 40px;
+}
+.console .lesson .sceneWindow .frameFull {
+  right: 48px;
+}
+@media (max-width: 650px) {
+  .console .atlas .tile .lessonMeta {
+    gap: 4px 8px;
+    padding-right: 0;
+  }
+  .console .tile .lessonMeta span:first-child {
+    margin-right: 36px;
+  }
+  .console .tile .lessonMeta .topicMeta {
+    padding-right: 14px;
+    line-height: 1.5;
+  }
+  .console .atlas .tile .lessonMeta {
+    align-self: start;
+  }
+  .console .atlas .tile .lessonMeta .topicMeta {
+    margin-top: 8px;
+  }
+}

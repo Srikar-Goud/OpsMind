@@ -62,6 +62,8 @@ Trace the dependency graph in [verify.yml](../.github/workflows/verify.yml). Bot
 
 ## Follow one Atlas lesson
 
+See the [Atlas catalog and authoring guide](ATLAS.md) for all lesson IDs, model assumptions, animation steps and local checks.
+
 Start at shared/library.js. Each lesson has four named nodes, a symptom, evidence, cause, verification, fix and code. In frontend/src/atlas/Scene.jsx the clock advances from animation frame timestamps scaled by playback rate. An observer subscribes visible scenes. Hidden pages stop rendering. The scheduler prioritizes the player and limits narrow screens to one active animation. snapshot maps the absolute time to the current stage and slot count. Scrubbing sets that same time directly. A deadlock shows opposite waits while a scan reveals examined rows and a stampede shows fan-out. To add a mechanism, add its case and test normal, failure and recovery states at fixed times.
 
 Search ranks literal log matches first and weights titles, technologies and symptoms locally. backend/queries.js uses a workspace predicate before returning full-text or exact matches. shared/recall.js restricts retrieval to eligible resolved history supplied by that workspace. shared/advice.js binds references to canonical records. Unknown citations invalidate the response. AI never receives a command executor. The contextual guide selects local lesson answers or sections of an already validated investigation. It cannot issue arbitrary queries or change access scope.

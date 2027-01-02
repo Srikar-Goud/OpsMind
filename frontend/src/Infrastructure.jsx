@@ -455,16 +455,18 @@ export default function Infrastructure() {
           </g>
         </g>
       </svg>
-      <aside className="nodeInspector" aria-label="Infrastructure component details" aria-live="polite">
-        <small>EXPLORE THE SYSTEM · DEMO</small>
+      <details className="nodeInspector">
+        <summary>Explore the system · Demo</summary>
+        <div className="nodeDescription" aria-live="polite">
         <strong>{nodeDetails[focus][0]}</strong>
         <p>{nodeDetails[focus][1]}</p>
+        </div>
         <div className="nodeInspectorSteps" role="group" aria-label="Inspect a service">
           {Object.keys(nodeDetails).map((name) => (
             <button key={name} type="button" aria-pressed={focus === name} onClick={() => inspect(name)}>{name}</button>
           ))}
         </div>
-      </aside>
+      </details>
     </div>
   );
 }

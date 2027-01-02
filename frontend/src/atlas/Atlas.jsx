@@ -2,6 +2,16 @@ import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowUpRight,
+  LayoutGrid,
+  Database,
+  KeyRound,
+  Server,
+  Monitor,
+  Radio,
+  Network,
+  Cloud,
+  Brain,
+  Shield,
   Bookmark,
   Check,
   Copy,
@@ -10,7 +20,162 @@ import {
 } from 'lucide-react';
 import { library, rank } from '../../../shared/library.js';
 import { Player, Preview, reduced } from './Scene';
+import { Lab, Investigate } from './Practice';
+import { labs } from './labs';
+import './learning.css';
 import { api } from '../common';
+const paths = {
+  'Database reliability': [
+    'scan',
+    'pool',
+    'locks',
+    'split-snapshot',
+    'upsert-batch',
+  ],
+  'Reliable delivery': [
+    'quota',
+    'queue',
+    'consumer-hoard',
+    'dupe',
+    'socket',
+    'trim-gap',
+  ],
+  'Identity and access': [
+    'cookie-path',
+    'oauth',
+    'pkce-tab',
+    'wrong-audience',
+    'missing-scope',
+    'tenant',
+  ],
+  'React state': [
+    'batched-count',
+    'row-identity',
+    'orphan-listener',
+    'stale-search',
+    'union-state',
+  ],
+  'Retrieval quality': [
+    'tokens',
+    'vector',
+    'vector-metric',
+    'filtered-ann',
+    'cite',
+    'missing-field',
+  ],
+  'Container operations': [
+    'image',
+    'publish-port',
+    'service-selector',
+    'probe',
+    'oom-limit',
+    'config-refresh',
+  ],
+};
+function relatedTo(c) {
+  const tracks = Object.values(paths).filter((ids) => ids.includes(c.id));
+  const score = (x) =>
+    Number(x.tech === c.tech) * 5 +
+    Number(c.category === x.category) * 4 +
+    Number(tracks.some((ids) => ids.includes(x.id))) * 6 +
+    x.keywords.filter((k) => c.keywords.includes(k)).length * 2 +
+    x.nodes.filter((n) => c.nodes.includes(n)).length;
+  return library
+    .filter((x) => x !== c && score(x) > 0)
+    .sort((a, b) => score(b) - score(a));
+}
+const topics = {
+  Database,
+  Authentication: KeyRound,
+  Backend: Server,
+  Frontend: Monitor,
+  'Real-time': Radio,
+  Networking: Network,
+  Cloud,
+  'AI systems': Brain,
+  Security: Shield,
+};
+const categories = [...new Set(library.map((c) => c.category))].sort(
+  (a, b) => Object.keys(topics).indexOf(a) - Object.keys(topics).indexOf(b),
+);
+
+function CategoryFilters({ items, category, select }) {
+  const start = useRef(null);
+  const controls = useRef(null);
+  useEffect(() => {
+    const group = controls.current;
+    const observer = new ResizeObserver(() => {
+      group.parentElement?.style.setProperty(
+        '--category-height',
+        group.offsetHeight + 'px',
+      );
+    });
+    observer.observe(group);
+    return () => observer.disconnect();
+  }, []);
+
+  function choose(name) {
+    if (category === name) return;
+    // Keep the sticky filters in place while bringing the new first result into view.
+    if (start.current.getBoundingClientRect().top < 0) {
+      start.current.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+    select(name);
+  }
+
+  const counts = new Map();
+  for (const { category: name } of items)
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  return (
+    <>
+      <div ref={start} aria-hidden="true" />
+      <div
+        ref={controls}
+        className="atlasIndex"
+        role="group"
+        aria-label="Filter walkthroughs by category"
+      >
+        {['', ...categories].map((name) => {
+          const Icon = name ? (topics[name] ?? Server) : LayoutGrid;
+          return (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={category === name}
+              aria-controls="atlas-results"
+              onClick={() => choose(name)}
+            >
+              <Icon aria-hidden="true" size={18} />
+              <span>{name || 'All'}</span>
+              <b>{name ? (counts.get(name) ?? 0) : items.length}</b>
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+function Directory({ cards, tile }) {
+  return categories.map((name) => {
+    const Icon = topics[name] ?? Server;
+    const items = cards.filter((c) => c.category === name);
+    return (
+      <section key={name} className="atlasTopic" aria-label={name}>
+        <div className="topicHeading">
+          <h2>
+            <Icon aria-hidden="true" size={21} />
+            {name} <span>{items.length}</span>
+          </h2>
+        </div>
+        <div className="shelf">
+          {items.map((c) => tile(c, c === library[0]))}
+        </div>
+      </section>
+    );
+  });
+}
+
 const Code = lazy(() => import('./Code'));
 export function CopyText({ text, label = 'Copy' }) {
   const [msg, set] = useState('');
@@ -30,10 +195,11 @@ export function CopyText({ text, label = 'Copy' }) {
     </button>
   );
 }
-export function Assistant({ c, item, run }) {
+export function Assistant({ c, item, run, investigationState }) {
+  const [submitted, submit] = useState('');
   const [q, set] = useState('');
-  const cause = run?.suggestions.find((s) => s.kind === 'cause');
-  const action = run?.suggestions.find((s) => s.kind === 'action');
+  const cause = run?.suggestions?.find((s) => s.kind === 'cause');
+  const action = run?.suggestions?.find((s) => s.kind === 'action');
 
   const questions = c
     ? {
@@ -43,19 +209,21 @@ export function Assistant({ c, item, run }) {
         'What is a safer fix?': c.fix + ' ' + c.risk,
         'How do I verify it?': c.verify,
         'What should I monitor?': c.prevent,
-        'Explain the code': c.language + ' · ' + c.fix + ' ' + c.risk,
+        'Explain the code': c.file + ' · ' + c.fix + ' ' + c.risk,
+        'What is normal?': c.normal,
+        ...(c.rollback && { 'How do I roll back?': c.rollback }),
       }
     : {
         'Observed facts': item.description,
         'Historical evidence':
           run?.records
-            .map(
+            ?.map(
               (r) =>
                 r.incidentId +
                 ' · ' +
                 r.historicalResolution +
                 ' · ' +
-                r.matched.join(', '),
+                (r.matched || []).join(', '),
             )
             .join(' / ') || 'No saved matches.',
         Hypothesis:
@@ -66,81 +234,137 @@ export function Assistant({ c, item, run }) {
           : 'No recommendation saved. Investigate before making a change.',
         'Why does this history apply?':
           cause?.evidence
-            .map(
+            ?.map(
               (e) =>
                 e.incidentId +
                 ' · ' +
                 e.relevance +
                 ' Matched ' +
-                (e.matched.join(', ') || 'service'),
+                ((e.matched || []).join(', ') || 'service'),
             )
             .join(' / ') || 'No historical citation for this hypothesis.',
         'Verify next':
-          run?.suggestions[0]?.verification ||
+          run?.suggestions?.[0]?.verification ||
           'Compare logs with a healthy release.',
         'Verified outcome':
           item.status === 'resolved'
             ? item.outcome
             : 'Pending human verification.',
       };
+  const ask = (
+    <form
+      className="ask"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const text = e.currentTarget.question.value.trim();
+        submit(text);
+        const query = text.toLowerCase();
+        const options = c
+          ? [
+              [/normal|healthy|baseline/, 7],
+              [/rollback|roll back|revert/, 8],
+              [/why|cause|happen/, 0],
+              [/log|error|message/, 1],
+              [/first|check|debug/, 2],
+              [/fix|safe|alternat|remedi/, 3],
+              [/verif|test/, 4],
+              [/monitor|prevent/, 5],
+              [/code|snippet/, 6],
+            ]
+          : [
+              [/fact|observ|symptom/, 0],
+              [/evidence|previous/, 1],
+              [/cause|happen/, 2],
+              [/fix|remedi/, 3],
+              [/history|match|appl/, 4],
+              [/verif|check|next/, 5],
+              [/outcome|resolved/, 6],
+            ];
+        const hit = options.find(([regex]) => regex.test(query));
+        set((hit && Object.keys(questions)[hit[1]]) || 'unknown');
+      }}
+    >
+      <input
+        aria-label="Ask about the incident"
+        name="question"
+        placeholder="What should I check?"
+        required
+        maxLength={180}
+      />
+      <button className={item ? 'primary' : undefined}>Ask</button>
+    </form>
+  );
+  const prompts = Object.keys(questions).map((x) => (
+    <button
+      key={x}
+      aria-pressed={x === q}
+      onClick={() => {
+        submit('');
+        set(x);
+      }}
+    >
+      {x}
+    </button>
+  ));
+  const unsupported = q === 'unknown';
+  const answer = unsupported
+    ? 'No supported answer in this report. Choose a question above.'
+    : questions[q];
+  if (item) {
+    return (
+      <section className="box incidentGuide" aria-labelledby="askTitle">
+        <header>
+          <h2 id="askTitle">Ask about this incident</h2>
+          <small>{run?.mode || 'WORKSPACE · LOCAL'}</small>
+        </header>
+        <div
+          role="group"
+          aria-label="Quick questions"
+          className="quickQuestions"
+        >
+          {prompts}
+        </div>
+        {ask}
+        <div
+          role="status"
+          aria-atomic="true"
+          className="reportAnswer"
+          data-error={unsupported || investigationState === 'error'}
+        >
+          <strong>
+            {submitted ||
+              (unsupported ? 'Enter a question' : q || 'Report answers')}
+          </strong>
+          {submitted && !unsupported && submitted !== q && <small>{q}</small>}
+          {investigationState === 'error' && (
+            <strong>
+              Investigation could not refresh. Answers use the last available
+              report. Try Investigate incident again.
+            </strong>
+          )}
+          <p>
+            {investigationState === 'loading'
+              ? 'Updating the investigation…'
+              : !q
+                ? 'Select a prompt or ask a question about this report.'
+                : answer || 'No answer recorded for this question.'}
+          </p>
+        </div>
+        <small>
+          From this report{run ? ' and saved investigation' : ''} · Advisory
+          only
+        </small>
+      </section>
+    );
+  }
   return (
     <section className="guide">
-      <small>
-        {c ? 'LOCAL · EDUCATIONAL' : run?.mode || 'WORKSPACE · LOCAL'}
-      </small>
+      <small>LOCAL · EDUCATIONAL</small>
       <h2>Ask about this incident</h2>
-      {Object.keys(questions).map((x) => (
-        <button key={x} aria-pressed={x === q} onClick={() => set(x)}>
-          {x}
-        </button>
-      ))}
-      <form
-        className="ask"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const query = e.currentTarget.question.value.trim().toLowerCase();
-          const options = c
-            ? [
-                [/why|cause|happen/, 0],
-                [/log|error|message/, 1],
-                [/first|check|debug/, 2],
-                [/fix|safe|alternat|remedi/, 3],
-                [/verif|test/, 4],
-                [/monitor|prevent/, 5],
-                [/code|snippet/, 6],
-              ]
-            : [
-                [/fact|observ|symptom/, 0],
-                [/evidence|previous/, 1],
-                [/cause|happen/, 2],
-                [/fix|remedi/, 3],
-                [/history|match|appl/, 4],
-                [/verif|check|next/, 5],
-                [/outcome|resolved/, 6],
-              ];
-          const hit = options.find(([regex]) => regex.test(query));
-          set(hit ? Object.keys(questions)[hit[1]] : 'unknown');
-        }}
-      >
-        <input
-          aria-label="Ask about the incident"
-          name="question"
-          placeholder="What should I check?"
-          required
-          maxLength={180}
-        />
-        <button>Ask</button>
-      </form>
-      <p role="status">
-        {q === 'unknown'
-          ? 'No supported answer in this report. Choose a question above.'
-          : questions[q]}
-      </p>
-      <small>
-        {c
-          ? 'From this walkthrough · No AI request'
-          : 'From this report and saved investigation · Advisory only'}
-      </small>
+      {prompts}
+      {ask}
+      <p role="status">{answer}</p>
+      <small>From this walkthrough · No AI request</small>
     </section>
   );
 }
@@ -148,119 +372,184 @@ function Learning({ c, p, save, link }) {
   useEffect(() => {
     save(c.id, { view: true });
   }, [c.id]);
-  const related = library.filter((x) => x !== c && x.category === c.category);
+  const related = relatedTo(c);
+  const [mode, change] = useState('Observe');
+  const [draft, setDraft] = useState();
+  const investigate = mode === 'Investigate';
+  const modes = useRef();
+  const resolve = () => {
+    change('Resolve');
+    modes.current.focus();
+  };
   return (
     <div className="lesson">
       <div className="line">
         <Link to={link()}>← Incident Atlas</Link>
-        <Save {...{ c, p, save }} />
+        <Save {...{ c, p, save }} concealTitle={investigate} />
         <CopyText
           label="Copy link"
           text={location.origin + '/demo/lesson/' + c.id}
         />
-        <a
-          className="btn"
-          download={c.id + '.txt'}
-          href={
-            'data:text/plain;charset=utf-8,' +
-            encodeURIComponent(
-              [
-                'Educational example',
-                c.title,
-                c.symptom,
-                c.log,
-                c.cause,
-                c.check,
-                c.fix,
-                c.code,
-                c.verify,
-                c.prevent,
-                c.risk,
-                c.ref,
-              ].join('\n\n'),
-            )
-          }
-        >
-          <Download /> Summary
-        </a>
+        {!investigate && (
+          <a
+            className="btn"
+            download={c.id + '.txt'}
+            href={
+              'data:text/plain;charset=utf-8,' +
+              encodeURIComponent(
+                [
+                  'Educational example',
+                  c.title,
+                  c.symptom,
+                  c.log,
+                  c.cause,
+                  c.check,
+                  c.fix,
+                  c.requires,
+                  c.code,
+                  c.verify,
+                  c.prevent,
+                  c.risk,
+                  c.rollback,
+                  c.ref,
+                ]
+                  .filter(Boolean)
+                  .join('\n\n'),
+              )
+            }
+          >
+            <Download /> Summary
+          </a>
+        )}
       </div>
       <small>
-        EDUCATIONAL / {c.category} / {c.tech}
+        EDUCATIONAL / {c.category} {c.number} / {c.tech} / {c.difficulty}
       </small>
-      <h1 className="headline">{c.title}</h1>
-      <div className="spread">
-        <Player c={c} />
-        <Assistant c={c} />
-      </div>
-      <div className="spread">
-        <div>
-          {[
-            ['Symptoms', c.symptom],
-            ['Root cause', c.cause],
-            ['Investigation', c.check],
-            ['Evidence · sample log', c.log],
-            ['Resolution', c.fix],
-          ].map(([key, v]) => (
-            <div key={key} className="entry">
-              <h3>{key}</h3>
-              {key.startsWith('Evidence') ? <pre>{v}</pre> : <p>{v}</p>}
-            </div>
-          ))}
-          <Suspense fallback={<div className="bones" />}>
-            <Code c={c} />
-          </Suspense>
-          <div className="line">
-            <a href={c.ref} target="_blank" rel="noreferrer">
-              Read documentation ↗
-            </a>
-            <CopyText text={c.ref} label="Copy reference" />
-          </div>
-        </div>
-        <section className="notes">
-          <h2>Study notes</h2>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              save(c.id, { note: e.target.note.value });
-            }}
-          >
-            <label>
-              Personal notes
-              <textarea
-                key={p?.lesson}
-                name="note"
-                defaultValue={p?.note}
-                maxLength="3000"
-                rows="5"
-                placeholder="What would you check first?"
-              />
-            </label>
-            <button>Save note</button>
-          </form>
+      <h1 className="headline">
+        {investigate ? 'Investigate the failure' : c.title}
+      </h1>
+      <div className="studyModes" role="group" aria-label="Learning mode">
+        {['Observe', 'Investigate', 'Resolve'].map((m) => (
           <button
-            className="primary"
-            aria-pressed={!!p?.completed}
-            onClick={() => save(c.id, { completed: !p?.completed })}
+            key={m}
+            ref={m === 'Resolve' ? modes : null}
+            aria-pressed={m === mode}
+            onClick={() => change(m)}
           >
-            <Check />
-            {p?.completed ? 'Walkthrough completed' : 'Complete walkthrough'}
+            {m}
           </button>
-          <h3>Related incidents</h3>
-          {related.map((x) => (
-            <Link key={x.id} to={link('lesson', x.id)}>
-              {x.title} ↗
-            </Link>
-          ))}
-        </section>
+        ))}
+        <small>{labs[c.id] ? 'Interactive lab' : 'Guided resolution'}</small>
       </div>
+      {investigate ? (
+        <Investigate c={c} alternatives={related} resolve={resolve} />
+      ) : (
+        <>
+          {mode === 'Observe' ? (
+            <div className="spread">
+              <Player c={c} />
+              <Assistant c={c} />
+            </div>
+          ) : labs[c.id] ? (
+            <Lab c={c} />
+          ) : (
+            <section className="caseStudy">
+              <div>
+                <small>Guided resolution</small>
+                <h2>Confirm the cause</h2>
+                <p>{c.check}</p>
+                <pre>{c.log}</pre>
+              </div>
+              <div>
+                <h2>Apply and verify</h2>
+                <p>{c.fix}</p>
+                <p>{c.verify}</p>
+              </div>
+            </section>
+          )}
+          <div className="spread">
+            <div>
+              {mode === 'Observe' &&
+                [
+                  ['Symptoms', c.symptom],
+                  ['Root cause', c.cause],
+                  ['Investigation', c.check],
+                  ['Evidence · sample log', c.log],
+                  ['Resolution', c.fix],
+                ].map(([key, v]) => (
+                  <div key={key} className="entry">
+                    <h3>{key}</h3>
+                    {key.startsWith('Evidence') ? <pre>{v}</pre> : <p>{v}</p>}
+                  </div>
+                ))}
+              {mode === 'Resolve' && labs[c.id] && (
+                <div className="entry">
+                  <h3>Reference resolution</h3>
+                  <p>{c.fix}</p>
+                </div>
+              )}
+              <Suspense fallback={<div className="bones" />}>
+                <Code c={c} />
+              </Suspense>
+              <div className="line">
+                <a href={c.ref} target="_blank" rel="noreferrer">
+                  Read documentation ↗
+                </a>
+                <CopyText text={c.ref} label="Copy reference" />
+              </div>
+            </div>
+            <section className="notes">
+              <h2>Study notes</h2>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  save(c.id, { note: e.target.note.value });
+                }}
+              >
+                <label>
+                  Personal notes
+                  <textarea
+                    key={p?.lesson}
+                    name="note"
+                    value={draft ?? p?.note ?? ''}
+                    onChange={(e) => setDraft(e.target.value)}
+                    maxLength="3000"
+                    rows="5"
+                    placeholder="What would you check first?"
+                  />
+                </label>
+                <button>Save note</button>
+              </form>
+              <button
+                className="primary"
+                aria-pressed={!!p?.completed}
+                onClick={() => save(c.id, { completed: !p?.completed })}
+              >
+                <Check />
+                {p?.completed
+                  ? 'Walkthrough completed'
+                  : 'Complete walkthrough'}
+              </button>
+              <h3>Related incidents</h3>
+              {related.slice(0, 4).map((x) => (
+                <Link key={x.id} to={link('lesson', x.id)}>
+                  {x.title} ↗
+                </Link>
+              ))}
+            </section>
+          </div>
+        </>
+      )}
     </div>
   );
 }
-function Save({ c, p, save }) {
+function Save({ c, p, save, concealTitle }) {
   return (
     <button
       className="save"
-      aria-label={'Bookmark ' + c.title}
+      aria-label={
+        concealTitle ? 'Bookmark this walkthrough' : 'Bookmark ' + c.title
+      }
       aria-pressed={!!p?.saved}
       onClick={() => save(c.id, { saved: !p?.saved })}
     >
@@ -275,32 +564,56 @@ function highlight(value, q) {
     .split(new RegExp('(' + a.join('|') + ')', 'ig'))
     .map((part, i) => (i % 2 ? <mark key={i}>{part}</mark> : part));
 }
-export function Tile({ c, p, save, to, feature, q = '' }) {
+function NearPreview({ c }) {
+  const ref = useRef();
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { rootMargin: '320px 0px' },
+    );
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div className="tilePreview" ref={ref} aria-hidden="true">
+      {visible && <Preview c={c} compact />}
+    </div>
+  );
+}
+
+export function Tile({ c, p, save, to, feature, grouped, q = '' }) {
+  const Heading = grouped ? 'h3' : 'h2';
   return (
     <article className={'tile ' + (feature ? 'feature' : '')}>
       <Link
         to={to}
         onClick={(e) => {
           if (!reduced())
-            e.currentTarget.querySelector('.poster').style.viewTransitionName =
-              'walkthrough';
+            e.currentTarget.querySelector(
+              '.tilePreview',
+            ).style.viewTransitionName = 'walkthrough';
         }}
         viewTransition={!reduced()}
       >
-        <Preview c={c} compact={!feature} />
+        <NearPreview c={c} />
         <div className="blurb">
-          <small>
-            {feature ? 'FEATURED  /  ' : ''}EDUCATIONAL · {c.number}
+          <small className="lessonMeta">
+            <span>
+              {feature ? 'Featured · ' : ''}
+              {c.number}
+            </span>
+            <span className="topicMeta">
+              {c.category} / {c.tech} / {c.difficulty}
+            </span>{' '}
+            {labs[c.id] && <span>Lab</span>}
           </small>
-          <h2>{highlight(c.title, q)}</h2>
+          <Heading>{highlight(c.title, q)}</Heading>
           <p>{highlight(c.symptom, q)}</p>
-          <small>
-            {c.category} / {c.tech} / {c.difficulty}
-          </small>
-          <b>
-            Open walkthrough <ArrowUpRight />
-          </b>
         </div>
+        <b>
+          Open walkthrough <ArrowUpRight />
+        </b>
       </Link>
       {save && <Save {...{ c, p, save }} />}
     </article>
@@ -315,6 +628,8 @@ export default function Atlas({ ctx }) {
     [q, search] = useState(''),
     [category, cat] = useState(''),
     [technology, tech] = useState(''),
+    [difficulty, level] = useState(''),
+    [path, track] = useState(''),
     [mode, show] = useState('Explore'),
     [hits, results] = useState([]),
     [recent, setRecent] = useState([]);
@@ -393,25 +708,57 @@ export default function Atlas({ ctx }) {
     .sort((a, b) => b.viewed - a.viewed)
     .find((x) => x.viewed);
   const last = library.find((x) => x.id === lesson?.lesson);
-  const cards = rank(q).filter(
+  const source = mode === 'Recommended' && last ? relatedTo(last) : library;
+  const matches = rank(q, source).filter(
     (c) =>
-      (!category || category === c.category) &&
       (!technology || technology === c.tech) &&
-      (mode === 'Explore' ||
+      (!difficulty || difficulty === c.difficulty) &&
+      (!path || paths[path].includes(c.id)) &&
+      ((mode === 'Labs' && labs[c.id]) ||
+        mode === 'Explore' ||
         (mode === 'Saved' && progress[c.id]?.saved) ||
         (mode === 'Recently viewed' && progress[c.id]?.viewed) ||
         (mode === 'Completed' && progress[c.id]?.completed) ||
-        (mode === 'Recommended' &&
-          (!last || last.category === c.category) &&
-          last !== c)),
+        mode === 'Recommended'),
   );
+  const cards = category
+    ? matches.filter((c) => c.category === category)
+    : matches;
   if (mode === 'Recently viewed')
     cards.sort((a, b) => progress[b.id].viewed - progress[a.id].viewed);
-  const featured = !q && !category && !technology && mode === 'Explore';
+  else if (path && !q)
+    cards.sort((a, b) => paths[path].indexOf(a.id) - paths[path].indexOf(b.id));
+  const filtered = !!(q || category || technology || difficulty || path);
+  const featured = !filtered && mode === 'Explore';
+  const emptyText = {
+    Saved: 'Bookmark a walkthrough in Explore to keep it here.',
+    Completed:
+      'Open a walkthrough and select Complete walkthrough to record your progress.',
+    'Recently viewed': 'Open a walkthrough in Explore to start your history.',
+    Recommended: 'Explore another category to find related walkthroughs.',
+  };
+  function clearFilters() {
+    type('');
+    search('');
+    cat('');
+    tech('');
+    level('');
+    track('');
+    results([]);
+    list.current.querySelector('input[type="search"]').focus();
+  }
   const tile = (c, feature = false) => (
     <Tile
       key={c.id}
-      {...{ c, feature, p: progress[c.id], save, to: link('lesson', c.id), q }}
+      {...{
+        c,
+        feature,
+        grouped: featured,
+        p: progress[c.id],
+        save,
+        to: link('lesson', c.id),
+        q,
+      }}
     />
   );
   const history = q
@@ -448,7 +795,7 @@ export default function Atlas({ ctx }) {
       onKeyDown={(e) => {
         if (
           !['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key) ||
-          e.target.tagName === 'SELECT'
+          !e.target.matches('input[type=search], .tile a, .historyItem')
         )
           return;
         const links = [
@@ -467,19 +814,56 @@ export default function Atlas({ ctx }) {
         ]?.focus();
       }}
     >
-      <div className="find">
-        <Search />
-        <input
-          aria-label="Search incidents"
-          type="search"
-          value={query}
-          maxLength={160}
-          placeholder="Why is my MongoDB query slow?"
-          onChange={(e) => type(e.target.value)}
-        />
+      <p className="atlasScope" id="atlas-scope">
+        Search walkthroughs and workspace history. Try{' '}
+        <strong>auth countdown</strong> or <strong>backend redis</strong>.
+        Filters apply only to walkthroughs.
+      </p>
+      <div className="atlasQuery">
+        <div className="find">
+          <Search />
+          <input
+            aria-label="Search walkthroughs and workspace history"
+            aria-describedby="atlas-scope"
+            type="search"
+            value={query}
+            maxLength={160}
+            placeholder="Search walkthroughs"
+            onChange={(e) => type(e.target.value)}
+          />
+        </div>
+        <select
+          aria-label="Filter walkthroughs by technology"
+          value={technology}
+          onChange={(e) => tech(e.target.value)}
+        >
+          <option value="">All technologies</option>
+          {[...new Set(library.map((c) => c.tech))].sort().map((name) => (
+            <option key={name}>{name}</option>
+          ))}
+        </select>
+        <select
+          aria-label="Filter walkthroughs by difficulty"
+          value={difficulty}
+          onChange={(e) => level(e.target.value)}
+        >
+          <option value="">All levels</option>
+          <option>Core</option>
+          <option>Advanced</option>
+        </select>
+        <select
+          aria-label="Suggested learning path"
+          value={path}
+          onChange={(e) => track(e.target.value)}
+        >
+          <option value="">Learning paths</option>
+          {Object.keys(paths).map((name) => (
+            <option key={name}>{name}</option>
+          ))}
+        </select>
       </div>
       {recent.length > 0 && !query && (
-        <div className="line">
+        <div className="line recentQueries">
           Recent{' '}
           {recent.map((x) => (
             <button key={x} onClick={() => type(x)}>
@@ -488,9 +872,10 @@ export default function Atlas({ ctx }) {
           ))}
         </div>
       )}
-      <div className="line filters">
+      <div className="line filters" role="group" aria-label="Walkthrough views">
         {[
           'Explore',
+          'Labs',
           'Saved',
           'Recently viewed',
           'Recommended',
@@ -500,28 +885,57 @@ export default function Atlas({ ctx }) {
             {x}
           </button>
         ))}
-        {[
-          ['category', category, cat],
-          ['tech', technology, tech],
-        ].map(([field, value, change]) => (
-          <select
-            key={field}
-            aria-label={field}
-            value={value}
-            onChange={(e) => change(e.target.value)}
-          >
-            <option value="">
-              All {field === 'tech' ? 'technologies' : 'categories'}
-            </option>
-            {[...new Set(library.map((x) => x[field]))].sort().map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-        ))}
       </div>
-      {featured && tile(cards.shift(), true)}
+      <CategoryFilters items={matches} category={category} select={cat} />
+      <div className="atlasSummary">
+        <strong role="status" aria-atomic="true">
+          {cards.length} {cards.length === 1 ? 'walkthrough' : 'walkthroughs'}
+          {category && ' in ' + category}
+          {featured ? ' including 1 featured' : ''}
+        </strong>
+        {filtered && cards.length > 0 && (
+          <button onClick={clearFilters}>Clear filters</button>
+        )}
+        {(q || featured) && <a href="#atlas-history">Workspace history</a>}
+      </div>
+      <div id="atlas-results" key={category}>
+        {featured ? (
+          <Directory cards={cards} tile={tile} />
+        ) : cards.length ? (
+          <div className="shelf">{cards.map((c) => tile(c))}</div>
+        ) : (
+          <section className="atlasEmpty">
+            {mode === 'Saved' && !filtered ? <Bookmark /> : <Search />}
+            <h2>
+              {filtered
+                ? 'No matching walkthroughs'
+                : mode === 'Saved'
+                  ? 'No saved walkthroughs'
+                  : mode === 'Completed'
+                    ? 'No completed walkthroughs'
+                    : mode === 'Recently viewed'
+                      ? 'No recent walkthroughs'
+                      : 'No recommendations yet'}
+            </h2>
+            <p>
+              {filtered
+                ? 'Try a different search or clear the filters in this view.'
+                : emptyText[mode]}
+            </p>
+            <button
+              className="primary"
+              onClick={() => {
+                if (!filtered) show('Explore');
+                clearFilters();
+              }}
+            >
+              {filtered ? 'Clear filters' : 'Explore walkthroughs'}
+            </button>
+          </section>
+        )}
+      </div>
       {(q || featured) && (
-        <div className="history">
+        <div className="history" id="atlas-history" tabIndex={-1}>
           {group('Workspace history', history)}
           {group(
             'Recently resolved',
@@ -530,17 +944,6 @@ export default function Atlas({ ctx }) {
               .sort((a, b) => b.resolvedAt - a.resolvedAt),
           )}
         </div>
-      )}
-      <h2>
-        {featured ? 'Explore the collection' : mode}{' '}
-        <small>{cards.length} walkthroughs</small>
-      </h2>
-      <div className="shelf">{cards.map((c) => tile(c))}</div>
-      {!cards.length && (
-        <p>
-          No educational matches. Try another technology or save a walkthrough
-          from Explore.
-        </p>
       )}
     </div>
   );

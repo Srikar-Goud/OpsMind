@@ -1,0 +1,165 @@
+.siteShell .atlasShow {
+  --jacket: clamp(160px, 12.8vw, 320px);
+  --gap: calc(var(--jacket) * 0.145);
+  padding: clamp(64px, 6vw, 128px) 0;
+  text-align: center;
+  color: var(--ink);
+}
+.field .atlasShow h2 {
+  font:
+    590 clamp(42px, 3.8vw, 84px)/1.05 'Inter Variable',
+    sans-serif;
+  letter-spacing: -0.06em;
+  margin: 0 0 22px;
+}
+.field .allCases {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 99px;
+  min-height: 46px;
+  padding: 0 23px;
+  color: var(--ink);
+  font-weight: 540;
+  font-size: 15px;
+}
+.field .allCases:hover {
+  color: var(--bg);
+  background: var(--ink);
+}
+.field .atlasArc {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: var(--gap);
+  width: 100%;
+  padding-inline: calc((100% - var(--jacket)) / 2);
+  height: calc(var(--jacket) * 2.38);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+
+  scrollbar-width: none;
+  user-select: none;
+}
+.field .atlasArc::before,
+.field .atlasArc::after {
+  content: '';
+  flex: 0 0 calc(var(--total) * (var(--jacket) + var(--gap)) - var(--gap));
+}
+.field .atlasArc::-webkit-scrollbar {
+  display: none;
+}
+
+.field .atlasArc.pulling * {
+  cursor: grabbing;
+}
+.field .caseJacket {
+  flex: 0 0 var(--jacket);
+
+  container-type: inline-size;
+}
+.field .caseJacket > a {
+  background: var(--stock);
+  color: var(--print);
+  position: relative;
+  display: block;
+  text-align: left;
+  aspect-ratio: 0.69;
+  overflow: hidden;
+  border-radius: 8cqw;
+  transition:
+    translate 0.32s ease,
+    scale 0.32s ease,
+    box-shadow 0.32s ease;
+}
+.field .caseJacket strong {
+  display: block;
+  position: relative;
+  z-index: 1;
+  padding: 8cqw 7cqw;
+  font:
+    670 12.2cqw/1.07 'Inter Variable',
+    sans-serif;
+  letter-spacing: -0.052em;
+  text-wrap: balance;
+}
+.field .coverArt {
+  position: absolute;
+  inset: auto 0 0;
+  aspect-ratio: 1;
+  background: var(--sheet) var(--crop) / var(--size) auto no-repeat;
+  mask-image: linear-gradient(transparent, black 9%);
+}
+.field .caseDiagram {
+  position: absolute;
+  inset: auto 0 0;
+  aspect-ratio: 1;
+  display: grid;
+  align-items: center;
+  background: var(--bg);
+  animation: turnPage 0.35s ease both;
+}
+.field .caseDiagram .poster {
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+@keyframes turnPage {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.field .caseJacket a:is(:hover, :focus-visible) {
+  translate: 0 -3%;
+  box-shadow: 0 16px 24px #0002;
+}
+.field .caseNotes {
+  display: grid;
+
+  align-items: center;
+  gap: 20px;
+  width: min(90%, 840px);
+  margin: 0 auto;
+  min-height: 106px;
+}
+.field .caseNotes strong {
+  font-size: 19px;
+  letter-spacing: -0.03em;
+}
+.field .caseNotes p {
+  margin: 6px 0;
+  line-height: 1.45;
+}
+.field .caseNotes small {
+  color: var(--soft);
+}
+@media (max-width: 720px) {
+  .siteShell .atlasShow {
+    --jacket: clamp(156px, 49vw, 215px);
+    --gap: 18px;
+  }
+  .field .atlasArc {
+    height: calc(var(--jacket) * 2.18);
+  }
+  .field .caseNotes {
+    min-height: 130px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce) .field .caseJacket > a:active,
+  html:not(.reduce) .field .caseJacket.lifted > a,
+  html:not(.reduce) .field .evidenceDeck button.lifted {
+    translate: 0 -12px;
+    scale: 1.045;
+    box-shadow: 0 18px 34px #0004, 0 0 0 2px var(--accent);
+  }
+}
+
+.field .atlasArc:not([data-art]) .coverArt { background-image: none; }

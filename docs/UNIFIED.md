@@ -8,6 +8,12 @@ The authenticated product still requires an Express 5 Node process and PostgreSQ
 
 [Vercel Express](https://vercel.com/docs/frameworks/backend/express) supports a single function, with a standard 250 MB uncompressed bundle limit. It is not a drop-in deployment of this process. The server expects a trusted edge header, and optional recovery sends mail after the response. A serverless conversion would need trusted IP forwarding, verified function lifetime and cancellation handling. No authenticated function deployment is asserted. [Hobby](https://vercel.com/docs/plans/hobby) lists 4 active CPU hours, 360 GB-hours of provisioned memory, one million invocations and 100 GB fast transfer. Use an eligible personal portfolio account only. [Netlify Free](https://www.netlify.com/pricing/) lists a 300-credit cap. Do not enable paid overages. Recheck plan eligibility before linking a target. This branch provisions no database or site.
 
+## Static editorial preview
+
+See the [HTTP inventory](API_INVENTORY.md) for the server boundary. For the existing Vercel project with Root Directory set to frontend, enable access to source files outside that directory in project settings. The parent lockfile, workspace packages and shared source are required. frontend/vercel.json runs the install at repository root and builds inside frontend with output dist. For projects using repository root instead, vercel.json builds the frontend workspace and publishes frontend/dist. Check dashboard overrides before any approved preview. Both configurations set VITE_DEMO_ONLY=true, keep API, probe and file paths out of SPA fallback and disable automatic Git deployments from design/opsmind-editorial. No private environment values are needed.
+
+After an approved deployment verify a fresh request and refresh on /demo/incidents/INC-042, /login and /demo/lesson/pool. Check that /api/me and a missing static asset return no app shell. The local fallback regression test cannot validate Vercel routing or project settings. See [monorepos](https://vercel.com/docs/monorepos), [project configuration](https://vercel.com/docs/project-configuration/vercel-json) and [Git deployment controls](https://vercel.com/docs/project-configuration/git-configuration).
+
 ## Reproduce
 
 Use Node 24. Browser tests default to Playwright Chromium. Set CHROMIUM_PATH for a locally installed Chromium.

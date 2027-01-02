@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import Preferences from './PreferencesPanel';
 import { Field } from './common';
 import { Editor, List, date } from './Pages';
 export function Replay({ ctx }) {
@@ -22,28 +23,35 @@ export function Replay({ ctx }) {
   const event = events[step] || events.at(-1);
   return (
     <section className="box replay">
-      <h3>Incident replay</h3>
-      <p>
-        Event {step + 1} of {events.length} · fixed intervals
-      </p>
-      <div key={event.id} className="enter">
+      <header>
+        <h2>Incident replay</h2>
+        <small>
+          Event {step + 1} of {events.length} ·{' '}
+          {events.length === 1
+            ? 'Playback requires a second event'
+            : 'Fixed intervals'}
+        </small>
+      </header>
+      <div key={event.id} className="enter" role="status">
         <strong>{event.action}</strong>
         <p>
           {date(event.created)} ·{' '}
           {ctx.data.members.find((m) => m.id === event.actor)?.name ||
             event.actor}{' '}
-          · {event.status}
+          {event.status && '· ' + event.status}
         </p>
       </div>
       <input
         type="range"
         aria-label="Timeline"
+        aria-valuetext={`Event ${step + 1} of ${events.length}`}
+        disabled={events.length === 1}
         min="0"
         max={events.length - 1}
         value={step}
         onChange={(e) => set(+e.target.value)}
       />
-      <div className="row">
+      <div className="replayControls" role="group" aria-label="Replay controls">
         <button
           disabled={events.length === 1}
           onClick={() => {
@@ -61,7 +69,7 @@ export function Replay({ ctx }) {
             set(step - 1);
           }}
         >
-          ←
+          Previous
         </button>
         <button
           aria-label="Next event"
@@ -71,18 +79,22 @@ export function Replay({ ctx }) {
             set(step + 1);
           }}
         >
-          →
+          Next
         </button>
-        <select
-          aria-label="Playback speed"
-          onChange={(e) => rate(+e.target.value)}
-        >
-          {[1, 2, 4].map((v) => (
-            <option key={v} value={v}>
-              {v}×
-            </option>
-          ))}
-        </select>
+        <label>
+          Speed
+          <select
+            disabled={events.length === 1}
+            aria-label="Playback speed"
+            onChange={(e) => rate(+e.target.value)}
+          >
+            {[1, 2, 4].map((v) => (
+              <option key={v} value={v}>
+                {v}×
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
       <details>
         <summary>Timeline · {events.length}</summary>
@@ -114,7 +126,21 @@ function MapView({ ctx }) {
     data.incident.filter((i) =>
       i.serviceId ? i.serviceId === s.id : i.service === s.name,
     );
-  const height = items.length > 6 ? Math.ceil(items.length / 3) * 138 : 430;
+  const graph = useRef(null);
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) =>
+      setNarrow(entry.contentRect.width < 540),
+    );
+    observer.observe(graph.current);
+    return () => observer.disconnect();
+  }, []);
+  const width = narrow ? 340 : 720;
+  const height = narrow
+    ? items.length * 100
+    : items.length > 6
+      ? Math.ceil(items.length / 3) * 138
+      : 308;
   const point = (e) =>
     new DOMPoint(e.clientX, e.clientY).matrixTransform(
       e.currentTarget.getScreenCTM().inverse(),
@@ -125,33 +151,33 @@ function MapView({ ctx }) {
       Offline: 'var(--bad)',
       Healthy: 'var(--good)',
     })[s.health] || 'var(--soft)';
-  const coords = (i) =>
-    items.length === 1
-      ? [360, 215]
-      : items.length > 6
-        ? [120 + (i % 3) * 240, 69 + 138 * Math.floor(i / 3)]
-        : [
-            360 + 235 * Math.cos((i * 2 * Math.PI) / items.length),
-            215 + 152 * Math.sin((i * 2 * Math.PI) / items.length),
-          ];
+  function coords(i) {
+    if (items.length === 1) return [width / 2, height / 2];
+    if (narrow) return [108, 50 + 100 * i];
+    if (items.length > 6)
+      return [120 + (i % 3) * 240, 69 + 138 * Math.floor(i / 3)];
+    const angle = (i * 2 * Math.PI) / items.length;
+    return [360 + 248 * Math.cos(angle), height / 2 + 110 * Math.sin(angle)];
+  }
   const edit = panel === 'Edit service' ? selected : null;
   return (
     <div className="stack">
-      <div className="row">
-        <p>Manually configured health · arrows point to dependencies</p>
+      <div className="mapTools">
         {!viewer && (
-          <button onClick={() => setPanel('New service')}>New service</button>
+          <button className="primary" onClick={() => setPanel('New service')}>
+            New service
+          </button>
         )}
-      </div>
-      <div className="box">
-        <div className="actionsSmall">
+        <div className="actionsSmall" role="group" aria-label="Map zoom">
           <button
+            disabled={scale >= 3}
             aria-label="Zoom in"
             onClick={() => zoom(Math.min(3, scale + 0.25))}
           >
             +
           </button>
           <button
+            disabled={scale <= 0.5}
             aria-label="Zoom out"
             onClick={() => zoom(Math.max(0.5, scale - 0.25))}
           >
@@ -166,10 +192,14 @@ function MapView({ ctx }) {
             Fit view
           </button>
         </div>
+        <p>Manual health · arrows point to dependencies</p>
+      </div>
+      <div className="box serviceGraph" ref={graph}>
         {items.length ? (
           <svg
             className="map"
-            viewBox={`0 0 720 ${height}`}
+            data-narrow={narrow}
+            viewBox={`0 0 ${width} ${height}`}
             aria-label="Service dependencies"
             onPointerDown={(e) => {
               e.currentTarget.setPointerCapture(e.pointerId);
@@ -199,7 +229,7 @@ function MapView({ ctx }) {
             <g
               transform={
                 'translate(' +
-                (pos[0] + 360 * (1 - scale)) +
+                (pos[0] + (width / 2) * (1 - scale)) +
                 ' ' +
                 (pos[1] + (height / 2) * (1 - scale)) +
                 ') scale(' +
@@ -213,6 +243,32 @@ function MapView({ ctx }) {
                   if (target === -1 || target === i) return null;
                   const [x, y] = coords(i),
                     [a, b] = coords(target);
+                  // Route around the single column instead of crossing intervening nodes.
+                  if (narrow && Math.abs(i - target) > 1) {
+                    const bend =
+                      255 + Math.min(115, 36 * (Math.abs(i - target) - 2));
+                    const offset = Math.sign(b - y) * 14;
+                    return (
+                      <path
+                        key={s.id + id}
+                        d={[
+                          'M207',
+                          y + offset,
+                          'C',
+                          bend,
+                          y + offset,
+                          bend,
+                          b - offset,
+                          210,
+                          b - offset,
+                        ].join(' ')}
+                        fill="none"
+                        markerEnd="url(#arrow)"
+                        stroke="var(--soft)"
+                        strokeWidth="2.5"
+                      />
+                    );
+                  }
                   // Intersect the ray from target to source with the node's padded bounds.
                   const k =
                     1 / Math.max(Math.abs(x - a) / 101, Math.abs(y - b) / 38);
@@ -258,14 +314,20 @@ function MapView({ ctx }) {
                     stroke={healthColor(s)}
                     strokeWidth={s.id === chosen ? 4 : 2}
                   />
-                  <text textAnchor="middle" fill="currentColor">
+                  <text
+                    y="-3"
+                    textAnchor="middle"
+                    fontSize={Math.min(18, 288 / s.name.length)}
+                    fontWeight="600"
+                    fill="currentColor"
+                  >
                     {s.name.slice(0, 20)}
                   </text>
                   <text
                     y="21"
                     textAnchor="middle"
                     fill={healthColor(s)}
-                    fontSize="13"
+                    fontSize="16"
                   >
                     {s.health} ·{' '}
                     {related(s).filter((i) => i.status !== 'resolved').length}{' '}
@@ -381,6 +443,7 @@ export function Books({ ctx, incident }) {
             <p>Manual procedures · no commands executed</p>
             {!viewer && (
               <button
+                className="primary"
                 onClick={() => {
                   set(null);
                   setPanel('Book');
@@ -504,14 +567,45 @@ export function Extras({ ctx }) {
             Workspace activity appears when an incident is reported or updated.
           </p>
         )}
-        {data.event.map((e) => (
-          <p key={e.id}>
-            {date(e.created)} ·{' '}
-            {data.members.find((m) => m.id === e.actor)?.name || e.actor} ·{' '}
-            {e.action}{' '}
-            <Link to={ctx.link('incidents', e.incidentId)}>{e.incidentId}</Link>
-          </p>
-        ))}
+        {data.event.length > 0 && (
+          <table className="activityLog" aria-label="Workspace activity">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Actor</th>
+                <th>Action</th>
+                <th>Incident</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.event.map((e) => (
+                <tr key={e.id}>
+                  <td data-label="Time">
+                    <time dateTime={new Date(e.created).toISOString()}>
+                      {date(e.created)}
+                    </time>
+                  </td>
+                  <td data-label="Actor">
+                    {data.members.find((m) => m.id === e.actor)?.name ||
+                      e.actor}
+                  </td>
+                  <td data-label="Action">
+                    <strong>{e.action}</strong>
+                  </td>
+                  <td data-label="Incident">
+                    {e.incidentId ? (
+                      <Link to={ctx.link('incidents', e.incidentId)}>
+                        {e.incidentId}
+                      </Link>
+                    ) : (
+                      '—'
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
     );
   if (page === 'integrations')
@@ -585,6 +679,7 @@ export function Extras({ ctx }) {
   };
   return (
     <div className="stack">
+      <Preferences />
       <section className="box">
         <h2>Members</h2>
         {data.members.map((m) => (

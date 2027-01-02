@@ -1,0 +1,367 @@
+.field .decodeLetter {
+  position: relative;
+}
+.field #headline .decodeLetter:is(:first-child, :nth-child(4)) {
+  color: #ff9659;
+}
+[data-theme='light']
+  .field
+  #headline
+  .decodeLetter:is(:first-child, :nth-child(4)) {
+  color: #c34810;
+}
+.field .decodeLetter[data-code] {
+  -webkit-text-fill-color: transparent;
+}
+.field .decodeLetter[data-code]::before {
+  content: attr(data-code);
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  scale: 0.88 1;
+  -webkit-text-fill-color: currentColor;
+}
+.field #workflow {
+  position: relative;
+  isolation: isolate;
+}
+.workflowBackdrop {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 100vw;
+  translate: -50% 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.workflowBackdrop > div {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.workflowFilm,
+.workflowBackdrop > div:after,
+.exposure {
+  position: absolute;
+  inset: 0;
+}
+.workflowFilm {
+  inset: -8% 0;
+  background: var(--paper);
+}
+.exposure {
+  opacity: 0;
+  background: url('/incident-light.png') 0% center/303% auto no-repeat;
+}
+.exposure.Recall {
+  background-position: 50% 35%;
+  background-size: 428% auto;
+}
+.exposure.Reflect {
+  background-position: 50% 60%;
+}
+.exposure.Reason {
+  background: url('/responder.png') center/cover;
+}
+.exposure.Learn {
+  background-position: 100% center;
+}
+.exposure[data-current='true'] {
+  opacity: 1;
+}
+.workflowBackdrop > div:after {
+  content: '';
+  background:
+    linear-gradient(var(--join), transparent min(22svh, 180px)),
+    linear-gradient(90deg, var(--bg), transparent 96%),
+    linear-gradient(
+      180deg,
+      var(--paper),
+      transparent 36%,
+      transparent 75%,
+      var(--paper)
+    );
+}
+[data-theme='light'] .workflowFilm {
+  opacity: 0.38;
+}
+.field #workflow .illustration,
+.field #workflow .stepsList {
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(14px);
+  border-radius: 18px;
+}
+.field #workflow .stepsList button {
+  padding-inline: clamp(16px, 2vw, 32px);
+}
+.field #workflow .stepsList button:first-child {
+  border-top: none;
+  border-radius: 18px 18px 0 0;
+}
+.field #workflow .stepsList button:last-child {
+  border-radius: 0 0 18px 18px;
+}
+.field #workflow .illustration {
+  border: 1px solid var(--line);
+  padding: clamp(10px, 2vw, 28px);
+}
+.field #workflow .stepsList small {
+  gap: 9px;
+  color: var(--soft);
+}
+.field #workflow .stepsList [aria-pressed='true'] small {
+  color: var(--accent);
+}
+.field #workflow .stepsList button[aria-pressed='true'] {
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--accent) 10%, var(--bg)),
+    var(--bg)
+  );
+}
+.field #workflow .illustration {
+  background: color-mix(in srgb, var(--bg) 95%, transparent);
+  box-shadow: 0 20px 60px #140c0414;
+}
+.field #workflow .flowSchematic {
+  padding-block: 20px 4px;
+  background: radial-gradient(circle, var(--line) 0.8px, transparent 1px)
+    center / 16px 16px;
+}
+.field #workflow .flowSchematic .diagram {
+  background: transparent;
+}
+.field #workflow .flowStatus strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.field #workflow .flowStatus strong::before {
+  content: '';
+  background: currentColor;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 12%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce) .field .flowSchematic .diagram > circle:first-of-type {
+    animation: requestPath 0.48s ease-out both;
+  }
+  html:not(.reduce) .field .flowSchematic .diagram > circle:nth-of-type(2) {
+    animation: acquirePath 0.5s 0.42s ease-out both;
+  }
+}
+@keyframes requestPath {
+  to {
+    transform: translateX(94px);
+  }
+}
+@keyframes acquirePath {
+  to {
+    transform: translateX(-204px);
+  }
+}
+@media (min-width: 901px) and (max-height: 660px) {
+  .field #workflow .illustration {
+    padding: 16px;
+  }
+  .field #workflow .flowSchematic .diagram {
+    max-width: min(100%, max(316px, 67svh));
+  }
+  .field #workflow .illustration p {
+    margin-bottom: 0;
+  }
+}
+@media (max-width: 900px) {
+  .field #workflow .caseGrid {
+    --diagram-width: min(calc(88vw - 26px), clamp(295px, 43svh, 400px));
+    gap: 12px;
+  }
+  .field #workflow .illustration {
+    order: -1;
+    z-index: 2;
+    padding: 12px 12px 4px;
+  }
+  .field #workflow .flowStatus {
+    padding: 4px 2px 12px;
+    font-size: clamp(12px, 3.25vw, 14px);
+  }
+  .field #workflow .flowSchematic {
+    padding-block: 12px 0;
+  }
+  .field #workflow .flowSchematic .diagram {
+    max-width: var(--diagram-width);
+  }
+  .field #workflow .flowTrack {
+    margin-top: 12px;
+    height: 2px;
+  }
+  .field .diagramControls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .field .diagramControls button {
+    min-height: 44px;
+    flex: 1;
+    padding: 0;
+    background: none;
+    border: none;
+    font-size: clamp(12px, 3.35vw, 15px);
+    color: var(--soft);
+    font-weight: 530;
+  }
+  .field .diagramControls button[aria-pressed='true'] {
+    color: var(--accent);
+    font-weight: 700;
+  }
+}
+@media (max-width: 900px) and (min-height: 620px) {
+  .field #workflow .illustration p {
+    display: none;
+  }
+  .field #workflow .illustration {
+    position: sticky;
+    top: calc(var(--bar) + 8px);
+  }
+  .field #workflow .stepsList button {
+    scroll-margin-top: calc(var(--bar) + var(--diagram-width) * 0.707 + 150px);
+  }
+}
+.field #memory {
+  display: grid;
+  grid-template-columns: 100%;
+  gap: 32px;
+  text-align: center;
+}
+.field #memory > div:first-child > small {
+  justify-content: center;
+}
+.field #memory > div:first-child > h2 em {
+  display: inline;
+}
+.field #memory > div:first-child > p {
+  max-width: 64ch;
+  margin: 0 auto 12px;
+}
+.field #memory .memoryReplay {
+  width: min(100%, 790px);
+  margin: auto;
+}
+.field #memory .guide {
+  justify-content: center;
+}
+.field #memory .guide p[role='status'] {
+  border: none;
+  padding: 12px 0;
+  margin: 0;
+  min-height: 110px;
+}
+.field #memory .ask {
+  max-width: 610px;
+}
+.field #solutions .code {
+  border: 1px solid var(--line);
+  padding: clamp(16px, 3vw, 40px);
+  border-radius: 18px;
+  background: var(--bg);
+}
+.field #solutions .code h2 {
+  margin-top: 0;
+}
+.field .applyAt strong {
+  color: var(--ink);
+  margin-right: 8px;
+}
+.field #solutions pre {
+  overflow: auto;
+}
+.field .returnTop {
+  --tone0: #ff9754;
+  --tone1: #c3abff;
+  --tone2: #ff818e;
+  --tone3: #7edbc5;
+  --tone4: #ffda72;
+  --tone5: #80c7ff;
+  --tone6: #f9a5dd;
+}
+[data-theme='light'] .field .returnTop {
+  --tone0: #b34005;
+  --tone1: #6240bc;
+  --tone2: #bc2447;
+  --tone3: #00735a;
+  --tone4: #946100;
+  --tone5: #1461a7;
+  --tone6: #a32881;
+}
+.field .returnTop span span {
+  color: var(--ink);
+}
+.field .returnTop span span:hover {
+  color: var(--tone);
+}
+@media (max-width: 720px) {
+  .field #memory .guide p[role='status'] {
+    min-height: 200px;
+  }
+  .exposure:not(.Reason) {
+    background-size: 303% 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce) .field .returnTop span span {
+    transition: color 0.16s;
+  }
+  html:not(.reduce) .exposure {
+    transition:
+      opacity 0.65s ease,
+      transform 1.4s ease;
+  }
+  html:not(.reduce) .exposure[data-current='true'] {
+    transform: scale(1.07);
+  }
+}
+.field #solutions mark {
+  background: var(--accent);
+  color: var(--bg);
+  padding: 0 3px;
+  border-radius: 3px;
+}
+.field #solutions .applyAt {
+  margin: 18px 0;
+  line-height: 1.6;
+}
+
+/* The opening curve follows the native scroll handoff, without another pin. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce) .field #content {
+    background: var(--join);
+  }
+  html:not(.reduce) .field .fieldCover::after {
+    display: none;
+  }
+  html:not(.reduce) .field .workflowEntry {
+    border-radius: 50% 50% 0 0 / var(--bend, 0px) var(--bend, 0px) 0 0;
+    box-shadow: 0 -16px 64px rgb(247 113 46 / calc(0.22 * var(--rim, 0)));
+  }
+  html:not(.reduce) .workflowEntry::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border-top: 2px solid var(--accent);
+    opacity: var(--rim, 0);
+    pointer-events: none;
+  }
+  html:not(.reduce) .workflowEntry .workflowBackdrop > div:after {
+    background:
+      linear-gradient(90deg, var(--bg), transparent 96%),
+      linear-gradient(
+        var(--paper),
+        transparent 30%,
+        transparent 75%,
+        var(--paper)
+      );
+  }
+}

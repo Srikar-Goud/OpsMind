@@ -71,6 +71,10 @@ test('sessions, membership, one-time invitations, persistence', async (t) => {
     { lesson: 'pool', saved: true, note: 'private' },
     a,
   );
+  const viewed = await request('/learning', { lesson: 'pool', view: true }, a);
+  assert.ok(Number(viewed.viewed) > 2147483647);
+  const updatedLesson = await request('/learning', { lesson: 'pool', completed: true }, a);
+  assert.equal(updatedLesson.viewed, viewed.viewed);
   assert.equal((await request('/learning', null, a))[0].note, 'private');
   assert.equal((await request('/learning', null, b))[0], undefined);
   const wid = (await request('/me', null, a)).spaces[0].id;

@@ -1,42 +1,44 @@
+import DecodeHeading from './DecodeHeading';
+import LightGallery from './LightGallery';
 import { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight,
+  Activity,
+  History,
+  ScanSearch,
+  Scale,
+  BookCheck,
   Menu,
   X,
-  Moon,
-  Sun,
-  Layers,
-  CodeXml,
-  Database,
-  BrainCircuit,
-  BookOpen,
-  Zap,
-  Activity,
 } from 'lucide-react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Brand } from './common';
-import Infrastructure from './Infrastructure';
-import { Diagram, reduced } from './atlas/Scene';
+import Cover from './Cover';
+import './field.css';
+import './daylight.css';
+import { Diagram } from './atlas/Scene';
 import Gallery from './Gallery';
-import { SignalAssembly, HandoffWipe, EvidenceDeck } from './MotionScenes';
-import { Assistant } from './atlas/Atlas';
+import MemoryReplay from './MemoryReplay';
+import './investigation.css';
+import './details.css';
+import PowerSwitch from './PowerSwitch';
+import MemoryFlow from './MemoryFlow';
+import './centered.css';
 gsap.registerPlugin(ScrollTrigger);
 const Showcase = lazy(() => import('./Showcase'));
-import { library } from '../../shared/library.js';
-const Code = lazy(() => import('./atlas/Code'));
+import { featured as library } from '../../shared/featured.js';
+const Code = lazy(() => import('./Runbook'));
 
 const beats = [
   [
     'Observe',
     'Follow a payment request.',
-    'The API checks out a connection for each query. Watch the last free slot disappear.',
+    'The API checks out a connection for each query. When all 20 slots are busy, the next request has to wait.',
   ],
   [
     'Recall',
     'Trace the 502 upstream.',
-    'A checkout times out. A previous report on payments-api mentions the same error.',
+    'A connection checkout times out and the gateway returns HTTP 502. A previous payments-api report describes the same error.',
   ],
   [
     'Reflect',
@@ -54,135 +56,214 @@ const beats = [
     'In this exercise, a responder verified capacity and raised the pool to 50. Save the outcome for the next investigation.',
   ],
 ];
+const stageIcons = [Activity, History, ScanSearch, Scale, BookCheck];
+const readings = [
+  'Request received',
+  'HTTP 502',
+  'Pool full · 20 / 20',
+  'Checking capacity',
+  'Verified limit · 50',
+];
+
 function Story() {
-  const box = useRef(),
-    [time, seek] = useState(1);
-  const points = [1, 4, 6, 8, 11],
-    step = Math.max(
-      0,
-      points.findLastIndex((t) => t <= time),
-    );
+  const box = useRef();
+  const [step, setStep] = useState(0);
+  const selectionY = useRef(null);
+  function choose(index) {
+    // A pending ScrollTrigger refresh must not override a click at the same position.
+    selectionY.current = scrollY;
+    setStep(index);
+  }
+  function jumpToStep(index) {
+    const row = box.current.querySelectorAll('.stepsList button')[index];
+    if (
+      getComputedStyle(box.current.querySelector('.illustration')).position ===
+      'sticky'
+    ) {
+      row.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+    choose(index);
+  }
   useEffect(() => {
-    if (reduced() || innerHeight <= 620) return;
-    const trigger = ScrollTrigger.create({
-      trigger: box.current,
-      start: 'top top',
-      end: 'bottom bottom',
-      onUpdate: ({ progress }) => seek(Math.round(progress * 120) / 10),
-    });
-    // A newly loaded sample or a different gallery page can shift the start.
-    const resizes = new ResizeObserver(() => trigger.refresh());
-    resizes.observe(box.current.closest('main'));
-    return () => {
-      resizes.disconnect();
-      trigger.kill();
-    };
+    const media = gsap.matchMedia();
+    if (!reducedByApp())
+      media.add('(prefers-reduced-motion: no-preference)', () => {
+        const rows = Array.from(
+          box.current.querySelectorAll('.stepsList button'),
+        );
+        gsap.fromTo(
+          box.current.querySelector('.workflowFilm'),
+          { yPercent: -6 },
+          {
+            yPercent: 6,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: box.current,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true,
+            },
+          },
+        );
+        // On phones, read the next step in the space below the sticky diagram.
+        const focusLine = () => {
+          const illustration = box.current.querySelector('.illustration');
+          if (
+            innerWidth > 900 ||
+            getComputedStyle(illustration).position !== 'sticky'
+          )
+            return '50%';
+          return (
+            Math.min(innerHeight * 0.83, illustration.offsetHeight + 155) + 'px'
+          );
+        };
+        function followScroll(index) {
+          if (
+            selectionY.current !== null &&
+            Math.abs(scrollY - selectionY.current) < 4
+          )
+            return;
+          selectionY.current = null;
+          setStep(index);
+        }
+        rows.forEach((trigger, i) =>
+          ScrollTrigger.create({
+            trigger,
+            start: () => 'top ' + focusLine(),
+            end: () => 'bottom ' + focusLine(),
+            onEnter: () => followScroll(i),
+            onEnterBack: () => followScroll(i),
+          }),
+        );
+      });
+    return () => media.revert();
   }, []);
   return (
-    <section ref={box} id="workflow">
-      <div className="workflowInner">
+    <section id="workflow" className="caseFile" ref={box}>
+      <div className="workflowBackdrop" aria-hidden="true">
         <div>
-          <small>From failure to verified solution</small>
-          <h2 key={step}>{beats[step][1]}</h2>
-          <p>{beats[step][2]}</p>
-          <div className="beatButtons" style={{ '--beat-progress': `${(step / (beats.length - 1)) * 100}%` }}>
+          <div className="workflowFilm">
+            {beats.map(([name], i) => (
+              <span
+                key={name}
+                className={'exposure ' + name}
+                data-current={i === step}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+      <small>Workflow · Synthetic incident</small>
+      <DecodeHeading emphasis="payments">Why did payments fail?</DecodeHeading>
+      <div className="caseGrid">
+        <div className="illustration">
+          <div className="flowStatus" data-state={step}>
+            <span>payments-api</span>
+            <strong key={step}>{readings[step]}</strong>
+          </div>
+          <div className="flowSchematic" key={step}>
+            <Diagram mini t={[1, 5, 6, 8, 11][step]} />
+          </div>
+          <div className="flowTrack" aria-hidden="true">
+            <span
+              style={{ transform: 'scaleX(' + (step + 1) / beats.length + ')' }}
+            />
+          </div>
+          <p aria-live="polite">
+            {beats[step][0]} · {beats[step][1]}
+          </p>
+          <div
+            className="diagramControls"
+            role="group"
+            aria-label="Diagram steps"
+          >
             {beats.map(([name], i) => (
               <button
                 key={name}
-                aria-pressed={i === step}
-                onClick={() => {
-                  const el = box.current;
-                  if (!reduced() && innerHeight > 620)
-                    window.scrollTo({
-                      top:
-                        scrollY +
-                        el.getBoundingClientRect().top +
-                        ((el.offsetHeight - innerHeight) * points[i]) / 12,
-                    });
-                  seek(points[i]);
-                }}
+                aria-label={'Show ' + name}
+                aria-pressed={step === i}
+                onClick={() => jumpToStep(i)}
               >
                 {name}
               </button>
             ))}
           </div>
         </div>
-        <Diagram t={time} />
+        <div
+          className="stepsList"
+          role="group"
+          aria-label="Investigation workflow"
+        >
+          {beats.map(([name, title, text], i) => {
+            const Icon = stageIcons[i];
+            return (
+              <button
+                key={name}
+                aria-pressed={step === i}
+                onClick={() => choose(i)}
+              >
+                <small>
+                  <Icon size={16} aria-hidden="true" />
+                  {name}
+                </small>
+                <strong>{title}</strong>
+                {text}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
 }
+
+function reducedByApp() {
+  return document.documentElement.classList.contains('reduce');
+}
+
 function Stage() {
-  const ref = useRef(),
-    [ready, mount] = useState(false),
-    [rendered, markRendered] = useState(false);
+  const ref = useRef();
   useEffect(() => {
-    if (!rendered || reduced() || innerWidth < 900) return;
-    const group = gsap.context(() => {
-      gsap.from('.signalStack>div', {
-        xPercent: (i) => [10, -10, 7][i],
-        y: (i) => [28, 6, -32][i],
-        rotation: (i) => [5, -4, 3][i],
-        stagger: 0.12,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: ref.current,
-          start: 'top 92%',
-          end: 'top 22%',
-          scrub: 0.45,
-        },
-      });
-      gsap.from('.consoleSample', {
-        rotateX: 5,
-        y: 32,
-        scrollTrigger: {
-          trigger: ref.current,
-          start: 'top 85%',
-          end: 'top 15%',
-          scrub: 0.4,
-        },
-      });
-      gsap.from('.insight', {
-        y: 50,
-        scrollTrigger: {
-          trigger: ref.current,
-          start: 'top 60%',
-          end: 'top 8%',
-          scrub: 0.5,
-        },
-      });
-    }, ref);
-    return () => group.revert();
-  }, [rendered]);
-  useEffect(() => {
-    const watch = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          mount(true);
-          watch.disconnect();
-        }
-      },
-      { rootMargin: '600px' },
-    );
-    watch.observe(ref.current);
-    return () => watch.disconnect();
+    // A direct jump below the asynchronously loaded sample can otherwise
+    // move by several screens. Only realign an anchor still at its jump point.
+    const slot = ref.current.querySelector('.sampleSlot');
+    let height = slot.offsetHeight;
+    const resize = new ResizeObserver(() => {
+      const delta = slot.offsetHeight - height;
+      height = slot.offsetHeight;
+      const target = document.getElementById(location.hash.slice(1));
+      if (
+        delta &&
+        target &&
+        slot.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING
+      ) {
+        const prior = target.getBoundingClientRect().top - delta;
+        if (
+          Math.abs(
+            prior - parseFloat(getComputedStyle(target).scrollMarginTop),
+          ) < 3
+        )
+          target.scrollIntoView({ behavior: 'instant' });
+      }
+      if (slot.querySelector('.consoleSample')) resize.disconnect();
+    });
+    resize.observe(slot);
+    return () => resize.disconnect();
   }, []);
   return (
     <section ref={ref} id="workspace" className="siteSection">
-      <small>Inside the workspace</small>
-      <h2>One view of what needs you.</h2>
+      <small>Workspace</small>
+      <DecodeHeading>Follow the evidence.</DecodeHeading>
       <p>
         Filter active incidents and follow the evidence behind a previous fix.
       </p>
       <div className="sampleSlot">
-        {ready && (
-          <Suspense fallback={<div className="bones" />}>
-            <Showcase onReady={markRendered} />
-          </Suspense>
-        )}
+        <Suspense fallback={<div className="bones" />}>
+          <Showcase />
+        </Suspense>
       </div>
       <Link className="btn primary" to="/demo/overview">
-        Open demo workspace <ArrowRight />
+        Open demo workspace
       </Link>
     </section>
   );
@@ -192,21 +273,65 @@ export function Home() {
       document.documentElement.dataset.theme === 'light',
     ),
     [open, toggle] = useState(false);
+  // Keep the logo, instrument and USB state in sync with the system theme.
+  useEffect(() => {
+    const system = matchMedia('(prefers-color-scheme: light)');
+    const update = () =>
+      theme(document.documentElement.dataset.theme === 'light');
+    system.addEventListener('change', update);
+    return () => system.removeEventListener('change', update);
+  }, []);
+  const [current, setCurrent] = useState('');
+  const [floating, setFloating] = useState(() => scrollY > 32);
+  useEffect(() => {
+    function update() {
+      setFloating(scrollY > 32);
+    }
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
   const root = useRef(),
     menu = useRef(),
-    nav = useRef();
-  function moveNav(e) {
-    const link = e.target.closest('a');
-    if (!link || !nav.current?.contains(link)) return;
-    const bounds = nav.current.getBoundingClientRect();
-    const item = link.getBoundingClientRect();
-    nav.current.style.setProperty('--nav-x', (item.left - bounds.left) + 'px');
-    nav.current.style.setProperty('--nav-w', item.width + 'px');
-    nav.current.style.setProperty('--nav-visible', '1');
-  }
-  function clearNav() {
-    nav.current?.style.setProperty('--nav-visible', '0');
-  }
+    firstLink = useRef();
+  useEffect(() => {
+    // Use a shallow band below the header for section orientation, even
+    // when scroll animations are disabled.
+    const page = root.current;
+    const sections = [
+      ...page.querySelectorAll(
+        'main :is(#workflow,#workspace,#memory,#solutions,#atlas,#privacy,#gallery,.fieldCover)',
+      ),
+    ];
+    let observer;
+    function observe() {
+      observer?.disconnect();
+      const line = Math.round(innerHeight * 0.3);
+      observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries.find((entry) => entry.isIntersecting);
+          if (visible) setCurrent(visible.target.id);
+          else if (
+            entries.some(
+              (entry) => entry.target.getBoundingClientRect().top > line,
+            )
+          )
+            setCurrent('');
+        },
+        {
+          rootMargin:
+            '-' + line + 'px 0px -' + (innerHeight - line - 2) + 'px 0px',
+        },
+      );
+      sections.forEach((section) => observer.observe(section));
+    }
+    observe();
+    window.addEventListener('resize', observe);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', observe);
+    };
+  }, []);
   useEffect(() => {
     function close(e) {
       if (e.key === 'Escape') {
@@ -214,195 +339,197 @@ export function Home() {
         menu.current?.focus();
       }
     }
+    if (open) firstLink.current.focus();
     if (open) window.addEventListener('keydown', close);
     return () => window.removeEventListener('keydown', close);
   }, [open]);
   useEffect(() => {
     const mm = gsap.matchMedia();
-    if (!reduced())
+    if (!reducedByApp())
       mm.add(
         '(prefers-reduced-motion: no-preference)',
         () => {
-          gsap.from('.intro .heroLineText', {
-            yPercent: 110,
-            duration: 1.02,
-            stagger: 0.17,
-            delay: 0.12,
-            ease: 'power3.out',
-          });
-          gsap.from('.intro>strong,.intro>p,.heroActions,.perks,.heroArt', {
-            y: 22,
-            opacity: 0.5,
-            stagger: 0.075,
-            duration: 0.72,
-            ease: 'power3.out',
-          });
-          gsap.utils.toArray('.siteSection,.highlights').forEach((el) =>
-            gsap.from(el, {
-              y: 36,
-              duration: 0.75,
-              ease: 'power2.out',
-              scrollTrigger: { trigger: el, start: 'top 92%', once: true },
-            }),
-          );
-          gsap.fromTo(
-            '.heroArt .machine',
-            { y: 0 },
-            {
-              y: innerWidth < 800 ? 14 : 44,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: '.siteHero',
-                start: 'top top',
-                end: 'bottom top',
-                scrub: 0.45,
-              },
+          const handoff = gsap.timeline({
+            scrollTrigger: {
+              trigger: '.fieldCover',
+              start: 'bottom bottom',
+              end: 'bottom 20%',
+              scrub: true,
             },
-          );
+          });
+          handoff
+            .to(
+              '.studio .instrumentMotion',
+              { yPercent: -3, scale: 0.9, ease: 'none' },
+              0,
+            )
+            .to('.studio .backLight', { yPercent: 5, ease: 'none' }, 0)
+            .fromTo(
+              '.workflowEntry',
+              { '--bend': '14svh', '--rim': 1 },
+              { '--bend': '0svh', '--rim': 0, ease: 'sine.inOut' },
+              0,
+            )
+            .from('.caseFile > h2', { y: 32, ease: 'power1.out' }, 0);
+          gsap.from('.photoStrip button', {
+            yPercent: (i) => (i === 1 ? -8 : 8),
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.lightGallery',
+              start: 'top bottom',
+              end: 'center center',
+              scrub: true,
+            },
+          });
+          gsap.utils
+            .toArray('.chapter:not(.workflowEntry)')
+            .forEach((trigger, i) => {
+              gsap.from(trigger.querySelector('.swipe'), {
+                xPercent: i % 2 ? -100 : 100,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger,
+                  start: 'top bottom',
+                  end: 'top 28%',
+                  scrub: true,
+                },
+              });
+            });
+          const resize = new ResizeObserver(() => ScrollTrigger.refresh());
+          resize.observe(root.current);
+          return () => resize.disconnect();
         },
         root,
       );
     return () => mm.revert();
   }, []);
   const c = library[0];
+
   return (
-    <div className="siteShell" ref={root}>
-      <header className="mast">
-        <Brand />
-        <nav ref={nav} className={open ? 'opened' : ''} onClick={() => toggle(false)} onPointerOver={moveNav} onPointerLeave={clearNav}>
-          <a href="#workspace">Workspace</a>
-          <a href="#atlas">Incident Atlas</a>
-          <a href="#workflow">Workflow</a>
-          <a href="#privacy">Security</a>
-          <span className="navCursor" aria-hidden="true" />
+    <div id="top" className="siteShell field" ref={root}>
+      <div className="cursorShade" aria-hidden="true" />
+      <a className="skipField" href="#content">
+        Skip to content
+      </a>
+      <header
+        className="fieldNav"
+        data-floating={floating}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) toggle(false);
+        }}
+      >
+        <a
+          className="brand"
+          href="#top"
+          aria-label="OpsMind, back to top of page"
+        >
+          <img
+            src={light ? '/brand/light.svg' : '/brand/dark.svg'}
+            width="166"
+            height="34"
+            alt="OpsMind"
+          />
+        </a>
+        <nav
+          id="fieldLinks"
+          aria-label="Main"
+          className={open ? 'opened' : ''}
+          onClick={() => toggle(false)}
+        >
+          {Object.entries({
+            workflow: 'Workflow',
+            workspace: 'Workspace',
+            memory: 'Memory',
+            atlas: 'Incident Atlas',
+            privacy: 'Security',
+          }).map(([id, label], i) => (
+            <a
+              key={id}
+              ref={i === 0 ? firstLink : null}
+              href={'#' + id}
+              aria-current={
+                (current === 'solutions' ? 'memory' : current) === id
+                  ? 'location'
+                  : undefined
+              }
+            >
+              {label}
+            </a>
+          ))}
         </nav>
-        <button
-          aria-label="Switch theme"
-          onClick={() => {
-            localStorage.theme = document.documentElement.dataset.theme = light
-              ? 'dark'
-              : 'light';
-            theme(!light);
-          }}
-        >
-          {light ? <Moon /> : <Sun />}
-        </button>
-        <Link
-          className="btn sign"
-          aria-label="Sign in to workspace"
-          to="/login"
-        >
+        <PowerSwitch light={light} theme={theme} />
+        <Link className="enter" aria-label="Sign in to workspace" to="/login">
           Sign in
         </Link>
-        <Link className="btn primary mastDemo" to="/demo">
-          Try live demo <ArrowRight />
+        <Link className="action" to="/demo">
+          Try live demo
         </Link>
         <button
           aria-label="Menu"
           ref={menu}
-          className="siteMenu"
+          aria-controls="fieldLinks"
+          className="fieldMenu"
           aria-expanded={open}
           onClick={() => toggle(!open)}
         >
           {open ? <X /> : <Menu />}
         </button>
       </header>
-      <main onClick={() => toggle(false)}>
-        <section className="siteHero">
-          <div className="intro">
-            <strong>
-              <Activity /> AI Incident Platform
-            </strong>
-            <h1>
-              <span className="heroLine"><span className="heroLineText">Every failure.</span></span>
-              <span className="heroLine"><em className="heroLineText">A smarter system<span>.</span></em></span>
-            </h1>
-            <p>
-              Understand incidents. Discover proven solutions.
-              <br />
-              Build systems that learn.
-            </p>
-            <div className="heroActions">
-              <Link className="btn primary" to="/demo">
-                Explore live demo <ArrowRight />
-              </Link>
-              <Link className="btn" to="/login">
-                Sign in
-              </Link>
-            </div>
-            <div className="perks">
-              <span>
-                <Zap />
-                Investigate
-                <br />
-                with evidence
-              </span>
-              <span>
-                <Layers />
-                Learn from
-                <br />
-                past incidents
-              </span>
-              <span>
-                <CodeXml />
-                Turn findings
-                <br />
-                into solutions
-              </span>
-            </div>
-          </div>
-          <div className="heroArt">
-            <Infrastructure />
-          </div>
-        </section>
-        <div className="highlights">
-          {[
-            [Database, library.length, 'Interactive incidents', '#atlas'],
-            [BookOpen, 'Real-world', 'System design cases', '#workflow'],
-            [CodeXml, 'Code & runbooks', 'With explanations', '#solutions'],
-            [BrainCircuit, 'AI-assisted', 'Investigation', '#memory'],
-          ].map(([Icon, title, label, to]) => (
-            <a key={label} href={to}>
-              <Icon />
-              <span>
-                <b>{title}</b>
-                {label}
-              </span>
-            </a>
-          ))}
-        </div>
-        <SignalAssembly />
-        <Gallery />
-        <HandoffWipe />
-        <div className="night">
-          <Stage />
+      <main id="content" tabIndex={-1} onClick={() => toggle(false)}>
+        <Cover light={light} />
+        <div className="chapter workflowEntry">
           <Story />
-          <EvidenceDeck />
+        </div>
+        <div className="night chapter">
+          <div className="swipe" aria-hidden="true" />
+          <Stage />
           <section className="siteSection recallShow" id="memory">
             <div>
-              <small>Intelligence & memory</small>
-              <h2>What worked last time?</h2>
+              <small>Incident memory</small>
+              <DecodeHeading emphasis="last time?">
+                What worked last time?
+              </DecodeHeading>
               <p>
                 Compare today’s signal with the saved resolution. In this
                 synthetic example, both incidents ran out of available database
                 connections.
               </p>
-              <Link to="/demo/memory">
-                Browse demo memory <ArrowRight />
-              </Link>
+              <Link to="/demo/memory">Browse demo memory</Link>
             </div>
-            <Assistant c={c} />
+            <MemoryFlow />
+            <MemoryReplay incident={c} />
           </section>
           <section id="solutions" className="siteSection">
-            <h2>Check the fix before rollout.</h2>
+            <small>Runbook</small>
+            <DecodeHeading>Check the fix before rollout.</DecodeHeading>
             <Suspense fallback={<div className="bones" />}>
               <Code c={c} />
             </Suspense>
           </section>
         </div>
+        <div className="chapter">
+          <div className="swipe" aria-hidden="true" />
+          <Gallery />
+        </div>
         <section id="privacy" className="siteSection">
-          <h2>Security & privacy</h2>
+          <DecodeHeading>Security & privacy</DecodeHeading>
           {[
+            [
+              'What can I safely enter in the demo?',
+              'Use made-up service names and sample logs. Leave out customer details, passwords, API keys and production data.',
+            ],
+            [
+              'Where are my demo changes saved?',
+              "The demo saves simulated incidents in this tab's session storage. A reload keeps those changes. The saved simulation omits raw log fields.",
+            ],
+            [
+              'How do I clear my demo changes?',
+              'Choose Reset demo in the demo workspace to restore the original sample incidents in this tab. This leaves your connected workspace untouched.',
+            ],
+            [
+              'Where does my Incident memory question go?',
+              'The Ask box on this page matches your question to answers from the sample investigation in your browser. It sends no question to an AI service.',
+            ],
             [
               'Who sees my reports?',
               'Only authorized workspace members can access private incidents. Use synthetic data in the public demo.',
@@ -422,17 +549,18 @@ export function Home() {
             </details>
           ))}
         </section>
+        <LightGallery />
       </main>
-      <footer>
+      <footer className="endFrame">
+        <DecodeHeading>Ready for the next incident?</DecodeHeading>
         <div>
-          <Brand />
-          <p>Investigate with evidence. Keep the lessons.</p>
           <Link className="btn primary" to="/demo">
-            Interactive demo <ArrowRight />
+            Interactive demo
           </Link>
         </div>
         <div>
           <b>Product</b>
+          <a href="#gallery">Gallery</a>
           <a href="#atlas">Incident Atlas</a>
           <a href="#workspace">Workspace</a>
           <a href="#workflow">Workflow</a>
@@ -440,15 +568,39 @@ export function Home() {
         <div>
           <b>Resources</b>
           <a href="#privacy">Security & privacy</a>
-          <a href="https://github.com/Srikar-Goud/OpsMind">
-            Source on GitHub ↗
-          </a>
+          <a href="https://github.com/Srikar-Goud/OpsMind">Source on GitHub</a>
           <Link to="/login">Sign in</Link>
+          <label className="ambientPreference">
+            <input type="checkbox" /> Disable ambient motion
+          </label>
         </div>
+        <ReturnTop />
         <small>
           © {new Date().getFullYear()} OpsMind · Demo uses synthetic data only
         </small>
       </footer>
     </div>
+  );
+}
+
+function ReturnTop() {
+  function shuffle({ currentTarget: letter }) {
+    const last = Number(letter.dataset.tone);
+    const tone = Number.isInteger(last)
+      ? (last + 1 + Math.floor(Math.random() * 6)) % 7
+      : Math.floor(Math.random() * 7);
+    letter.dataset.tone = tone;
+    letter.style.setProperty('--tone', 'var(--tone' + tone + ')');
+  }
+  return (
+    <a className="returnTop" href="#top" aria-label="OpsMind, back to top">
+      <span aria-hidden="true">
+        {Array.from('OpsMind', (letter) => (
+          <span key={letter} onPointerEnter={shuffle}>
+            {letter}
+          </span>
+        ))}
+      </span>
+    </a>
   );
 }

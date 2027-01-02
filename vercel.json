@@ -5,23 +5,7 @@
   "outputDirectory": "frontend/dist",
   "rewrites": [
     {
-      "source": "/demo/:path*",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/app/:path*",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/login",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/register",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/recover",
+      "source": "/((?!api(?:/|$)|assets(?:/|$)|healthz$|readyz$|.*[.][^/]+$).*)",
       "destination": "/index.html"
     }
   ],
@@ -43,5 +27,11 @@
         }
       ]
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "design/opsmind-editorial": false
+    }
+  },
+  "installCommand": "npm ci --include=dev"
 }

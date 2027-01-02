@@ -1,0 +1,427 @@
+.field .flowStatus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font:
+    14px 'IBM Plex Mono',
+    monospace;
+}
+.field .flowStatus {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.field .flowStatus strong {
+  color: var(--accent);
+}
+.field .flowStatus:is([data-state='1'], [data-state='2']) strong {
+  color: var(--bad);
+}
+.field .flowStatus[data-state='4'] strong {
+  color: var(--good);
+}
+.field .flowTrack {
+  height: 3px;
+  background: var(--line);
+  margin-top: 18px;
+}
+.field .flowTrack span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  transition: transform 0.45s ease;
+}
+.field .deskStory {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  align-items: center;
+  gap: 30px 4%;
+  margin-top: 42px;
+  --lamp: #8fe1b2;
+}
+.field .deskStory[data-scene='1'] {
+  --lamp: #ff9061;
+}
+.field .deskStory[data-scene='2'] {
+  --lamp: #ffce87;
+}
+.field .deskVisual {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #100e0b;
+}
+.field .deskVisual img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.field .deskScreen {
+  position: absolute;
+  inset: 16.7% 2.4% 40.3% 38.8%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2.3cqw 3cqw;
+  color: var(--lamp);
+  font:
+    1.95cqw 'IBM Plex Mono',
+    monospace;
+  background: radial-gradient(
+    ellipse at bottom,
+    color-mix(in srgb, var(--lamp) 14%, transparent),
+    transparent 78%
+  );
+}
+.field .deskScreen strong {
+  font:
+    550 5cqw 'Inter Variable',
+    sans-serif;
+  letter-spacing: -0.056em;
+}
+.field .deskScreen svg {
+  height: 8cqw;
+  width: 100%;
+  overflow: visible;
+}
+.field .deskLine {
+  stroke-dasharray: 1;
+  animation: traceLine 0.82s ease both;
+}
+@keyframes traceLine {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.field .deskNarrative {
+  min-width: 0;
+}
+.field .deskCopy {
+  display: grid;
+}
+.field .deskCopy > div {
+  grid-area: 1/1;
+}
+.field .deskCopy [aria-hidden='true'] {
+  visibility: hidden;
+}
+.field .deskNarrative h3 {
+  font:
+    520 clamp(32px, 3.4vw, 62px)/1.03 'Inter Variable',
+    sans-serif;
+  letter-spacing: -0.06em;
+  margin: 22px 0;
+  text-wrap: balance;
+}
+.field .deskNarrative small,
+.field .deskEvidence small {
+  color: var(--accent);
+}
+.field .deskNarrative p {
+  font-size: clamp(15px, 1.18vw, 20px);
+  line-height: 1.55;
+  margin-bottom: 20px;
+}
+.field .deskTabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.field .deskTabs button {
+  padding: 0 12px;
+  min-height: 44px;
+  border-radius: 28px;
+  background: transparent;
+  border: 1px solid var(--line);
+  font-size: 14px;
+}
+.field .deskTabs button:is(:hover, [aria-pressed='true']) {
+  background: var(--lamp);
+  color: #100f0e;
+}
+.field .deskEvidence {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.field .deskEvidence > div {
+  padding: 20px 12px;
+  border-top: 2px solid var(--line);
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  transition:
+    background-color 0.35s,
+    border-color 0.35s;
+}
+.field .deskEvidence [data-lit='true'] {
+  border-color: var(--lamp);
+  background: color-mix(in srgb, var(--lamp) 7%, transparent);
+}
+.field .deskEvidence [data-lit='true'] small {
+  color: var(--lamp);
+}
+.field .deskEvidence code {
+  font:
+    14px/1.5 'IBM Plex Mono',
+    monospace;
+}
+.field .deskEvidence strong {
+  font-weight: 500;
+}
+.field .sampleBody .stats strong {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+.field .sampleBody .stats .box:nth-child(2) strong {
+  color: var(--bad);
+}
+.field .sampleBody .stats .box:nth-child(3) strong {
+  color: var(--good);
+}
+.field .memoryReplay {
+  min-width: 0;
+}
+.field .memoryReplay .guide {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-radius: 18px;
+  background: #211e1b;
+  padding: clamp(18px, 2.4vw, 42px);
+}
+.field .memoryReplay .guide > :not(button) {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+.field .memoryReplay .guide h2 {
+  margin: 8px 0 12px;
+  font-size: clamp(22px, 2vw, 34px);
+}
+.field .memoryReplay .guide .promptRow > button {
+  background: transparent;
+  border: 1px solid #65594d;
+  font-size: 13px;
+  border-radius: 24px;
+  min-height: 38px;
+  padding: 8px 13px;
+}
+.field
+  .memoryReplay
+  .guide
+  .promptRow
+  > button:is(:hover, [aria-pressed='true']) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.field .memoryReplay .guide .ask {
+  margin-top: 14px;
+  width: 100%;
+  border: 1px solid #74675e;
+  border-radius: 12px;
+  align-items: center;
+  padding: 6px;
+  background: #100f0e;
+}
+.field .memoryReplay .ask input {
+  flex: 1;
+  background: none;
+  border: none;
+  color: var(--ink);
+  padding: 10px;
+  font-size: 15px;
+}
+.field .memoryReplay .ask input::placeholder {
+  color: var(--soft);
+}
+.field .memoryReplay .ask button {
+  background: var(--accent);
+  color: #130e0a;
+  border: 0;
+  min-height: 42px;
+  padding: 0 18px;
+  justify-content: center;
+  transition:
+    transform 0.18s,
+    background-color 0.18s;
+}
+.field .memoryReplay[data-phase='press'] .ask button {
+  transform: scale(0.89);
+  background: #fff;
+  box-shadow: 0 0 24px #ff8a4955;
+}
+.field .memoryReplay[data-phase='writing'] .ask {
+  border-color: var(--accent);
+}
+.field .memoryReplay .guide p[role='status'] {
+  display: block;
+  min-height: 8em;
+  color: var(--ink);
+  line-height: 1.5;
+  margin: 8px 0 0;
+  border-left: 2px solid var(--accent);
+  padding: 4px 0 4px 16px;
+}
+.field .memoryReplay .guide p:empty:before,
+.field .memoryReplay[data-phase='writing'] .guide p[role='status']:before,
+.field .memoryReplay[data-phase='press'] .guide p[role='status']:before {
+  content: 'Choose a question or type your own.';
+  font-size: 15px;
+  color: var(--soft);
+}
+.field
+  .memoryReplay:is([data-phase='writing'], [data-phase='press'])
+  .guide
+  p[role='status'] {
+  font-size: 0;
+  min-height: 120px;
+}
+.field .memoryReplay .guide small {
+  color: var(--soft);
+}
+.field .memoryReplay[data-phase='answer'] .guide p,
+.field .deskCopy [aria-hidden='false'] h3,
+.field .flowStatus strong {
+  animation: enterEvidence 0.42s ease both;
+}
+@keyframes enterEvidence {
+  from {
+    translate: 0 7px;
+  }
+  to {
+    translate: none;
+  }
+}
+@media (max-width: 1000px) {
+  .field .deskStory {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .field .deskNarrative p {
+    min-height: 0;
+  }
+  .field .deskVisual {
+    max-width: 780px;
+    width: 100%;
+    margin: auto;
+  }
+}
+@media (max-width: 720px) {
+  .field .deskEvidence {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .field .deskEvidence > div {
+    padding: 13px;
+    gap: 6px;
+  }
+  .field .deskTabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .field .memoryReplay .guide .promptRow > button {
+    font-size: 12px;
+    padding: 7px 10px;
+  }
+  .field .memoryReplay .ask input {
+    font-size: 14px;
+    padding: 8px 3px;
+  }
+  .field .memoryReplay .ask button {
+    padding: 0 12px;
+  }
+  .field .memoryReplay .guide p[role='status'] {
+    min-height: 170px;
+    font-size: 14px;
+  }
+  .field
+    .memoryReplay:is([data-phase='writing'], [data-phase='press'])
+    .guide
+    p[role='status'] {
+    min-height: 170px;
+  }
+}
+.field .sampleBody .pulseGrid {
+  grid-template-rows: minmax(var(--list-space, auto), auto);
+}
+.field .memoryReplay .guide p[role='status'] {
+  min-height: clamp(145px, 12vw, 180px);
+}
+.field
+  .memoryReplay:is([data-phase='press'], [data-phase='writing'])
+  .guide
+  p[role='status'] {
+  min-height: clamp(145px, 12vw, 180px);
+}
+@media (max-width: 720px) {
+  .field .memoryReplay .guide p[role='status'],
+  .field
+    .memoryReplay:is([data-phase='press'], [data-phase='writing'])
+    .guide
+    p[role='status'] {
+    min-height: 200px;
+  }
+  .field .deskScreen span {
+    font-size: 2.35cqw;
+  }
+}
+.field #workflow > h2,
+.field #memory > div:first-child > h2 {
+  font:
+    400 clamp(44px, 5.8vw, 98px)/1.02 Georgia,
+    'Times New Roman',
+    serif;
+  letter-spacing: -0.055em;
+}
+.field #workflow > h2 em,
+.field #memory > div:first-child > h2 em {
+  color: var(--accent);
+}
+.field #memory > div:first-child > h2 em {
+  display: block;
+}
+.field #workspace > h2,
+.field .deskNarrative h3 {
+  font-family: Geist, sans-serif;
+  font-weight: 540;
+  letter-spacing: -0.05em;
+}
+.field #workspace > p,
+.field #memory > div:first-child > p,
+.field .deskNarrative p {
+  font-family: Geist, sans-serif;
+  letter-spacing: -0.01em;
+  line-height: 1.55;
+}
+.field #solutions > h2 {
+  font:
+    600 clamp(36px, 4.3vw, 76px)/1.08 'Space Grotesk',
+    sans-serif;
+  letter-spacing: -0.052em;
+}
+.field #privacy > h2 {
+  font:
+    520 clamp(32px, 3.6vw, 60px)/1.1 Geist,
+    sans-serif;
+  letter-spacing: -0.04em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce) .field .deskEvidence > div {
+    transition: background-color .35s, border-color .35s, translate .35s, box-shadow .35s;
+  }
+  html:not(.reduce) .field .deskEvidence [data-lit="true"] {
+    translate: 0 -5px;
+    box-shadow: 0 10px 24px #0001;
+  }
+}

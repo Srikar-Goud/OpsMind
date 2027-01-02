@@ -1,17 +1,38 @@
+import Trace, { blocks } from './Trace';
+import IncidentMotion from './IncidentMotion';
 import { memo, useEffect, useState, useRef } from 'react';
 import { Play, Pause, Maximize } from 'lucide-react';
-import { library } from '../../../shared/library.js';
+import { featured as library } from '../../../shared/featured.js';
 
 export const reduced = () =>
   matchMedia('(prefers-reduced-motion:reduce)').matches ||
   document.documentElement.classList.contains('reduce');
 const active = new Map();
-let frame;
+let frame,
+  rotation = 0;
 function tick(now) {
   const max = innerWidth < 650 ? 1 : 4;
+  // Rotate the preview window in batches. An open player always gets first use.
+  if (now >= rotation && active.size > max) {
+    rotation = now + 2500;
+    const batch = [...active.keys()]
+      .filter((k) => !active.get(k))
+      .slice(0, max);
+    for (const advance of batch) {
+      active.delete(advance);
+      active.set(advance, 0);
+    }
+  }
   let count = 0;
-  for (const [cb] of [...active].sort((a, b) => b[1] - a[1]))
-    if (count++ < max) cb(now);
+  for (const priority of [1, 0]) {
+    for (const [advance, level] of active) {
+      if (count >= max) break;
+      if (level === priority) {
+        advance(now);
+        count++;
+      }
+    }
+  }
   frame = active.size && !document.hidden ? requestAnimationFrame(tick) : null;
 }
 document.addEventListener('visibilitychange', () => {
@@ -47,7 +68,7 @@ export function useClock(
     }
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.08) {
           prior = null;
           active.set(advance, Number(priority));
           if (!frame && !document.hidden) frame = requestAnimationFrame(tick);
@@ -63,8 +84,8 @@ export function useClock(
   }, [playing, speed, loop, end, priority, stop, ref]);
   return [time, jump];
 }
-const labels = ['Request', 'Failure', 'Evidence', 'Recovery'],
-  starts = [0, 3, 7, 9.5, 13];
+const labels = ['Request', 'Failure', 'Evidence', 'Recovery'];
+const stageTimes = [0, 5, 7, 12];
 const clamp = (x) => Math.max(0, Math.min(1, x));
 const cases = {
   oauth: ['/callback', '/callback/', 'URI mismatch', '/callback'],
@@ -102,7 +123,7 @@ export function snapshot(c, t) {
       : t < 9.5
         ? Math.round(3 + 17 * clamp((t - 3) / 1.65))
         : Math.round(20 - 17 * clamp((t - 9.5) / 1.9));
-  const detail = cases[c.id]?.[stage];
+  const detail = c.stages?.[stage] ?? cases[c.id]?.[stage];
   return {
     stage,
     recovery,
@@ -155,17 +176,44 @@ function Mechanism({ c, t, state, color }) {
     return (
       <>
         {[0, 1].map((i) => (
-          <g key={i} transform={'translate(0 ' + i * 38 + ')'}>
+          <g
+            key={i}
+            opacity={stage === 2 && i === 1 ? 0.42 : 1}
+            transform={'translate(0 ' + i * 38 + ')'}
+          >
             <text x="32" y="65">
               Tx {'AB'[i]}
             </text>
             <text x="198" y="65">
               Row {i + 1}
             </text>
-            <path d="M58 59H162" stroke={color} />
-            <circle r="5" fill={color} cx={58 + 104 * phase} cy="59" />
+            {!recovery && <path d="M58 59H162" stroke={color} />}
+            {!recovery && !(stage === 2 && i === 1) && (
+              <circle r="5" fill={color} cx={58 + 104 * phase} cy="59" />
+            )}
           </g>
         ))}
+        {recovery &&
+          [0, 1].map((i) => (
+            <g key={i}>
+              <path
+                d={'M58 ' + (59 + 38 * i) + 'L162 59M193 70V81'}
+                stroke={color}
+              />
+              {Math.floor(t % 2) === i && (
+                <circle
+                  r="5"
+                  fill={color}
+                  cx={phase < 0.7 ? 58 + (104 * phase) / 0.7 : 193}
+                  cy={
+                    phase < 0.7
+                      ? 59 + 38 * i * (1 - phase / 0.7)
+                      : 70 + (11 * (phase - 0.7)) / 0.3
+                  }
+                />
+              )}
+            </g>
+          ))}
         {stage === 1 && (
           <path
             d="M58 59L162 97M58 97L162 59"
@@ -211,71 +259,21 @@ function Mechanism({ c, t, state, color }) {
         {text(detail, 135)}
       </>
     );
-  if (c.id === 'socket')
+  if (!pool)
     return (
-      <>
-        <path
-          stroke={color}
-          d={failed ? 'M15 70H94M148 70H225' : 'M15 70H225'}
-        />
-        <circle
-          cx={15 + phase * (failed ? 79 : 210)}
-          cy="70"
-          r="6"
-          fill={color}
-        />
-        {text(detail, 118)}
-      </>
+      <IncidentMotion
+        scene={c.scene}
+        id={c.id}
+        t={t}
+        state={state}
+        color={color}
+      />
     );
-  if (
-    [
-      'oauth',
-      'jwt',
-      'tls',
-      'dns',
-      'tenant',
-      'cors',
-      'image',
-      'cite',
-      'vector',
-      'dupe',
-    ].includes(c.id)
-  )
-    return (
-      <>
-        <rect
-          x="25"
-          y="44"
-          width="190"
-          height="37"
-          rx="4"
-          stroke={color}
-          fill="none"
-        />
-        {text(detail, 68)}
-        <path
-          d="M30 92H210"
-          stroke={color}
-          strokeDasharray="5 4"
-          strokeDashoffset={phase * (failed ? 18 : -18)}
-        />
-        {text(['check', 'compare', '× invalid', '✓ accepted'][stage], 121)}
-      </>
-    );
-  const scan = c.id === 'scan',
-    total = pool && t >= 10 ? 50 : 20;
-  const filled = recovery && !pool ? Math.floor(3 + phase * 4) : used;
+  const total = t >= 10 ? 50 : 20;
   return (
     <>
       {rows(total, (i) => {
-        let on = i < filled;
-        if (scan) on = recovery ? i === 16 : i <= Math.floor(t * 6) % 20;
-        if (pool && stage === 0) on = (i + 20 - Math.floor(t * 4)) % 20 < used;
-        if (c.id === 'redis' && failed) on = i !== Math.floor(t * 9) % 20;
-        if (c.id === 'heap' && recovery) on = i < Math.floor(phase * 10);
-
-        if (c.id === 'queue' && recovery)
-          on = i < 16 - 4 * Math.floor(((t - 9.5) % 2) * 2);
+        const on = (stage === 0 ? (i + 20 - Math.floor(t * 4)) % 20 : i) < used;
         return (
           <rect
             key={i}
@@ -289,14 +287,11 @@ function Mechanism({ c, t, state, color }) {
             rx="3"
             fill={on ? color : 'var(--well)'}
             stroke={on ? color : 'var(--line)'}
-            opacity={pool && t >= 10 && t < 10.5 && i >= 20 ? 2 * (t - 10) : 1}
+            opacity={t >= 10 && t < 10.5 && i >= 20 ? 2 * (t - 10) : 1}
           />
         );
       })}
-      {text(
-        pool ? used + '/' + total + (failed ? ' · waiting' : ' slots') : detail,
-        134,
-      )}
+      {text(used + '/' + total + (failed ? ' · waiting' : ' slots'), 134)}
     </>
   );
 }
@@ -308,12 +303,18 @@ const Cells = memo(
     a.color === b.color &&
     a.state.pool &&
     a.state.used === b.state.used &&
-    (a.t >= 10) === (b.t >= 10) &&
+    a.t >= 10 === b.t >= 10 &&
     (a.t < 3
       ? Math.floor(a.t * 4) === Math.floor(b.t * 4)
       : a.t < 10 || a.t >= 10.5),
 );
-export function Diagram({ c = library[0], t, mini = false }) {
+export function Diagram({
+  c = library[0],
+  t,
+  mini = false,
+  walkthrough = false,
+  thumbnail = false,
+}) {
   const s = snapshot(c, t),
     { stage, recovery, failed } = s;
   const color = recovery
@@ -328,13 +329,42 @@ export function Diagram({ c = library[0], t, mini = false }) {
     failed && c.id !== 'redis' && c.id !== 'herd' && c.id !== 'scan';
   const [mobile, resize] = useState(() => innerWidth < 560);
   useEffect(() => {
-    if (mini) return;
+    if (mini || thumbnail) return;
     const query = matchMedia('(max-width:559px)');
     const update = () => resize(query.matches);
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
-  }, [mini]);
+  }, [mini, thumbnail]);
   const narrow = mobile || mini;
+  if (thumbnail)
+    return (
+      <svg
+        viewBox="-4 -8 248 164"
+        className="diagram"
+        aria-hidden="true"
+        textAnchor="middle"
+        fill="var(--ink)"
+        fontSize="17"
+      >
+        <text x="120" y="23" fontWeight="600">
+          {c.nodes[2]}
+        </text>
+        <Cells c={c} t={t} state={s} color={color} />
+      </svg>
+    );
+  if (walkthrough)
+    return (
+      <Trace
+        c={c}
+        t={t}
+        color={color}
+        narrow={narrow}
+        caption={s.caption}
+        failed={failed}
+      >
+        <Cells c={c} t={t} state={s} color={color} />
+      </Trace>
+    );
   if (narrow)
     return (
       <svg
@@ -514,11 +544,11 @@ export function Preview({ c = library[0], compact = true }) {
     <div ref={ref} className="poster">
       {fade < 1 && (
         <div className="bridge" style={{ opacity: 1 - fade }}>
-          <Diagram c={c} t={0} mini={compact} />
+          <Diagram c={c} t={0} mini={compact} thumbnail={compact} />
         </div>
       )}
       <div style={{ opacity: fade }}>
-        <Diagram c={c} t={t} mini={compact} />
+        <Diagram c={c} t={t} mini={compact} thumbnail={compact} />
       </div>
     </div>
   );
@@ -527,7 +557,14 @@ export function Player({ c }) {
   const ref = useRef(),
     [play, set] = useState(!reduced()),
     [speed, rate] = useState(1),
-    [wide, expand] = useState(false);
+    [wide, expand] = useState(false),
+    [nativeFull, setNativeFull] = useState(false);
+  useEffect(() => {
+    const change = () =>
+      setNativeFull(document.fullscreenElement === ref.current);
+    document.addEventListener('fullscreenchange', change);
+    return () => document.removeEventListener('fullscreenchange', change);
+  }, []);
   const [t, jump] = useClock(
     ref,
     play,
@@ -544,16 +581,21 @@ export function Player({ c }) {
     const stop = () => {
       if (reduced()) set(false);
     };
+    const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    preference.addEventListener('change', stop);
     window.addEventListener('ops-motion', stop);
-    return () => window.removeEventListener('ops-motion', stop);
+    return () => {
+      preference.removeEventListener('change', stop);
+      window.removeEventListener('ops-motion', stop);
+    };
   }, []);
   const { stage, caption } = snapshot(c, t);
   const toggle = () => {
-    if (t >= 13) jump(0);
+    if (t >= c.duration) jump(0);
     set(!play);
   };
   const move = (n) => {
-    jump([0, 5, 7, 12][Math.max(0, Math.min(3, stage + n))]);
+    jump(stageTimes[Math.max(0, Math.min(3, stage + n))]);
     set(false);
   };
   const full = () => {
@@ -575,45 +617,38 @@ export function Player({ c }) {
           e.preventDefault();
           toggle();
         }
+        if (['ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault();
         if (e.key === 'ArrowLeft') move(-1);
         if (e.key === 'ArrowRight') move(1);
       }}
     >
-      <div className="ticks">
-        {labels.map((label, i) => (
-          <button
-            key={i}
-            aria-current={stage === i ? 'step' : undefined}
-            onClick={() => {
-              jump(i === 1 ? 5 : i === 3 ? 12 : starts[i]);
-              set(false);
-            }}
-          >
-            <i
-              style={{
-                transform:
-                  'scaleX(' +
-                  clamp((t - starts[i]) / (starts[i + 1] - starts[i])) +
-                  ')',
-              }}
-            />
-            {i + 1} {i === 1 && c.id === 'pool' ? 'Saturation' : label}
-          </button>
-        ))}
-      </div>
       <div className="storyFrame">
+        <label className="playStrip">
+          Speed
+          <select
+            aria-label="Playback speed"
+            value={speed}
+            onChange={(e) => rate(+e.target.value)}
+          >
+            {[0.5, 1, 1.5, 2].map((n) => (
+              <option key={n} value={n}>
+                {n}×
+              </option>
+            ))}
+          </select>
+        </label>
         <div className="sceneWindow">
-          {t > 12.5 && (
+          {play && t > 12.5 && (
             <div
               className="underFrame"
               aria-hidden="true"
               style={{ opacity: (t - 12.5) * 2 }}
             >
-              <Diagram c={c} t={0} />
+              <Diagram c={c} t={0} walkthrough />
             </div>
           )}
-          <div style={{ opacity: Math.min(1, (13 - t) * 2) }}>
-            <Diagram c={c} t={t} />
+          <div style={{ opacity: play ? Math.min(1, (13 - t) * 2) : 1 }}>
+            <Diagram c={c} t={t} walkthrough />
           </div>
           <button
             className="frameToggle"
@@ -622,11 +657,38 @@ export function Player({ c }) {
           >
             <span>{play ? <Pause /> : <Play />}</span>
           </button>
-          <button className="frameFull" aria-label="Fullscreen" onClick={full}>
+          <button
+            className="frameFull"
+            aria-label={wide || nativeFull ? 'Exit fullscreen' : 'Fullscreen'}
+            onClick={full}
+          >
             <Maximize />
           </button>
         </div>
-        <div className="caption" aria-live="polite">
+        <input
+          className="atlasScrub"
+          type="range"
+          min="0"
+          max={c.duration}
+          step="0.1"
+          value={t}
+          aria-label="Seek walkthrough"
+          aria-valuetext={
+            labels[stage] +
+            ' · ' +
+            t.toFixed(1) +
+            ' of ' +
+            c.duration +
+            ' seconds'
+          }
+          style={{ '--played': (100 * t) / c.duration + '%' }}
+          onPointerDown={() => set(false)}
+          onChange={(e) => {
+            set(false);
+            jump(e.target.valueAsNumber);
+          }}
+        />
+        <div className="caption" aria-live={play ? 'off' : 'polite'}>
           <strong>
             {stage === 2
               ? 'Evidence from the log'
@@ -636,45 +698,34 @@ export function Player({ c }) {
                   ? 'What breaks'
                   : c.title}
           </strong>
-          <p className={stage === 2 ? 'mono' : ''}>{caption}</p>
+          <p key={stage} className={stage === 2 ? 'mono' : ''}>
+            {caption}
+          </p>
         </div>
       </div>
-      <div className="playStrip">
-        <input
-          style={{ '--played': (100 * t) / c.duration + '%' }}
-          aria-label="Playback position"
-          type="range"
-          min="0"
-          max={c.duration}
-          step=".01"
-          value={t}
-          onChange={(e) => {
-            set(false);
-            jump(+e.target.value);
-          }}
-        />
-        <select
-          aria-label="Playback speed"
-          value={speed}
-          onChange={(e) => rate(+e.target.value)}
-        >
-          {[0.5, 1, 1.5, 2].map((n) => (
-            <option key={n} value={n}>
-              {n}×
-            </option>
-          ))}
-        </select>
-      </div>
+
       <small>
         Illustrative replay · Synthetic values · Space to play, arrows for
         stages
       </small>
       <details>
         <summary>Text walkthrough</summary>
-        {c.nodes.join(' → ')}
+        {blocks(c).flat().join(' → ')}
         <ol>
-          {[c.normal, c.symptom, c.log, c.fix].map((v) => (
-            <li key={v}>{v}</li>
+          {[c.normal, c.symptom, c.log, c.fix].map((v, i) => (
+            <li key={i}>
+              <button
+                type="button"
+                aria-current={stage === i ? 'step' : undefined}
+                onClick={() => {
+                  jump(stageTimes[i]);
+                  set(false);
+                }}
+              >
+                {i === 1 && c.id === 'pool' ? 'Saturation' : labels[i]}
+              </button>{' '}
+              {v}
+            </li>
           ))}
         </ol>
       </details>

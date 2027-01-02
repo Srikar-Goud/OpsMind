@@ -1,0 +1,16 @@
+.console,
+html:not([data-theme='light']) .field .sampleBody {
+  --rail: #141312;
+  --bg: #1b1918;
+  --panel: #252321;
+  --well: #34302d;
+  --line: #49443f;
+  --ink: #fcfaf6;
+  --soft: #cec6bd;
+  --cyan: #e0d6ca;
+  --accent: #ffa36c;
+  --signal: #fa884a;
+  --good: #83d9b1;
+  --warn: #ffcd7d;
+  --bad: #ff9b8e;
+}

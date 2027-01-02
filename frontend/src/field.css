@@ -1,0 +1,1343 @@
+.siteShell.field {
+  --bg: #100f0e;
+  --ink: #f6f2ec;
+  --soft: #c7bfb6;
+  --accent: #ff955c;
+  --line: #473e36;
+  --panel: #24201e;
+  --paper: #1c1917;
+  --width: min(88%, 1480px);
+  --bar: 64px;
+  --join: #090909;
+  font-family: 'Inter Variable', sans-serif;
+}
+[data-theme='light'] .siteShell.field {
+  --bg: #f6f2ec;
+  --ink: #201a15;
+  --soft: #554c44;
+  --accent: #a63a0b;
+  --line: #d4c9bc;
+  --panel: white;
+  --paper: #ede6dc;
+}
+.field :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.field .skipField {
+  position: absolute;
+  z-index: 20;
+  background: var(--bg);
+  padding: 16px;
+  left: 5%;
+  top: -120px;
+}
+.field .skipField:focus {
+  top: 4px;
+}
+.field .fieldNav,
+.field .caseFile,
+.field .siteSection,
+.field.siteShell footer {
+  width: var(--width);
+  margin-inline: auto;
+  max-width: none;
+  padding-inline: 0;
+}
+.field .fieldNav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  white-space: nowrap;
+  padding-block: 0;
+  font-size: 14px;
+  font-weight: 520;
+  z-index: 5;
+}
+.field .fieldNav .brand {
+  margin-right: auto;
+}
+.field .brand img {
+  width: 132px;
+  height: auto;
+}
+.field .fieldNav nav {
+  display: flex;
+  gap: 2.35vw;
+  margin-right: auto;
+}
+.field .fieldNav a:not(.action):hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.field .fieldNav button,
+.field .selector button {
+  width: 42px;
+  height: 42px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  padding: 0;
+  border-radius: 50%;
+}
+.field .fieldNav button:hover,
+.field .selector button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.field .fieldNav .fieldMenu {
+  display: none;
+}
+.field .action,
+.field.siteShell .btn.primary {
+  background: var(--ink);
+  color: var(--bg);
+  border: 0;
+  display: inline-flex;
+  gap: 20px;
+  padding: 0 21px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 100px;
+  font-weight: 580;
+}
+.field .action:hover,
+.field.siteShell .btn.primary:hover {
+  background: var(--accent);
+  color: var(--bg);
+}
+.field .caseFile small,
+.field .siteSection > small,
+.field .shelfHead small,
+.field .recallShow > div > small {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-transform: uppercase;
+  font:
+    12px 'IBM Plex Mono',
+    monospace;
+  letter-spacing: 0.085em;
+  color: var(--accent);
+}
+.field :is(.siteSection, .shelfHead, .caseFile, .recallShow > div) > h2 {
+  font:
+    510 clamp(42px, 5vw, 86px)/1.04 'Inter Variable',
+    sans-serif;
+  letter-spacing: -0.067em;
+  color: var(--ink);
+  margin: 22px 0;
+  text-wrap: balance;
+}
+.field .chapter {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--bg);
+}
+.field .swipe {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--paper);
+}
+.field .chapter.night {
+  --bg: #100f0e;
+  --panel: #24201e;
+  --accent: #ff955c;
+  --paper: #171412;
+  --ink: #f6f2ec;
+  --soft: #c7bfb6;
+  --line: #33465e;
+}
+.field #workflow.caseFile {
+  height: auto;
+  min-height: 0;
+  padding-block: clamp(60px, 8vw, 140px);
+  background: none;
+}
+.field .caseGrid {
+  display: grid;
+  grid-template-columns: 4fr 5fr;
+  gap: 7%;
+  align-items: start;
+  margin-top: 56px;
+}
+.field .stepsList button {
+  display: block;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--soft);
+  text-align: left;
+  padding: 28px 10px 28px 22px;
+  border-radius: 0;
+  line-height: 1.65;
+  width: 100%;
+  font-size: 16px;
+  font-weight: 400;
+}
+.field .stepsList button[aria-pressed='true'] {
+  box-shadow: inset 3px 0 var(--accent);
+  background: var(--bg);
+}
+.field .stepsList strong {
+  display: block;
+  margin: 12px 0 6px;
+  color: var(--ink);
+  font-size: clamp(22px, 2vw, 34px);
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+}
+.field .illustration {
+  order: 1;
+  position: sticky;
+  top: 18vh;
+  min-width: 0;
+  text-align: center;
+}
+.field .illustration p {
+  margin-top: 16px;
+}
+.field .siteSection {
+  border-top: 1px solid var(--line);
+}
+.field #privacy {
+  padding-block: 80px;
+}
+.field.siteShell footer {
+  padding-block: 48px;
+  margin-bottom: 0;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 1000px) {
+  .field .fieldNav {
+    gap: 12px;
+  }
+  .field .fieldNav .fieldMenu {
+    display: inline-grid;
+  }
+  .field .fieldNav nav {
+    display: none;
+  }
+  .field .fieldNav nav.opened {
+    display: grid;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background: var(--panel);
+    padding: 16px;
+    gap: 0;
+    border: 1px solid var(--line);
+  }
+  .field .fieldNav nav a {
+    padding: 15px;
+  }
+}
+@media (max-width: 900px) {
+  .field .caseGrid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    margin-top: 30px;
+  }
+  .field .illustration {
+    position: static;
+  }
+  .field .stepsList button {
+    padding: 18px;
+  }
+}
+@media (max-width: 720px) {
+  .field .fieldNav .action {
+    display: none;
+  }
+  .field .brand img {
+    width: 120px;
+  }
+  .field .fieldNav {
+    gap: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .siteShell.field * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+.reduce .siteShell.field * {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+.field .diagramControls {
+  display: none;
+}
+.field .swipe {
+  border-inline: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.siteShell.field .fieldNav,
+.field .fieldCover {
+  --bg: #090909;
+  --ink: #faf5ed;
+  --soft: #c6c0ba;
+  --accent: #ff9159;
+  --line: #ffffff38;
+  --panel: #191816;
+  color: var(--ink);
+}
+.field .fieldNav {
+  position: fixed;
+  inset: 0 0 auto;
+  width: 100%;
+  padding-inline: max(6%, (100% - 1480px)/2);
+  height: calc(var(--bar) - 8px);
+  z-index: 10;
+  background: var(--bg);
+  border: 1px solid transparent;
+  border-bottom-color: var(--line);
+  transition:
+    width 0.44s cubic-bezier(0.22, 0.76, 0.24, 1),
+    padding-inline 0.44s cubic-bezier(0.22, 0.76, 0.24, 1),
+    translate 0.38s ease,
+    border-radius 0.4s ease,
+    background-color 0.36s,
+    border-color 0.36s,
+    box-shadow 0.4s;
+}
+.field .fieldNav .action {
+  min-height: 38px;
+  padding-inline: 17px;
+}
+.field .fieldNav[data-floating='true'] {
+  width: min(94%, 1140px);
+  translate: 0 8px;
+  padding-inline: 22px 10px;
+  border-radius: 100px;
+  background-color: color-mix(in srgb, var(--panel) 84%, transparent);
+  border-color: color-mix(in srgb, var(--ink) 14%, transparent);
+  box-shadow:
+    inset 0 1px #ffffff1c,
+    0 6px 24px #0002;
+  -webkit-backdrop-filter: blur(20px) saturate(155%);
+  backdrop-filter: blur(20px) saturate(155%);
+}
+@media (max-width: 1140px) {
+  .field .fieldNav[data-floating='true'] {
+    width: 97%;
+    padding-inline: 16px 8px;
+  }
+}
+@media (max-width: 720px) {
+  .field .fieldNav[data-floating='true'] {
+    width: calc(100% - 20px);
+    padding-inline: 13px 5px;
+    gap: 8px;
+  }
+}
+.field .fieldNav[data-floating='true'] nav.opened {
+  top: calc(100% + 6px);
+  border-radius: 22px;
+  box-shadow: 0 10px 28px #0002;
+  max-height: calc(100dvh - var(--bar) - 16px);
+}
+.field .fieldNav a:not(.action) {
+  color: var(--ink);
+}
+.field .fieldCover {
+  position: relative;
+  height: 155svh;
+  background: var(--join);
+}
+/* Cover fractional pixels between the two independently composited scenes. */
+.field .fieldCover::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  inset: auto 0 -10px;
+  height: 20px;
+  background: linear-gradient(transparent, var(--join) 30% 70%, transparent);
+  pointer-events: none;
+}
+.field .studio {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 640px;
+  isolation: isolate;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 38% 36% at 48% 52%, #84411e77, transparent),
+    radial-gradient(
+      ellipse 59% 77% at 64% 22%,
+      #382a23,
+      #161413 55%,
+      #090909 94%
+    );
+}
+.field .studio:after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 12%;
+  background: linear-gradient(transparent, var(--join) 98%);
+  pointer-events: none;
+}
+.field .studio:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 23% 4% at 50% 85%, #000, transparent),
+    radial-gradient(ellipse 40% 14% at 52% 84%, #9d401830, transparent);
+}
+.field .studio h1 {
+  position: absolute;
+  inset: max(12%, 74px) 0 auto;
+  text-align: center;
+  color: #f5eee6;
+  font:
+    540 min(15vw, 24svh)/1 'Inter Variable',
+    sans-serif;
+  letter-spacing: -0.088em;
+  padding-right: 0.08em;
+  margin: 0;
+  white-space: nowrap;
+}
+.field .instrumentMotion {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.field .instrument {
+  position: absolute;
+  top: 55%;
+  left: 50%;
+  width: min(46vw, 72svh);
+  aspect-ratio: 10/7;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.field .instrument canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.field .studioText,
+.field .readout {
+  position: absolute;
+  bottom: 10%;
+  z-index: 2;
+}
+.field .studioText {
+  left: 6%;
+  width: min(28%, 480px);
+}
+.field .studioText h2 {
+  font:
+    560 clamp(26px, 3.08vw, 54px)/1.06 'Inter Variable',
+    sans-serif;
+  letter-spacing: -0.046em;
+}
+.field .studioText p {
+  font-size: clamp(16px, 1.38vw, 21px);
+  line-height: 1.5;
+  color: var(--soft);
+  margin-bottom: 26px;
+  text-wrap: pretty;
+}
+.field .studioText .action {
+  background: #ff8042;
+  color: #160c07;
+  height: 56px;
+  font-size: 17px;
+  padding-inline: 28px;
+  gap: 26px;
+}
+.field .heroActions {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 1.8vw, 32px);
+  width: max-content;
+  max-width: 100%;
+}
+.field .heroSignIn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 550;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: .35em;
+}
+.field .heroSignIn:hover {
+  text-decoration-color: var(--accent);
+}
+@media (max-width: 1150px) {
+  .field .studioText .heroActions .action {
+    padding-inline: 18px;
+    white-space: nowrap;
+    font-size: 16px;
+  }
+}
+@media (max-width: 720px) {
+  .field .heroActions {
+    margin-inline: auto;
+    gap: 22px;
+  }
+}
+.field .studioText .action:hover {
+  background: #fff;
+}
+.field .readout {
+  right: 6%;
+  font:
+    13px 'IBM Plex Mono',
+    monospace;
+  color: var(--soft);
+  text-align: right;
+}
+.field .readout strong {
+  display: block;
+  font:
+    500 clamp(25px, 2.45vw, 45px) 'Inter Variable',
+    sans-serif;
+  letter-spacing: -0.055em;
+  color: var(--ink);
+  margin: 6px 0;
+}
+.field .readout small {
+  color: var(--accent);
+  text-transform: uppercase;
+}
+.field .selector,
+.field .descend {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.field .selector {
+  margin-top: 24px;
+  justify-content: flex-end;
+}
+.field .descend {
+  z-index: 2;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 4%;
+  font:
+    11px 'IBM Plex Mono',
+    monospace;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.field .opening {
+  position: fixed;
+  inset: 0;
+  background: #090909;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  animation: openStudio 2.75s both;
+}
+.field .brandAssembly {
+  width: min(74vw, 400px);
+  aspect-ratio: 415/85;
+  position: relative;
+  animation: assembleBrand 2.75s cubic-bezier(0.45, 0, 0.15, 1) both;
+  transform-origin: 14.34% center;
+}
+.field .monogram {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 28.675%;
+  overflow: visible;
+}
+.field .markLeft {
+  animation: slideSymbol 2.75s cubic-bezier(0.22, 0.75, 0.28, 1) both;
+}
+.field .markRight {
+  animation: dropSymbol 2.75s cubic-bezier(0.3, 0.72, 0.24, 1) both;
+}
+.field .brandAssembly img {
+  display: block;
+  width: 100%;
+  animation: revealName 2.75s ease both;
+}
+@keyframes slideSymbol {
+  0% {
+    transform: translateX(80vw);
+  }
+  26% {
+    transform: translateX(-25px);
+  }
+  41%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes dropSymbol {
+  0%,
+  23% {
+    transform: translateY(-85vh);
+  }
+  41% {
+    transform: translateY(3px);
+  }
+  46%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes assembleBrand {
+  0%,
+  51% {
+    transform: translateX(35.66%) scale(1.42);
+  }
+  71%,
+  81% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    transform: scale(1.04);
+    opacity: 0;
+  }
+}
+@keyframes revealName {
+  0%,
+  55% {
+    clip-path: inset(0 70% 0 30%);
+  }
+  73%,
+  100% {
+    clip-path: inset(0 0 0 30%);
+  }
+}
+@keyframes openStudio {
+  0%,
+  76% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (max-aspect-ratio: 6/5) {
+  .field .studio h1 {
+    top: 11%;
+    font-size: 17vw;
+  }
+  .field .instrument {
+    width: min(54vw, 49svh);
+    top: 44%;
+  }
+  .field .studioText {
+    width: 45%;
+  }
+  .field .studioText,
+  .field .readout {
+    bottom: 7%;
+  }
+  .field .descend {
+    bottom: 2%;
+  }
+}
+@media (max-width: 720px) {
+  .field .studio h1 {
+    top: 13%;
+    font-size: min(18vw, 10svh);
+  }
+  .field .instrument {
+    top: 38%;
+    width: min(92vw, 42svh);
+  }
+  .field .studioText {
+    bottom: 6%;
+    width: 88%;
+    text-align: center;
+  }
+  .field .studioText h2 {
+    font-size: clamp(25px, 7.4vw, 34px);
+    margin: 0 0 9px;
+  }
+  .field .studioText p {
+    font-size: 16px;
+    margin: 0 auto 16px;
+    max-width: 350px;
+  }
+  .field .studioText .action {
+    height: 50px;
+  }
+  .field .readout {
+    bottom: 28%;
+    left: 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    font-size: 11px;
+  }
+  .field .readout strong {
+    font-size: 20px;
+    margin: 2px 0;
+  }
+  .field .readout small {
+    font-size: 10px;
+  }
+  .field .selector {
+    margin: 0;
+    gap: 8px;
+  }
+  .field .descend {
+    bottom: 1%;
+    font-size: 10px;
+  }
+}
+@media (max-height: 639px), (prefers-reduced-motion: reduce) {
+  .field .fieldCover {
+    height: auto;
+  }
+  .field .studio {
+    position: relative;
+  }
+}
+.reduce .field .fieldCover {
+  height: auto;
+}
+.reduce .field .studio {
+  position: relative;
+}
+@media (prefers-reduced-motion: reduce) {
+  .field .opening {
+    display: none;
+  }
+}
+.field .cursorShade {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not(.reduce) .field .cursorShade {
+    display: block;
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: 8;
+    pointer-events: none;
+    opacity: 0;
+    width: clamp(320px, 38vw, 680px);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: radial-gradient(
+      circle,
+      #ffcd9138 0%,
+      #ff803321 18%,
+      #ff612010 42%,
+      transparent 69%
+    );
+    mix-blend-mode: screen;
+    will-change: transform, opacity;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce) .opening + .studio .instrumentMotion {
+    animation: liftIn 2.75s both;
+  }
+  html:not(.reduce) .opening + .studio h1 {
+    animation: focusIn 2.75s both;
+  }
+  html:not(.reduce) .opening + .studio .studioText > * {
+    animation: revealCopy .48s 2s both;
+  }
+  html:not(.reduce) .opening + .studio .studioText p { animation-delay: 2.12s; }
+  html:not(.reduce) .opening + .studio .studioText .heroActions { animation-delay: 2.24s; }
+  html:not(.reduce) .field .signalChange strong {
+    animation: changeReading 0.38s ease-out;
+  }
+  html:not(.reduce)
+    .field
+    :is(.action, .selector button, .stepsList button, .fieldNav button) {
+    transition:
+      background-color 0.32s,
+      color 0.32s,
+      border-color 0.32s,
+      box-shadow 0.32s;
+  }
+  html:not(.reduce) .field :is(.action, .selector button, .descend) svg {
+    transition: translate 0.35s cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  html:not(.reduce) .field .action:is(:hover, :focus-visible) svg {
+    translate: 3px -2px;
+  }
+  html:not(.reduce) .field .studioText .action:hover {
+    box-shadow: 0 0 32px #ff762542;
+  }
+}
+@keyframes liftIn {
+  0%,
+  62% {
+    translate: 0 45px;
+    scale: 0.92;
+  }
+  100% {
+    translate: 0 0;
+    scale: 1;
+  }
+}
+@keyframes revealCopy { from { opacity: .15; translate: 0 12px; } }
+@keyframes focusIn {
+  0%,
+  60% {
+    clip-path: inset(0 0 100%);
+    translate: 0 -20px;
+  }
+  100% {
+    clip-path: inset(-25%);
+    translate: 0 0;
+  }
+}
+@keyframes changeReading {
+  from {
+    translate: 0 6px;
+    opacity: 0.82;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+.field .closeup {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background-image: url('/incident-light.png');
+  background-size: 303% auto;
+  background-repeat: no-repeat;
+  background-position: var(--slice) center;
+}
+.field .shot0 {
+  --slice: 0.25%;
+}
+.field .shot1 {
+  --slice: 50%;
+}
+.field .shot2 {
+  --slice: 99.75%;
+}
+.field .backLight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(
+    transparent 4%,
+    black 35%,
+    black 55%,
+    transparent 82%
+  );
+}
+.field .backLight .closeup {
+  width: 42%;
+  height: 100%;
+  opacity: 0.51;
+  mask-image: linear-gradient(90deg, black 0%, transparent 89%);
+}
+.field .backLight .shot1 {
+  left: 29%;
+  opacity: 0.17;
+  mask-image: radial-gradient(black, transparent 68%);
+}
+.field .backLight .shot2 {
+  left: auto;
+  right: 0;
+  mask-image: linear-gradient(-90deg, black, transparent 90%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce) .field .backLight .closeup {
+    animation: lightDrift 9s ease-in-out infinite alternate;
+  }
+  html:not(.reduce) .field .backLight .shot2 {
+    animation-delay: -6s;
+  }
+  html:not(.reduce) .field .instrument canvas {
+    animation: floatPane 5s ease-in-out infinite alternate;
+  }
+  html:not(.reduce) .field .instrument canvas:nth-child(2) {
+    animation-delay: -2s;
+  }
+  html:not(.reduce) .field .instrument canvas:nth-child(3) {
+    animation-delay: -4s;
+  }
+  html:not(.reduce)
+    .field:has(.ambientPreference input:checked)
+    .fieldCover
+    :is(.instrument canvas, .backLight .closeup) {
+    animation-play-state: paused;
+  }
+}
+@keyframes floatPane {
+  from {
+    translate: 0 -2.7%;
+    rotate: -1.4deg;
+  }
+  to {
+    translate: 0 2.7%;
+    rotate: 1.4deg;
+  }
+}
+@keyframes lightDrift {
+  from {
+    transform: scale(1.05) translateY(-3%);
+  }
+  to {
+    transform: scale(1.33) translateY(4%);
+  }
+}
+.field .lightGallery,
+.field .lightRoom {
+  --ink: #fff8f1;
+  --accent: #ff975e;
+  --soft: #d9d0ca;
+  --line: #ffffff55;
+  color: var(--ink);
+  background: #0b0a09;
+}
+.field .lightGallery {
+  position: relative;
+  padding: clamp(48px, 8vw, 140px) 6%;
+  overflow: clip;
+}
+.field .photoStrip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25vw;
+}
+.field .photoStrip button,
+.field .lightGallery h2 button {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--ink);
+  border-radius: 0;
+}
+.field .photoStrip button {
+  position: relative;
+  height: min(45vw, 72svh);
+  overflow: hidden;
+}
+.field .photoStrip button span:last-child {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: linear-gradient(transparent, #000d);
+  text-align: left;
+  padding: 54px 7% 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 500;
+}
+.field .photoStrip .closeup {
+  transition: transform 0.85s cubic-bezier(0.2, 0.7, 0.3, 1);
+  opacity: 0.78;
+}
+.field .photoStrip button:is(:hover, :focus-visible) .closeup {
+  transform: scale(1.09);
+  opacity: 1;
+}
+.field .lightGallery h2 {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  white-space: nowrap;
+}
+.field .lightGallery h2 button {
+  display: flex;
+  align-items: center;
+  gap: 0.18em;
+  letter-spacing: -0.075em;
+  font:
+    500 clamp(42px, 8vw, 160px)/1 'Inter Variable',
+    sans-serif;
+  letter-spacing: -0.075em;
+  text-shadow: 0 2px 32px #0009;
+}
+html:has(.lightRoom[open]) {
+  overflow: hidden;
+}
+.field .lightRoom[open] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: min(92vw, 1100px);
+  max-width: none;
+  height: min(84svh, 840px);
+  border: 1px solid #ffffff30;
+  padding: 0;
+  max-height: none;
+}
+.field .lightRoom::backdrop {
+  background: #080706ee;
+}
+.field .lightImage {
+  position: relative;
+  overflow: hidden;
+}
+.field .lightImage .closeup {
+  animation: frameEnter 0.6s ease-out;
+}
+@keyframes frameEnter {
+  from {
+    scale: 1.12;
+    opacity: 0.62;
+  }
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}
+.field .lightCopy {
+  padding: 10%;
+  align-self: center;
+}
+.field .lightCopy small {
+  color: var(--accent);
+}
+.field .lightCopy h3 {
+  font-size: clamp(34px, 4vw, 68px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  margin: 24px 0;
+}
+.field .lightCopy a {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  padding-block: 12px;
+}
+.field .lightCopy .selector {
+  justify-content: start;
+}
+.field .closeLight {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  z-index: 2;
+  border-radius: 50%;
+  background: #161310;
+  color: white;
+  padding: 12px;
+  border: 1px solid #ffffff70;
+}
+.field.siteShell .endFrame {
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 40px;
+  align-items: start;
+  padding-block: 6vw 36px;
+}
+.field .endFrame h2 {
+  grid-column: 1/-1;
+  font-size: clamp(36px, 5vw, 88px);
+  letter-spacing: -0.064em;
+  font-weight: 500;
+  margin: 0;
+}
+.field .endFrame .returnTop {
+  grid-column: 1/-1;
+  font:
+    540 23vw/0.98 'Inter Variable',
+    sans-serif;
+  letter-spacing: -0.09em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ink);
+}
+@media (max-width: 720px) {
+  .field .backLight .closeup {
+    width: 60%;
+    height: 70%;
+  }
+  .field .backLight .shot1 {
+    left: 20%;
+  }
+  .field .photoStrip button {
+    height: 54vw;
+  }
+  .field .photoStrip button span:last-child {
+    display: none;
+  }
+  .field .lightGallery h2 {
+    position: static;
+    transform: none;
+    margin-top: 24px;
+  }
+  .field .lightGallery h2 button {
+    font-size: 12vw;
+  }
+  .field .lightRoom[open] {
+    display: block;
+  }
+  .field .lightImage {
+    height: 40%;
+  }
+  .field .lightCopy {
+    padding: 24px;
+  }
+  .field .lightCopy h3 {
+    margin: 12px 0;
+  }
+  .field .lightCopy .selector {
+    margin-top: 12px;
+  }
+  .field.siteShell .endFrame {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 12px;
+    padding-top: 48px;
+  }
+  .field .endFrame div:first-of-type {
+    grid-column: 1/-1;
+  }
+  .field .endFrame div {
+    font-size: 14px;
+  }
+}
+.field .lightRoom .lightCopy a {
+  color: var(--accent);
+}
+.field .lightRoom .lightCopy a:is(:hover, :focus-visible) {
+  color: var(--ink);
+  text-decoration: underline;
+}
+@media (max-width: 720px) and (max-height: 750px) {
+  .field .lightRoom[open] {
+    height: 94svh;
+  }
+  .field .lightImage {
+    height: 31%;
+  }
+  .field .lightCopy {
+    padding: 16px;
+  }
+  .field .lightCopy h3 {
+    font-size: 29px;
+  }
+  .field .lightCopy p {
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 4px;
+  }
+}
+.field .signalChange {
+  display: block;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  text-align: inherit;
+  font: inherit;
+  color: inherit;
+}
+.field .signalChange:hover strong {
+  color: var(--accent);
+}
+.field .ambientPreference {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--soft);
+  cursor: pointer;
+}
+.field .ambientPreference input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.field .selector button,
+.field .shelfHead button {
+  width: auto;
+  min-width: 60px;
+  padding: 0 14px;
+  border-radius: 24px;
+  font-size: 14px;
+}
+.field .endFrame .returnTop {
+  justify-content: center;
+}
+@media (max-width: 720px) {
+  .field .shelfHead {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .field .shelfHead button {
+    font-size: 13px;
+    padding: 0 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .field .ambientPreference {
+    display: none;
+  }
+}
+.reduce .field .ambientPreference {
+  display: none;
+}
+
+.field .fieldNav nav a[aria-current] {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.field .fieldNav nav a {
+  padding-block: 12px;
+}
+.field
+  :is(
+    .caseFile small,
+    .deskNarrative small,
+    .deskEvidence small,
+    .siteSection > small,
+    .recallShow > div > small,
+    .sceneStage small,
+    .readout small,
+    .descend
+  ) {
+  font-size: 13px;
+}
+.field .studioText h2 {
+  margin: 0 0 14px;
+}
+.field .studioText p {
+  margin-top: 0;
+}
+.field .illustration .diagram {
+  max-width: min(100%, max(390px, 62svh));
+  margin-inline: auto;
+}
+.field .illustration {
+  top: max(calc(var(--bar) + 12px), 13vh);
+}
+.field :focus-visible {
+  scroll-margin-top: calc(var(--bar) + 12px);
+}
+.field .skipField {
+  position: fixed;
+}
+.field .fieldNav nav.opened {
+  max-height: calc(100dvh - var(--bar));
+  overflow: auto;
+}
+@media (max-width: 1140px) {
+  .field .fieldNav {
+    gap: 14px;
+    padding-inline: 4%;
+  }
+  .field .fieldNav nav {
+    gap: 1.5vw;
+  }
+}
+@media (max-width: 720px) {
+  .siteShell.field {
+    --bar: 60px;
+  }
+  .field .fieldNav {
+    gap: 10px;
+  }
+  .field .studio {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    padding: 0 5% max(50px, 6svh);
+    gap: clamp(10px, 2svh, 22px);
+  }
+  .field .studioText,
+  .field .readout {
+    position: static;
+    width: 100%;
+  }
+  .field .studioText h2 {
+    margin: 0 0 8px;
+  }
+  .field .readout {
+    justify-content: center;
+    font-size: 12px;
+  }
+  .field .signalChange {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .field .readout small {
+    font-size: 12px;
+  }
+  .field .descend {
+    bottom: 14px;
+    font-size: 12px;
+  }
+  .field .signalChange strong {
+    font-size: 18px;
+  }
+  .field .fieldNav .brand {
+    min-width: 0;
+  }
+}
+@media (max-width: 720px) and (max-height: 740px) {
+  .field .studioText p {
+    font-size: 15px;
+    margin-bottom: 12px;
+  }
+  .field .studioText h2 {
+    font-size: 25px;
+  }
+  .field .instrument {
+    width: min(80vw, 36svh);
+    top: 36%;
+  }
+  .field .studio h1 {
+    top: 11%;
+    font-size: min(18vw, 9svh);
+  }
+}
+
+@media (max-width: 360px) {
+  .field .signalChange {
+    column-gap: 6px;
+    row-gap: 0;
+  }
+  .field .signalChange small,
+  .field .signalChange {
+    font-size: 11px;
+  }
+  .field .signalChange strong {
+    font-size: 16px;
+  }
+}
+.field .signalOrigin {
+  display: block;
+  color: var(--soft);
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+@media (max-width: 900px) {
+  .field .readout { flex-direction: column; align-items: center; text-align: center; }
+}

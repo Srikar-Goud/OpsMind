@@ -74,7 +74,79 @@ function ReportField({ hint, label, ...props }) {
     </div>
   );
 }
-function IncidentForm({ ctx, item }) {
+function IncidentForm({ ctx, item, simulation }) {
+  const draft = simulation || ctx.draft.current;
+  const hintsByName = {
+    ...optional,
+    deployment: 'v2.0.1',
+    tags: 'checkout, database',
+  };
+  function fields(names) {
+    return names.map((name) => (
+      <ReportField
+        key={name}
+        label={
+          name[0].toUpperCase() +
+          name.slice(1).replace(/[A-Z]/g, (x) => ' ' + x.toLowerCase())
+        }
+        name={name}
+        type={name === 'monitoring' ? 'url' : 'text'}
+        maxLength={300}
+        hint={hintsByName[name]}
+        defaultValue={item?.context?.[name] ?? item?.[name] ?? draft[name]}
+      />
+    ));
+  }
+  const identifier = (
+    <>
+      {!item && (
+        <ReportField
+          label="Incident ID"
+          name="id"
+          required
+          pattern="[A-Za-z0-9][A-Za-z0-9_\-]{0,47}"
+          defaultValue={
+            (simulation ? 'SIM-' : 'INC-') +
+            crypto.randomUUID().slice(0, 6).toUpperCase()
+          }
+          hint="INC-123"
+        />
+      )}
+    </>
+  );
+  const logs = (
+    <ReportField
+      label="Logs · remove secrets"
+      name="logs"
+      area
+      maxLength={4000}
+      hint="connection acquisition timeout"
+      defaultValue={item?.logs ?? simulation?.logs}
+    />
+  );
+  const assignment = (
+    <>
+      {' '}
+      <label>
+        Assigned responder
+        <select name="owner" defaultValue={item?.owner}>
+          <option value="">Unassigned</option>
+          {ctx.data.members.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <ReportField
+        label="Future evidence retrieval"
+        name="retrieval"
+        hint="Exclude to omit this report from future recall"
+        options={['Include', 'Exclude']}
+        defaultValue={item?.retrieval}
+      />
+    </>
+  );
   const [template, set] = useState('');
   const hints = {
     Database: 'Connection acquisition timeout',
@@ -84,12 +156,26 @@ function IncidentForm({ ctx, item }) {
   return (
     <Editor
       ctx={ctx}
-      title={item ? 'Save changes' : 'Create incident'}
+      title={
+        simulation
+          ? 'Start simulation'
+          : item
+            ? 'Save changes'
+            : 'Create incident'
+      }
       submit={(v) => {
         v.context = Object.fromEntries(
           Object.keys(optional).map((k) => [k, v[k]]),
         );
         for (const k in optional) delete v[k];
+        if (simulation) {
+          v.simulatedPool =
+            v.service === simulation.service &&
+            v.logs === simulation.logs &&
+            v.description === simulation.description;
+          ctx.act('/incident', v);
+          return;
+        }
         ctx.act(
           item ? '/change' : '/incident',
           item ? { ...v, id: item.id, revision: item.revision } : v,
@@ -102,20 +188,27 @@ function IncidentForm({ ctx, item }) {
     >
       <div
         onInput={(e) => {
-          if (!item && e.target.name !== 'logs')
+          if (!item && !simulation && e.target.name !== 'logs')
             ctx.draft.current[e.target.name] = e.target.value;
         }}
         className="stack"
       >
-        <label>
-          Report template
-          <select value={template} onChange={(e) => set(e.target.value)}>
-            <option value="">Quick report</option>
-            {Object.keys(hints).map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-        </label>
+        {simulation ? (
+          <p>
+            Use synthetic inputs only. Change the service, description or logs
+            to switch from the pool example to the general incident diagram.
+          </p>
+        ) : (
+          <label>
+            Report template
+            <select value={template} onChange={(e) => set(e.target.value)}>
+              <option value="">Quick report</option>
+              {Object.keys(hints).map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+          </label>
+        )}
         <ReportField
           label="Incident title"
           name="title"
@@ -126,7 +219,8 @@ function IncidentForm({ ctx, item }) {
           defaultValue={
             item?.title ||
             item?.description.slice(0, 160) ||
-            ctx.draft.current.title
+            simulation?.description ||
+            draft.title
           }
         />
         <ReportField
@@ -141,7 +235,7 @@ function IncidentForm({ ctx, item }) {
               ? hints[template] + ' · add observed timing and impact'
               : 'Describe what changed and when'
           }
-          defaultValue={item?.description || ctx.draft.current.description}
+          defaultValue={item?.description || draft.description}
         />
         <div className="pair">
           <ReportField
@@ -151,7 +245,7 @@ function IncidentForm({ ctx, item }) {
             required
             maxLength={160}
             hint="payments-api"
-            defaultValue={item?.service || ctx.draft.current.service}
+            defaultValue={item?.service || draft.service}
           />
           <datalist id="services">
             {ctx.data.service.map((s) => (
@@ -163,78 +257,63 @@ function IncidentForm({ ctx, item }) {
             name="severity"
             hint="P1 for critical impact, P4 for minor issues"
             options={['P1', 'P2', 'P3', 'P4']}
-            defaultValue={item?.severity || ctx.draft.current.severity || 'P2'}
+            defaultValue={item?.severity || draft.severity || 'P2'}
           />
         </div>
-        <details>
-          <summary>Additional context & logs</summary>
-          <div className="stack">
-            {!item && (
-              <ReportField
-                label="Incident ID"
-                name="id"
-                required
-                pattern="[A-Za-z0-9][A-Za-z0-9_\-]{0,47}"
-                defaultValue={
-                  'INC-' + crypto.randomUUID().slice(0, 6).toUpperCase()
-                }
-                hint="INC-123"
-              />
-            )}
-            <ReportField
-              label="Logs · remove secrets"
-              name="logs"
-              area
-              maxLength={4000}
-              hint="connection acquisition timeout"
-              defaultValue={item?.logs}
-            />
-            {Object.entries({
-              ...optional,
-              deployment: 'v2.0.1',
-              tags: 'checkout, database',
-            }).map(([name, hint]) => (
-              <ReportField
-                key={name}
-                label={
-                  name[0].toUpperCase() +
-                  name.slice(1).replace(/[A-Z]/g, (x) => ' ' + x.toLowerCase())
-                }
-                name={name}
-                type={name === 'monitoring' ? 'url' : 'text'}
-                maxLength={300}
-                hint={hint}
-                defaultValue={
-                  item?.context?.[name] ??
-                  item?.[name] ??
-                  ctx.draft.current[name]
-                }
-              />
-            ))}
-            <label>
-              Assigned responder
-              <select name="owner" defaultValue={item?.owner}>
-                <option value="">Unassigned</option>
-                {ctx.data.members.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <ReportField
-              label="Future evidence retrieval"
-              name="retrieval"
-              hint="Exclude to omit this report from future recall"
-              options={['Include', 'Exclude']}
-              defaultValue={item?.retrieval}
-            />
-          </div>
-        </details>
-        <small>
-          Quick draft in memory only · Logs excluded ·{' '}
-          {ctx.demo ? 'Use synthetic inputs only' : 'Do not enter secrets'}
-        </small>
+        {simulation ? (
+          <>
+            <details>
+              <summary>Logs &amp; error signals</summary>
+              <div className="stack">
+                {logs}
+                {fields(['error', 'monitoring', 'started'])}
+              </div>
+            </details>
+            <details>
+              <summary>Environment &amp; deployment</summary>
+              <div className="stack">
+                {fields([
+                  'environment',
+                  'stack',
+                  'configuration',
+                  'dependencies',
+                  'deployment',
+                  'commit',
+                ])}
+              </div>
+            </details>
+            <details>
+              <summary>Impact &amp; troubleshooting</summary>
+              <div className="stack">
+                {fields(['userImpact', 'businessImpact', 'reproduce', 'tried'])}
+              </div>
+            </details>
+            <details>
+              <summary>Incident ID, tags &amp; responder</summary>
+              <div className="stack">
+                {identifier}
+                {fields(['tags'])}
+                {assignment}
+              </div>
+            </details>
+          </>
+        ) : (
+          <details>
+            <summary>Additional context &amp; logs</summary>
+            <div className="stack">
+              {identifier}
+              {logs}
+              {fields(Object.keys(hintsByName))}
+              {assignment}
+            </div>
+          </details>
+        )}
+        {!simulation && (
+          <small>
+            Quick draft in memory only · Logs excluded ·{' '}
+            {ctx.demo ? 'Use synthetic inputs only' : 'Do not enter secrets'}
+          </small>
+        )}
       </div>
     </Editor>
   );
@@ -339,40 +418,6 @@ function Browse({ ctx }) {
   };
   return (
     <div className="stack">
-      {memory && (
-        <div className="box">
-          <h2>Resolution memory</h2>
-          <div className="timeline">
-            {rows.slice(0, 5).map((i) => (
-              <Link key={i.id} to={ctx.link('incidents', i.id)}>
-                <small>
-                  {i.id} / {i.service}
-                </small>{' '}
-                {i.rootCause} → {i.resolution}
-              </Link>
-            ))}
-          </div>
-          <p>
-            Workspace history · Retrieval{' '}
-            {ctx.space.memory ? 'enabled' : 'disabled'} · External memory off
-          </p>
-          {Object.entries(Object.groupBy(rows, (i) => i.rootCause)).map(
-            ([cause, group]) => (
-              <details key={cause}>
-                <summary>
-                  {cause} · {group.length}
-                </summary>
-                {group.map((i) => (
-                  <p key={i.id}>
-                    <Link to={ctx.link('incidents', i.id)}>{i.id}</Link>{' '}
-                    {i.lesson} · {i.resolution}
-                  </p>
-                ))}
-              </details>
-            ),
-          )}
-        </div>
-      )}
       <div className="box">
         <div className="filters">
           <input
@@ -415,6 +460,43 @@ function Browse({ ctx }) {
             <option>Severity</option>
           </select>
         </div>
+        {memory && (
+          <section className="box memoryIndex">
+            <h2>Resolution memory</h2>
+            <div className="timeline">
+              {rows.slice(0, 5).map((i) => (
+                <Link key={i.id} to={ctx.link('incidents', i.id)}>
+                  <small>
+                    {i.id} / {i.service}
+                  </small>{' '}
+                  {i.rootCause} → {i.resolution}
+                </Link>
+              ))}
+            </div>
+            <p>
+              Workspace history · Retrieval{' '}
+              {ctx.space.memory ? 'enabled' : 'disabled'} · External memory off
+            </p>
+            <div className="causeGroups">
+              {Object.entries(Object.groupBy(rows, (i) => i.rootCause)).map(
+                ([cause, group]) => (
+                  <details key={cause}>
+                    <summary>
+                      {cause || 'No root cause recorded'} · {group.length}
+                    </summary>
+                    {group.map((i) => (
+                      <p key={i.id}>
+                        <Link to={ctx.link('incidents', i.id)}>{i.id}</Link>{' '}
+                        {i.lesson} · {i.resolution}
+                      </p>
+                    ))}
+                  </details>
+                ),
+              )}
+            </div>
+          </section>
+        )}
+
         {result?.error ? (
           <p role="alert">
             {result.error}{' '}
@@ -572,6 +654,7 @@ function report(i, events, runs, demo) {
 }
 function Detail({ ctx, item: i }) {
   const [compare, set] = useState('');
+  const [investigationState, setInvestigationState] = useState('idle');
   const { data, act, viewer, busy, panel, setPanel } = ctx;
   if (!i)
     return (
@@ -587,10 +670,13 @@ function Detail({ ctx, item: i }) {
   return (
     <div className="stack">
       <section className="box">
-        <small>
-          {i.id} / {i.service}
-        </small>
-        <h2>{i.title || i.description}</h2>
+        <div className="reportMeta">
+          <small>
+            {i.id} / {i.service}
+          </small>
+          <span className={'tag ' + i.severity}>{i.severity}</span>
+          <span className="tag">{i.status}</span>
+        </div>
         {i.title && <p>{i.description}</p>}
         {i.context && Object.values(i.context).some(Boolean) && (
           <details>
@@ -605,12 +691,11 @@ function Detail({ ctx, item: i }) {
             )}
           </details>
         )}
-        <span className={'tag ' + i.severity}>{i.severity}</span>
-        <span className="tag">{i.status}</span>
         <p>
           {date(i.created)} ·{' '}
-          {data.members.find((m) => m.id === i.owner)?.name || 'Unassigned'} ·{' '}
-          {i.deployment} {i.tags}
+          {data.members.find((m) => m.id === i.owner)?.name || 'Unassigned'}
+          {i.deployment && <> · {i.deployment}</>}
+          {i.tags && <> · {i.tags}</>}
         </p>
         <button onClick={() => report(i, data.event, runs, ctx.demo)}>
           Download summary
@@ -651,14 +736,25 @@ function Detail({ ctx, item: i }) {
             <button
               className="primary"
               disabled={busy}
-              onClick={() => act('/investigate', { id: i.id })}
+              onClick={async () => {
+                setInvestigationState('loading');
+                let refreshed = false;
+                await act('/investigate', { id: i.id }, () => {
+                  refreshed = true;
+                });
+                setInvestigationState(refreshed ? 'idle' : 'error');
+              }}
             >
               Investigate incident
             </button>
           </div>
         )}
       </section>
-      <Assistant item={i} run={runs[0]} />{' '}
+      <Assistant
+        item={i}
+        run={runs[0]}
+        investigationState={investigationState}
+      />{' '}
       {panel === 'Edit' && <IncidentForm ctx={ctx} item={i} />}
       {panel === 'Resolve' && (
         <Editor
@@ -734,6 +830,9 @@ export default function Pages(ctx) {
           Incident search and metrics cover all dates. Other views use the
           latest 500 records per category.
         </p>
+      )}
+      {ctx.demo && panel === 'Customize simulation' && (
+        <IncidentForm ctx={ctx} simulation={ctx.simulation} />
       )}
       {panel === 'New incident' && <IncidentForm ctx={ctx} />}
       {!page || page === 'lesson' ? (

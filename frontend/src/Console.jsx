@@ -24,7 +24,15 @@ import {
 } from 'lucide-react';
 import { Brand, Modal, api, Field } from './common';
 import Pages from './Pages';
+import { setPreference } from './preferences';
 import './console.css';
+import './workspace.css';
+const simulation = {
+  severity: 'P1',
+  service: 'payments-api',
+  description: 'Payment requests return 502 after deployment',
+  logs: 'connection acquisition timeout; pool active=20 max=20',
+};
 const nav = [
   ['', 'Incident Atlas', BookOpen],
   ['overview', 'Overview', Activity],
@@ -250,6 +258,10 @@ export default function Console({ demo }) {
   const link = (p = '', i) => root + (p ? '/' + p : '') + (i ? '/' + i : '');
   const incidentCount =
     String(data.incident.length) + (data.limited ? '+' : '');
+  const detail =
+    page === 'incidents' && id
+      ? data.incident.find((item) => item.id === id)
+      : null;
   const entries = nav.map(([p, t, Icon]) => (
     <Link
       key={p}
@@ -258,7 +270,9 @@ export default function Console({ demo }) {
       aria-description={
         p === 'incidents' ? incidentCount + ' incidents' : undefined
       }
-      aria-current={page === p ? 'page' : undefined}
+      aria-current={
+        page === p ? 'page' : page === 'lesson' && !p ? 'location' : undefined
+      }
       to={link(p)}
       onClick={close}
     >
@@ -273,8 +287,13 @@ export default function Console({ demo }) {
       )}
     </Link>
   ));
+  const missingRecord = demo && id && (
+    (page === 'incidents' && !detail) ||
+    (page === 'services' && !data.service.some(item => item.id === id)) ||
+    (page === 'runbooks' && !data.runbook.some(item => item.id === id))
+  );
   const missing =
-    extra.length > 0 ||
+    missingRecord || extra.length > 0 ||
     (page === 'lesson'
       ? !library.some((x) => x.id === id)
       : !nav.some(([p]) => p === page) ||
@@ -346,7 +365,9 @@ export default function Console({ demo }) {
           {picker}
           <small>{demo ? 'Synthetic data · Local' : space.role}</small>
         </div>
-        <div className="links">{links}</div>
+        <div className="links" role="navigation" aria-label="Workspace pages">
+          {links}
+        </div>
         <Link to="/" className="home">
           ← Home
         </Link>
@@ -379,7 +400,14 @@ export default function Console({ demo }) {
           </button>
           <div className="miniSpace">{picker}</div>
           <div className="crumb">
-            <Link to="/">Home</Link> / {title}
+            <Link to="/">Home</Link> /{' '}
+            {detail ? (
+              <>
+                <Link to={link('incidents')}>Incidents</Link> / {detail.id}
+              </>
+            ) : (
+              title
+            )}
           </div>{' '}
           <button
             className="search"
@@ -409,15 +437,19 @@ export default function Console({ demo }) {
               onClick={() =>
                 act('/incident', {
                   id: 'SIM-' + crypto.randomUUID().slice(0, 6).toUpperCase(),
-                  severity: 'P1',
-                  service: 'payments-api',
-                  description: 'Payment requests return 502 after deployment',
-                  logs: 'connection acquisition timeout; pool active=20 max=20',
+                  ...simulation,
                   simulatedPool: true,
                 })
               }
             >
               Simulate incident
+            </button>
+            <button
+              disabled={busy}
+              aria-label="Customize simulation"
+              onClick={() => setPanel('Customize simulation')}
+            >
+              Customize
             </button>
             <button
               disabled={busy}
@@ -431,10 +463,10 @@ export default function Console({ demo }) {
           {missing ? (
             <section className="box absent">
               <small>404</small>
-              <h1>Page not found</h1>
-              <p>Check the link or return to your workspace.</p>
-              <Link to={root} className="btn primary">
-                Back to Incident Atlas
+              <h1>{missingRecord ? "Record not found" : "Page not found"}</h1>
+              <p>{missingRecord ? "This record is not in the current simulation. Check the ID or choose another record." : "Check the link or return to your workspace."}</p>
+              <Link to={missingRecord ? link(page) : root} className="btn primary">
+                {missingRecord ? "Back to "+nav.find(([p])=>p===page)[1] : "Back to Incident Atlas"}
               </Link>
             </section>
           ) : (
@@ -444,10 +476,17 @@ export default function Console({ demo }) {
                 <>
                   <div className="row title">
                     <div>
+                      {detail && (
+                        <Link className="incidentParent" to={link('incidents')}>
+                          Back to incidents
+                        </Link>
+                      )}
                       <h1>
-                        {page === 'overview'
-                          ? 'Team incident intelligence'
-                          : title}
+                        {detail
+                          ? detail.title || detail.description
+                          : page === 'overview'
+                            ? 'Team incident intelligence'
+                            : title}
                       </h1>
                       {page === 'overview' && (
                         <p>
@@ -458,7 +497,11 @@ export default function Console({ demo }) {
                     </div>
                     {!viewer && (
                       <button
-                        className="primary"
+                        className={
+                          !detail && ['overview', 'incidents'].includes(page)
+                            ? 'primary'
+                            : 'newIncident'
+                        }
                         onClick={() => setPanel('New incident')}
                       >
                         <Plus />
@@ -468,7 +511,7 @@ export default function Console({ demo }) {
                   </div>
                 </>
               )}
-              <Pages {...ctx} panel={panel} />
+              <Pages {...ctx} panel={panel} simulation={simulation} />
             </>
           )}
         </div>
@@ -571,16 +614,12 @@ export default function Console({ demo }) {
                   <input
                     type="checkbox"
                     defaultChecked={localStorage.motion === 'reduce'}
-                    onChange={(e) => {
-                      localStorage.motion = e.target.checked
-                        ? 'reduce'
-                        : 'auto';
-                      document.documentElement.classList.toggle(
-                        'reduce',
-                        e.target.checked,
-                      );
-                      window.dispatchEvent(new Event('ops-motion'));
-                    }}
+                    onChange={(e) =>
+                      setPreference(
+                        'motion',
+                        e.target.checked ? 'reduce' : 'auto',
+                      )
+                    }
                   />{' '}
                   Reduce motion
                 </span>

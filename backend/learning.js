@@ -24,7 +24,7 @@ learning.post('/', async (req, res) => {
     .parse(req.body);
   const [row] = await q(
     `insert into learning(uid,lesson,saved,completed,note,viewed)
-values($1,$2,coalesce($3,false),coalesce($4,false),coalesce($5,''),coalesce($6,0))
+values($1,$2,coalesce($3,false),coalesce($4,false),coalesce($5,''),coalesce($6::bigint,0))
 on conflict(uid,lesson) do update set saved=coalesce($3,learning.saved),completed=coalesce($4,learning.completed),note=coalesce($5,learning.note),viewed=coalesce($6,learning.viewed)
 returning lesson,saved,completed,note,viewed`,
     req.user.id,

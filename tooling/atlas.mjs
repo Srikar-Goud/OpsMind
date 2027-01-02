@@ -56,23 +56,17 @@ try {
     await p.goto(url);
     await inspect('landing');
     if ([390, 768, 1440].includes(width)) {
-      const rail = p.locator('.lessonRail');
-      await button('Next incidents').click();
-      const snapped = (index) =>
-        p.waitForFunction((i) => {
-          const el = document.querySelector('.lessonRail');
-          return (
-            Math.abs(
-              el.scrollLeft -
-                (el.children[i].offsetLeft - el.children[0].offsetLeft),
-            ) < 2
-          );
-        }, index);
-      await snapped(1);
-      await rail.focus();
+      const rail = p.locator('.atlasArc');
+      await rail.evaluate(el=>el.scrollIntoView({block:'center'}));
+      const links = rail.locator('a');
+      await links.first().focus();
+      await p.keyboard.press('ArrowRight');
+      assert.ok(await links.nth(1).evaluate(el=>el===document.activeElement));
       await p.keyboard.press('ArrowLeft');
-      await snapped(0);
+      assert.ok(await links.first().evaluate(el=>el===document.activeElement));
       if (width === 1440) {
+        await p.waitForTimeout(850);
+        const start=await rail.evaluate(el=>el.scrollLeft);
         await rail.evaluate((el) => el.scrollIntoView({ block: 'center' }));
         const { x, y, width: w } = await rail.boundingBox();
         await p.mouse.move(x + w * 0.8, y + 100);
@@ -80,52 +74,100 @@ try {
         await p.mouse.move(x + w * 0.47, y + 100, { steps: 12 });
         await p.waitForTimeout(150);
         await p.mouse.up();
-        await snapped(1);
+        await p.waitForTimeout(850);
+        const shift=await rail.evaluate(el=>el.scrollLeft);
+        assert.ok(Math.abs(shift-start)>20);
+        assert.ok(await rail.evaluate(el=>[...el.children].some(card=>{
+          const rect=card.getBoundingClientRect();
+          return rect.width>0 && Math.abs(rect.left+rect.width/2-innerWidth/2)<5;
+        })));
         assert.equal(new URL(p.url()).pathname, '/');
       }
     }
-    await button('Switch theme').click();
+    const signIn = p.locator('.heroActions').getByRole('link', { name: 'Sign in' });
+    assert.equal(await signIn.getAttribute('href'), '/login');
+    for (const theme of ['light', 'dark']) {
+      // Sample the actual handoff, before the overlay fades away.
+      await p.evaluate(() => {
+        const root = document.documentElement;
+        window.handoff = null;
+        const observer = new MutationObserver(() => {
+          const canvas = document.querySelector('.powerCircuit');
+          if (canvas) {
+            const ctx = canvas.getContext('2d');
+            const x = canvas.width - 1, y = canvas.height - 1;
+            window.handoff = [[0, 0], [x, 0], [0, y], [x, y]].every(
+              ([a, b]) => ctx.getImageData(a, b, 1, 1).data[3] === 255,
+            );
+          } else window.handoff = 'instant';
+          observer.disconnect();
+        });
+        observer.observe(root, { attributeFilter: ['data-theme'] });
+      });
+      await button('Switch theme').press('Enter');
+      await p.waitForFunction(
+        expected => document.documentElement.dataset.theme === expected &&
+          !document.documentElement.hasAttribute('data-current'),
+        theme,
+      );
+      assert.equal(await p.evaluate(() => window.handoff), width === 768 ? 'instant' : true);
+      assert.equal(await button('Switch theme').getAttribute('aria-pressed'), String(theme === 'light'));
+    }
     await p
-      .getByRole('link', { name: /Try live demo/ })
+      .getByRole('link', { name: 'Explore live demo', exact:true })
       .first()
       .click();
     await p.locator('.feature').waitFor();
     await inspect('atlas');
     await p
-      .getByRole('searchbox', { name: 'Search incidents', exact: true })
+      .getByRole('searchbox', { name: 'Search walkthroughs and workspace history', exact: true })
       .fill('connection acquisition timeout');
     await p.locator('.feature').waitFor({ state: 'detached' });
     await p.locator('.tile a').first().click();
     await p.locator('.player').waitFor();
-    await button('2 Saturation').click();
+    await p.locator('.player summary').click();
+    await button('Saturation').click();
     await inspect('lesson');
     assert.match(
       await p.locator('.player svg.diagram').textContent(),
       /20\/20/,
     );
-    await button('3 Evidence').click();
+    await button('Evidence').click();
     assert.match(
       await p.locator('.caption').textContent(),
       /acquisition timeout/,
     );
     await p.locator('.player').focus();
     await p.keyboard.press('ArrowLeft');
-    await button('4 Recovery').click();
+    await button('Recovery').click();
     assert.match(await p.locator('.player svg.diagram').textContent(), /\/50/);
+    const scrub = p.getByRole('slider', { name: 'Seek walkthrough' });
+    await scrub.press('Home');
+    await scrub.press('ArrowRight');
+    assert.equal(await scrub.inputValue(), '0.1');
+    await scrub.press('End');
+    assert.equal(await p.locator('.caption p').textContent(), library[0].fix);
+    await button('Fullscreen').click();
+    await button('Exit fullscreen').click();
+    for (const speed of ['0.5', '1', '1.5', '2']) {
+      const rate = p.getByLabel('Playback speed');
+      await rate.selectOption(speed);
+      assert.equal(await rate.inputValue(), speed);
+    }
     await button('Explain the log').click();
     await p.getByLabel('Playback speed').selectOption('2');
-    await p.getByLabel('Playback position').fill('0');
+    await button('Request').click();
     await button('Play').click();
     await p.waitForTimeout(250);
     await button('Pause').click();
-    await p.getByLabel('Playback position').fill('5');
+    await button('Saturation').click();
     assert.match(
       await p.locator('.player svg.diagram').textContent(),
       /20\/20/,
     );
     if (width === 390 || width === 1440) {
       await p.locator('.player').scrollIntoViewIfNeeded();
-      await p.getByLabel('Playback position').fill('0');
+      await button('Request').click();
       await button('Play').click();
       const metrics = await p.evaluate(async () => {
         const gaps = [],
@@ -172,9 +214,20 @@ try {
       for (const lesson of library) {
         await p.goto(url + '/demo/lesson/' + lesson.id);
         await p.locator('.code pre').waitFor();
-        assert.equal(await p.getByLabel('Playback position').inputValue(), '0');
-        for (const t of ['1', '5', '8', '12']) {
-          await p.getByLabel('Playback position').fill(t);
+        assert.equal(await p.getByRole('slider', { name: 'Seek walkthrough' }).count(), 1);
+        assert.equal(
+          await p.locator('.caption p').textContent(),
+          lesson.normal,
+        );
+        await p.locator('.player summary').click();
+        for (const [index, text] of [
+          lesson.normal,
+          lesson.symptom,
+          lesson.log,
+          lesson.fix,
+        ].entries()) {
+          await p.locator('.player li button').nth(index).click();
+          assert.equal(await p.locator('.caption p').textContent(), text);
           assert.equal(await p.locator('.storyFrame svg.diagram').count(), 1);
           assert.ok(await p.locator('.caption p').textContent());
         }
